@@ -1,0 +1,36 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Sintaxe "propriedade = valor": a forma sem "=" está deprecada no Gradle 9.
+android {
+    namespace = 'br.ufpe.cin.flowz3.teste.app07'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'br.ufpe.cin.flowz3.teste.app07'
+        minSdk = 21
+        targetSdk = 36
+        versionCode = 1
+        versionName = '1.0'
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled = false   // sem R8: o Jimple fica parecido com o código-fonte
+        }
+        release {
+            minifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        // getDeviceId() é deprecado e exige permissão em runtime; aqui ele é proposital (é a fonte).
+        abortOnError = false
+    }
+}

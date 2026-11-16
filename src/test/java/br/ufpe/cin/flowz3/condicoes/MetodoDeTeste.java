@@ -85,6 +85,22 @@ final class MetodoDeTeste {
         return j.newVirtualInvokeExpr(base, ref, List.of(args));
     }
 
+    /** {@code staticinvoke <destino: void m(int)>(args)}: chamada ao método de outro {@code MetodoDeTeste}. */
+    Stmt chamar(MetodoDeTeste destino, soot.Value... args) {
+        soot.SootMethodRef ref = soot.Scene.v().makeMethodRef(destino.classe, destino.metodo.getName(),
+                destino.metodo.getParameterTypes(), VoidType.v(), true);
+        return j.newInvokeStmt(j.newStaticInvokeExpr(ref, List.of(args)));
+    }
+
+    /** {@code lookupswitch(i0) { case v[0]: goto alvos[0]; ...; default: goto padrao }}. */
+    Stmt escolher(int[] valores, List<Unit> alvos, Unit padrao) {
+        List<IntConstant> constantes = new java.util.ArrayList<>();
+        for (int v : valores) {
+            constantes.add(IntConstant.v(v));
+        }
+        return j.newLookupSwitchStmt(i0, constantes, alvos, padrao);
+    }
+
     Stmt nop() {
         return j.newNopStmt();
     }

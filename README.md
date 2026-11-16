@@ -112,7 +112,27 @@ java -jar target/flowz3.jar \
 ```
 
 `--platforms` aponta para a pasta `android-platforms` (os `android.jar` de cada API),
-exigida pelo FlowDroid.
+exigida pelo FlowDroid. `--k` (padrão 1) limita quantas voltas cada laço dá na análise.
+
+Atalho com parâmetros (resumo por app, `-d` para condições e modelo, `-g` para comparar com os
+gabaritos, `-c` para recompilar tudo antes):
+
+```bash
+./flowz3.sh -d 01 05     # app01 e app05 com detalhes
+./flowz3.sh --ajuda
+```
+
+Para ver os apps de teste rodando num emulador ou celular: `apps-teste/rodar-apps.sh --ajuda`; para
+provocar (ou não) cada vazamento à mão e vê-lo no monitor: `apps-teste/COMO-TESTAR.md`.
+
+Para avaliar a ferramenta em todos os apps de teste de uma vez (F1.8):
+
+```bash
+python3 avaliacao/avaliar.py --platforms ~/Android/Sdk/platforms
+# gera saida/avaliacao/tabela.md e tabela.csv; código de saída 1 se algum alarme real for descartado
+```
+
+A explicação detalhada de como o código funciona está em `docs/GUIA-DO-CODIGO.md`.
 
 ## Avaliação
 

@@ -1,0 +1,9 @@
+{
+  "app": "app07-dois-caminhos",
+  "fluxos": [
+    { "nome": "A", "source": "getDeviceId", "sink": "Log.i",
+      "linha_sink": 49, "condicoes": ["caminho 1: nivel > 10 && nivel < 5 (impossível)", "caminho 2: nivel > 100 (possível)"],
+      "veredito": "SAT", "modelo_exemplo": { "nivel": 101 },
+      "motivo": "o dado chega ao sink por dois caminhos; basta um ser possível" }
+  ]
+}

@@ -13,7 +13,6 @@ import soot.ShortType;
 import soot.Type;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,110 +20,86 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Cria e guarda as variáveis do Z3 de um fluxo.
+ * Cria as variáveis livres do Z3 de <b>um</b> caminho, com nomes legíveis e únicos.
  *
- * <p>Há variáveis inteiras, booleanas e de texto. Cada valor do programa recebe <b>uma</b>
- * variável do Z3, identificada por uma "chave" (normalmente o comando Jimple que define o valor). Assim, dois {@code if} que testam o mesmo
- * valor falam da mesma variável, e o Z3 percebe contradições como {@code nivel > 10 ∧ nivel < 5}.
+ * <p>Uma variável livre representa um valor que o programa recebe de fora e que o Z3 pode
+ * escolher: o texto digitado num campo, um parâmetro, um campo do objeto, o retorno de um método
+ * desconhecido. O segundo "nivel" diferente vira "nivel_2".
  *
- * <p>Os nomes são legíveis e únicos: o segundo "nivel" diferente vira "nivel_2".
+ * <p>Para cada variável guarda a origem (ex.: "Integer.parseInt(texto do campo campoNivel)"), que
+ * vai para o relatório e permite à etapa 2 saber em qual campo da tela digitar o valor do modelo.
  */
 final class TabelaDeVariaveis {
 
     private final Context ctx;
-    /** Chave → variável já criada (inteira, booleana ou texto), como um dict do Python. */
-    private final Map<Object, Expr<?>> porChave = new HashMap<>();
     private final Set<String> nomesUsados = new HashSet<>();
     private final Map<String, String> origens = new LinkedHashMap<>();
-    private final List<BoolExpr> restricoes = new ArrayList<>();
+    /** Nome da variável inteira → sua faixa de valores. */
+    private final Map<String, BoolExpr> restricoes = new LinkedHashMap<>();
 
     TabelaDeVariaveis(Context ctx) {
         this.ctx = ctx;
     }
 
     /**
-     * Devolve a variável inteira da chave, criando-a na primeira vez (com a faixa do tipo Java).
-     * Em Python seria um {@code dict.setdefault(chave, Int(nome))}.
+     * Nova variável inteira, já com a faixa do tipo Java (ex.: um {@code int} fica entre
+     * -2147483648 e 2147483647). Em Python seria {@code Int('nivel')}.
      */
-    IntExpr inteira(Object chave, String nomeBase, String origem, Type tipo) {
-        IntExpr existente = (IntExpr) porChave.get(chave);
-        if (existente != null) {
-            return existente;
-        }
-        String nome = nomeUnico(nomeBase);
+    IntExpr novaInteira(String nomeBase, String origem, Type tipo) {
+        String nome = registrar(nomeBase, origem);
         IntExpr var = ctx.mkIntConst(nome);
-        porChave.put(chave, var);
-        origens.put(nome, origem);
-        restricoes.add(faixaDoTipo(var, tipo));
+        long[] faixa = faixaDoTipo(tipo);
+        restricoes.put(nome, ctx.mkAnd(ctx.mkLe(ctx.mkInt(faixa[0]), var), ctx.mkLe(var, ctx.mkInt(faixa[1]))));
         return var;
     }
 
-    /** Como {@link #inteira}, para um valor {@code boolean} do programa. */
-    BoolExpr booleana(Object chave, String nomeBase, String origem) {
-        BoolExpr existente = (BoolExpr) porChave.get(chave);
-        if (existente != null) {
-            return existente;
-        }
-        String nome = nomeUnico(nomeBase);
-        BoolExpr var = ctx.mkBoolConst(nome);
-        porChave.put(chave, var);
-        origens.put(nome, origem);
-        return var;
+    /** Nova variável booleana ({@code Bool('vip')} em Python). */
+    BoolExpr novaBooleana(String nomeBase, String origem) {
+        return ctx.mkBoolConst(registrar(nomeBase, origem));
     }
 
-    /**
-     * Como {@link #inteira}, para um {@code String} do programa. No Z3, textos são sequências de
-     * caracteres ({@code SeqSort<CharSort>}); em Python seria {@code String('cupom')}.
-     */
-    @SuppressWarnings("unchecked")
-    Expr<SeqSort<CharSort>> texto(Object chave, String nomeBase, String origem) {
-        Expr<SeqSort<CharSort>> existente = (Expr<SeqSort<CharSort>>) porChave.get(chave);
-        if (existente != null) {
-            return existente;
-        }
-        String nome = nomeUnico(nomeBase);
-        Expr<SeqSort<CharSort>> var = ctx.mkConst(nome, ctx.getStringSort());
-        porChave.put(chave, var);
-        origens.put(nome, origem);
-        return var;
+    /** Nova variável de texto ({@code String('cupom')} em Python). */
+    Expr<SeqSort<CharSort>> novoTexto(String nomeBase, String origem) {
+        return ctx.mkConst(registrar(nomeBase, origem), ctx.getStringSort());
     }
 
-    /** Cria uma variável booleana livre nova (para condições não traduzidas). */
-    BoolExpr booleanaLivre(String nomeBase, String origem) {
-        String nome = nomeUnico(nomeBase);
-        origens.put(nome, origem);
-        return ctx.mkBoolConst(nome);
-    }
-
+    /** Variável → origem, na ordem de criação. */
     Map<String, String> origens() {
         return origens;
     }
 
-    List<BoolExpr> restricoes() {
-        return restricoes;
+    /**
+     * Faixas dos tipos das variáveis inteiras (fatos verdadeiros sobre o Java), só das variáveis
+     * pedidas; as outras não vão para o Z3 e não aparecem no modelo.
+     */
+    List<BoolExpr> restricoes(Set<String> variaveis) {
+        List<BoolExpr> lista = new ArrayList<>();
+        restricoes.forEach((nome, faixa) -> {
+            if (variaveis.contains(nome)) {
+                lista.add(faixa);
+            }
+        });
+        return lista;
     }
 
-    /** {@code min <= var <= max} conforme o tipo Java (int, long, short, byte, char). */
-    private BoolExpr faixaDoTipo(IntExpr var, Type tipo) {
-        long min;
-        long max;
+    /** {min, max} do tipo Java. */
+    static long[] faixaDoTipo(Type tipo) {
         if (tipo instanceof LongType) {
-            min = Long.MIN_VALUE;
-            max = Long.MAX_VALUE;
+            return new long[] {Long.MIN_VALUE, Long.MAX_VALUE};
         } else if (tipo instanceof ShortType) {
-            min = Short.MIN_VALUE;
-            max = Short.MAX_VALUE;
+            return new long[] {Short.MIN_VALUE, Short.MAX_VALUE};
         } else if (tipo instanceof ByteType) {
-            min = Byte.MIN_VALUE;
-            max = Byte.MAX_VALUE;
+            return new long[] {Byte.MIN_VALUE, Byte.MAX_VALUE};
         } else if (tipo instanceof CharType) {
-            min = Character.MIN_VALUE;
-            max = Character.MAX_VALUE;
-        } else {
-            min = Integer.MIN_VALUE;
-            max = Integer.MAX_VALUE;
+            return new long[] {Character.MIN_VALUE, Character.MAX_VALUE};
         }
-        return ctx.mkAnd(ctx.mkLe(ctx.mkInt(min), var), ctx.mkLe(var, ctx.mkInt(max)));
+        return new long[] {Integer.MIN_VALUE, Integer.MAX_VALUE};
+    }
+
+    private String registrar(String nomeBase, String origem) {
+        String nome = nomeUnico(nomeBase);
+        origens.put(nome, origem);
+        return nome;
     }
 
     /**

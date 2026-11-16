@@ -85,6 +85,13 @@
   </dependencies>
 
   <build>
+    <!-- Resource filtering: troca ${flowdroid.version} etc. em src/main/resources/flowz3.properties -->
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>true</filtering>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

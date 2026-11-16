@@ -1,0 +1,115 @@
+{
+  "apk": "app01-inteiros.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app01.MainActivity: void onClick(android.view.View)>",
+        "stmt": "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 43
+      },
+      "sink": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app01.MainActivity: void onClick(android.view.View)>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"FLOWZ3\", id)",
+        "linha": 47
+      },
+      "caminho": [
+        "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"FLOWZ3\", id)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if nivel <= 10",
+          "ramo": "false",
+          "smt": "(not (<= nivel 10))",
+          "situacao": "EXATA",
+          "linha": 45,
+          "motivo": ""
+        },
+        {
+          "jimple": "if nivel >= 5",
+          "ramo": "false",
+          "smt": "(not (>= nivel 5))",
+          "situacao": "EXATA",
+          "linha": 46,
+          "motivo": ""
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "nivel": "Integer.parseInt(texto do campo campoNivel)"
+      },
+      "veredito": "UNSAT",
+      "modelo": {},
+      "motivo": "",
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    },
+    {
+      "id": 2,
+      "source": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app01.MainActivity: void onClick(android.view.View)>",
+        "stmt": "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 43
+      },
+      "sink": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app01.MainActivity: void onClick(android.view.View)>",
+        "stmt": "virtualinvoke $u-1#15.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"5555\", null, id, null, null)",
+        "linha": 49
+      },
+      "caminho": [
+        "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "virtualinvoke $u-1#15.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"5555\", null, id, null, null)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if nivel <= 10",
+          "ramo": "false",
+          "smt": "(not (<= nivel 10))",
+          "situacao": "EXATA",
+          "linha": 45,
+          "motivo": ""
+        },
+        {
+          "jimple": "if nivel >= 5",
+          "ramo": "true",
+          "smt": "(>= nivel 5)",
+          "situacao": "EXATA",
+          "linha": 46,
+          "motivo": ""
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "nivel": "Integer.parseInt(texto do campo campoNivel)"
+      },
+      "veredito": "SAT",
+      "modelo": {
+        "nivel": "15"
+      },
+      "motivo": "",
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 2,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 2,
+    "sat": 1,
+    "unsat": 1,
+    "unknown": 0
+  }
+}

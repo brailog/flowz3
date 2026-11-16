@@ -1,0 +1,11 @@
+{
+  "app": "app05-laco",
+  "k": 3,
+  "fluxos": [
+    { "nome": "A", "source": "getDeviceId", "sink": "Log.i",
+      "linha_sink": 48, "condicoes": ["tentativas < limite (3 voltas)", "!(tentativas < limite) na saída", "tentativas == 3"],
+      "veredito": "SAT", "modelo_exemplo": { "limite": 3 },
+      "vereditos_por_k": { "1": ["UNKNOWN"], "2": ["UNKNOWN"], "3": ["SAT"] },
+      "motivo": "o laço precisa dar 3 voltas: com k >= 3 o caminho é encontrado; com k menor ele é cortado e o veredito é UNKNOWN (nunca UNSAT)" }
+  ]
+}

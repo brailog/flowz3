@@ -22,7 +22,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Roda o FlowDroid num APK qualquer e devolve os fluxos source→sink com o caminho em Jimple.
@@ -90,6 +94,9 @@ public final class AnalisadorFlowDroid {
         // Por padrão o FlowDroid propaga constantes e apaga código que julga morto antes da análise.
         // Desligamos: queremos ver todos os "if" no Jimple e deixar o Z3 decidir o que é impossível.
         config.setCodeEliminationMode(CodeEliminationMode.NoCodeElimination);
+        // Por padrão o FlowDroid junta resultados com o mesmo source e sink, guardando só um caminho.
+        // Queremos todos: se um caminho é impossível e outro possível, o fluxo é real (F1.7).
+        config.setPathAgnosticResults(false);
         return config;
     }
 
@@ -114,23 +121,29 @@ public final class AnalisadorFlowDroid {
     }
 
     /**
-     * Converte os resultados do FlowDroid nos nossos records.
-     * {@code getResults()} é um "MultiMap": cada sink aponta para um ou mais sources
-     * (em Python, algo como {@code dict[Sink, set[Source]]}).
+     * Converte os resultados do FlowDroid nos nossos records, juntando num fluxo só os caminhos
+     * com o mesmo source e o mesmo sink. {@code getResults()} é um "MultiMap": cada sink aponta
+     * para um ou mais sources (em Python, algo como {@code dict[Sink, set[Source]]}).
      */
     private static List<FluxoTaint> converter(IInfoflowCFG icfg, InfoflowResults resultados) {
-        List<FluxoTaint> fluxos = new ArrayList<>();
+        // chave (comando source, comando sink) → caminhos distintos; LinkedHashMap mantém a ordem
+        Map<List<Stmt>, Set<List<PontoNoCodigo>>> caminhosPorPar = new LinkedHashMap<>();
+        Map<List<Stmt>, PontoNoCodigo[]> pontosPorPar = new LinkedHashMap<>();
         if (resultados == null || resultados.isEmpty()) {
-            return fluxos;
+            return List.of();
         }
         for (ResultSinkInfo sink : resultados.getResults().keySet()) {
             for (ResultSourceInfo source : resultados.getResults().get(sink)) {
-                fluxos.add(new FluxoTaint(0,
-                        ponto(icfg, source.getStmt()),
-                        ponto(icfg, sink.getStmt()),
-                        caminho(icfg, source)));
+                List<Stmt> par = List.of(source.getStmt(), sink.getStmt());
+                pontosPorPar.putIfAbsent(par, new PontoNoCodigo[] {ponto(icfg, source.getStmt()), ponto(icfg, sink.getStmt())});
+                caminhosPorPar.computeIfAbsent(par, p -> new LinkedHashSet<>()).add(caminho(icfg, source));
             }
         }
+        List<FluxoTaint> fluxos = new ArrayList<>();
+        caminhosPorPar.forEach((par, caminhos) -> {
+            PontoNoCodigo[] pontos = pontosPorPar.get(par);
+            fluxos.add(new FluxoTaint(0, pontos[0], pontos[1], new ArrayList<>(caminhos)));
+        });
         return numerar(fluxos);
     }
 
@@ -166,7 +179,7 @@ public final class AnalisadorFlowDroid {
         List<FluxoTaint> numerados = new ArrayList<>();
         for (int i = 0; i < ordenados.size(); i++) {
             FluxoTaint f = ordenados.get(i);
-            numerados.add(new FluxoTaint(i + 1, f.source(), f.sink(), f.caminho()));
+            numerados.add(new FluxoTaint(i + 1, f.source(), f.sink(), f.caminhos()));
         }
         return numerados;
     }

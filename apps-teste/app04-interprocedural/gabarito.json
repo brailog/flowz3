@@ -1,0 +1,11 @@
+{
+  "app": "app04-interprocedural",
+  "fluxos": [
+    { "nome": "A", "source": "getDeviceId", "sink": "sendTextMessage",
+      "linha_sink": 49, "condicoes": ["x > 0 (em onClick)", "valor < 0 (em enviarSeNegativo, com valor = x)"],
+      "veredito": "UNSAT", "motivo": "o chamador exige x > 0 e o método auxiliar exige o mesmo valor < 0" },
+    { "nome": "B", "source": "getDeviceId", "sink": "Log.i",
+      "linha_sink": 55, "condicoes": ["valor > 100 (em registrarSeGrande, com valor = x)"],
+      "veredito": "SAT", "modelo_exemplo": { "x": 101 } }
+  ]
+}

@@ -106,19 +106,19 @@ ou `cmdline-tools`). Um script `apps-teste/copiar-apks.sh` copia cada
 - [x] Teste: `app02` e `app03` batem com o gabarito
 
 ### F1.6 Saída JSON
-- [ ] `record`s do relatório e serialização no formato do `README.md`
-- [ ] `resumo` e tempos por etapa
-- [ ] Teste de snapshot do JSON do `app01`
+- [x] `record`s do relatório e serialização no formato do `README.md`
+- [x] `resumo` e tempos por etapa
+- [x] Teste de snapshot do JSON do `app01`
 
 ### F1.7 Interprocedural, laços e todos os caminhos
-- [ ] Condições nos métodos chamadores ao longo do caminho do FlowDroid
-- [ ] Laços cortados em *k*
-- [ ] Fluxo só é UNSAT se **todos** os caminhos forem UNSAT
-- [ ] Teste: `app04`, `app05`, `app07` batem com o gabarito
+- [x] Condições nos métodos chamadores ao longo do caminho do FlowDroid
+- [x] Laços cortados em *k*
+- [x] Fluxo só é UNSAT se **todos** os caminhos forem UNSAT
+- [x] Teste: `app04`, `app05`, `app07` batem com o gabarito
 
 ### F1.8 Avaliação
-- [ ] Script (pode ser Python) que compila `apps-teste/`, roda o JAR em todo `apks/*.apk` e compara com cada `gabarito.json`
-- [ ] Tabela: app, fluxos, SAT, UNSAT, UNKNOWN, acertos, **alarmes reais descartados (meta 0)**, tempo
+- [x] Script (pode ser Python) que compila `apps-teste/`, roda o JAR em todo `apks/*.apk` e compara com cada `gabarito.json`
+- [x] Tabela: app, fluxos, SAT, UNSAT, UNKNOWN, acertos, **alarmes reais descartados (meta 0)**, tempo
 
 ### F1.9 Validação externa (opcional)
 - [ ] Rodar em 2 ou 3 APKs do DroidBench (ex.: `GeneralJava/SourceCodeSpecific1`, pasta `EmulatorDetection`), conferindo o gabarito no código-fonte do DroidBench

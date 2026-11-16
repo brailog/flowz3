@@ -5,25 +5,24 @@ import java.util.List;
 /**
  * Um fluxo source→sink encontrado pelo FlowDroid.
  *
- * @param id      número sequencial do fluxo (1, 2, ...), estável entre execuções no mesmo APK
- * @param source  onde o dado sensível é lido (ex.: chamada a {@code getDeviceId()})
- * @param sink    onde o dado vaza (ex.: chamada a {@code Log.i})
- * @param caminho comandos Jimple por onde o <b>dado</b> passou, do source ao sink, na ordem.
- *                Atenção: é o caminho de dados do FlowDroid (só os comandos que propagam o taint),
- *                não todos os comandos executados; os {@code if} não aparecem aqui. A F1.2 encontra
- *                os {@code if} pela dependência de controle de cada um destes comandos.
- *                Vazio quando o FlowDroid não conseguiu reconstruir o caminho; nesse caso a
- *                análise das condições não tem base e o veredito deve ser UNKNOWN.
+ * @param id       número sequencial do fluxo (1, 2, ...), estável entre execuções no mesmo APK
+ * @param source   onde o dado sensível é lido (ex.: chamada a {@code getDeviceId()})
+ * @param sink     onde o dado vaza (ex.: chamada a {@code Log.i})
+ * @param caminhos os caminhos de dados por onde o dado pode ter ido do source ao sink. Cada
+ *                 caminho é a lista dos comandos que propagam o dado (não todos os comandos
+ *                 executados; os {@code if} não aparecem). Pode haver mais de um: em
+ *                 {@code if (a) msg = id; if (b) msg = id; Log.i(msg)} há dois caminhos.
+ *                 Um caminho vazio significa que o FlowDroid não conseguiu reconstruí-lo.
  */
-public record FluxoTaint(int id, PontoNoCodigo source, PontoNoCodigo sink, List<PontoNoCodigo> caminho) {
+public record FluxoTaint(int id, PontoNoCodigo source, PontoNoCodigo sink, List<List<PontoNoCodigo>> caminhos) {
 
-    /** Garante que a lista do caminho não seja alterada depois de criada. */
+    /** Garante listas imutáveis. */
     public FluxoTaint {
-        caminho = List.copyOf(caminho);
+        caminhos = caminhos.stream().map(List::copyOf).toList();
     }
 
-    /** Diz se o FlowDroid entregou o caminho completo deste fluxo. */
+    /** Diz se o FlowDroid entregou pelo menos um caminho e todos estão completos. */
     public boolean temCaminho() {
-        return !caminho.isEmpty();
+        return !caminhos.isEmpty() && caminhos.stream().noneMatch(List::isEmpty);
     }
 }
