@@ -1,0 +1,32 @@
+# --- Build Java/Maven ---
+target/
+
+# --- Saídas da ferramenta (JSONs gerados) ---
+saida/
+
+# --- APKs compilados (gerados a partir de apps-teste/, ver apks/README.md) ---
+apks/*.apk
+
+# --- Build Android/Gradle dos apps de teste ---
+apps-teste/**/build/
+.gradle/
+local.properties
+
+# --- IDEs ---
+.idea/
+*.iml
+.vscode/
+
+# --- Python (ambiente virtual local, usado na etapa 2) ---
+.venv/
+__pycache__/
+
+# --- Arquivos pessoais de assistente de IA (cada pessoa tem o seu; ver README.md) ---
+# REGRAS.md e .claude/settings.json SÃO versionados; estes abaixo não.
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+.cursorrules
+.cursor/
+.claude/settings.local.json

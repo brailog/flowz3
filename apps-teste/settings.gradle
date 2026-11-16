@@ -1,0 +1,21 @@
+// Projeto Gradle com um módulo por app de teste.
+// Para acrescentar um app novo: crie a pasta appNN-<nome>/ e adicione um "include" abaixo.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'apps-teste'
+
+include ':app01-inteiros'

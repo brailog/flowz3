@@ -1,0 +1,4 @@
+// Declara a versão do Android Gradle Plugin (AGP) uma vez só; cada módulo aplica o plugin.
+plugins {
+    id 'com.android.application' version '9.5.1' apply false
+}

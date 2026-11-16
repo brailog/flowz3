@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  pom.xml do flowz3.
+
+  Para quem vem de Python: este arquivo faz o papel do pyproject.toml/requirements.txt.
+  Ele declara as dependências (baixadas do Maven Central) e como compilar e empacotar o projeto.
+
+  Comandos úteis:
+    mvn -q test      roda os testes (JUnit 5)
+    mvn -q package   compila, roda os testes e gera target/flowz3.jar (jar executável com tudo dentro)
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>br.ufpe.cin</groupId>
+  <artifactId>flowz3</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <name>flowz3</name>
+  <description>Triagem de alarmes do FlowDroid com o solver Z3</description>
+
+  <properties>
+    <!-- Java 17: compila e gera bytecode para Java 17 -->
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <!-- Versões conferidas no Maven Central em 15/11/2026 (ver REGRAS.md) -->
+    <flowdroid.version>2.15.1</flowdroid.version>
+    <z3.turnkey.version>5.3.3</z3.turnkey.version>
+    <gson.version>2.15.0</gson.version>
+    <picocli.version>4.7.7</picocli.version>
+    <junit.version>6.1.3</junit.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- BOM do JUnit: alinha as versões de todos os módulos do JUnit numa só -->
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- FlowDroid como biblioteca. Traz o Soot (org.soot-oss:soot) e o slf4j-simple,
+         que usamos como implementação de log (não declare outro binding SLF4J). -->
+    <dependency>
+      <groupId>de.fraunhofer.sit.sse.flowdroid</groupId>
+      <artifactId>soot-infoflow-android</artifactId>
+      <version>${flowdroid.version}</version>
+    </dependency>
+
+    <!-- API Java do Z3 + bibliotecas nativas (.so/.dylib/.dll) embutidas no jar -->
+    <dependency>
+      <groupId>tools.aqua</groupId>
+      <artifactId>z3-turnkey</artifactId>
+      <version>${z3.turnkey.version}</version>
+    </dependency>
+
+    <!-- JSON (equivale ao módulo json do Python) -->
+    <dependency>
+      <groupId>com.google.code.gson</groupId>
+      <artifactId>gson</artifactId>
+      <version>${gson.version}</version>
+    </dependency>
+
+    <!-- Linha de comando (equivale ao argparse do Python) -->
+    <dependency>
+      <groupId>info.picocli</groupId>
+      <artifactId>picocli</artifactId>
+      <version>${picocli.version}</version>
+    </dependency>
+
+    <!-- Testes -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.16.0</version>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.6.1</version>
+      </plugin>
+
+      <!-- Shade: junta o nosso código e todas as dependências num único jar executável,
+           target/flowz3.jar, que roda com "java -jar target/flowz3.jar ..." -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.6.2</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>shade</goal>
+            </goals>
+            <configuration>
+              <finalName>flowz3</finalName>
+              <createDependencyReducedPom>false</createDependencyReducedPom>
+              <filters>
+                <!-- Assinaturas de jars de terceiros ficam inválidas depois de juntar tudo; removemos -->
+                <filter>
+                  <artifact>*:*</artifact>
+                  <excludes>
+                    <exclude>META-INF/*.SF</exclude>
+                    <exclude>META-INF/*.DSA</exclude>
+                    <exclude>META-INF/*.RSA</exclude>
+                    <exclude>META-INF/MANIFEST.MF</exclude>
+                    <exclude>module-info.class</exclude>
+                    <exclude>META-INF/versions/*/module-info.class</exclude>
+                  </excludes>
+                </filter>
+              </filters>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <mainClass>br.ufpe.cin.flowz3.cli.Main</mainClass>
+                  <manifestEntries>
+                    <Multi-Release>true</Multi-Release>
+                  </manifestEntries>
+                </transformer>
+              </transformers>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
