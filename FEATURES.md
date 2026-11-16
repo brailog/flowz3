@@ -80,13 +80,13 @@ ou `cmdline-tools`). Um script `apps-teste/copiar-apks.sh` copia cada
 - [x] `apks/README.md` explicando a pasta `android-platforms` e de onde vêm os APKs
 
 ### F1.1 FlowDroid como biblioteca
-- [ ] Classe que configura `SetupApplication` com `PathReconstructionMode.Precise`
-- [ ] Roda num APK e devolve a lista de fluxos com o caminho em Jimple
-- [ ] Teste de integração: `app01` dá 2 fluxos, `app08` dá 0
+- [x] Classe que configura `SetupApplication` com `PathReconstructionMode.Precise`
+- [x] Roda num APK e devolve a lista de fluxos com o caminho em Jimple
+- [x] Teste de integração: `app01` dá 2 fluxos, `app08` dá 0
 
 ### F1.2 Caminho → condições de controle
-- [ ] Para cada `Unit` do caminho, encontrar os `IfStmt` dos quais ele depende (dominadores / dependência de controle no `UnitGraph`) e o ramo tomado
-- [ ] Começar **intraprocedural** (só o método do sink)
+- [x] Para cada `Unit` do caminho, encontrar os `IfStmt` dos quais ele depende (dominadores / dependência de controle no `UnitGraph`) e o ramo tomado
+- [x] Começar **intraprocedural** (só o método do sink)
 
 ### F1.3 Extrator de condições — inteiros
 - [ ] `IfStmt` com `==, !=, <, <=, >, >=` sobre `int`/`long` → Z3 `IntExpr`

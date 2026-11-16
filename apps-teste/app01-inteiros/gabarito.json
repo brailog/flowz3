@@ -2,9 +2,10 @@
   "app": "app01-inteiros",
   "fluxos": [
     { "nome": "A", "source": "getDeviceId", "sink": "Log.i",
-      "linha_sink": 47, "veredito": "UNSAT",
+      "linha_sink": 47, "condicoes": ["nivel > 10", "nivel < 5"], "veredito": "UNSAT",
       "motivo": "nivel > 10 e nivel < 5 nunca valem juntos" },
     { "nome": "B", "source": "getDeviceId", "sink": "sendTextMessage",
-      "linha_sink": 49, "veredito": "SAT", "modelo_exemplo": { "nivel": 11 } }
+      "linha_sink": 49, "condicoes": ["nivel > 10"], "veredito": "SAT",
+      "modelo_exemplo": { "nivel": 11 } }
   ]
 }

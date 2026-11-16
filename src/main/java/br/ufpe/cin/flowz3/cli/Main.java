@@ -1,14 +1,22 @@
 package br.ufpe.cin.flowz3.cli;
 
+import br.ufpe.cin.flowz3.condicoes.CondicaoDeControle;
+import br.ufpe.cin.flowz3.condicoes.CondicoesDoFluxo;
+import br.ufpe.cin.flowz3.condicoes.ExtratorDeCondicoesDeControle;
+import br.ufpe.cin.flowz3.flowdroid.AnalisadorFlowDroid;
+import br.ufpe.cin.flowz3.flowdroid.FluxoTaint;
+import br.ufpe.cin.flowz3.flowdroid.PontoNoCodigo;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Spec;
 
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.Callable;
 
 /**
@@ -18,7 +26,8 @@ import java.util.concurrent.Callable;
  * {@code @Option} vira uma opção de linha de comando, e o picocli preenche o campo antes de chamar
  * {@link #call()}. O {@code --help} é gerado automaticamente.
  *
- * <p>Na F1.0 a CLI só valida os argumentos. A análise de verdade entra a partir da F1.1.
+ * <p>Hoje a CLI roda o FlowDroid (F1.1) e lista cada fluxo com o caminho em Jimple e as condições de
+ * controle (F1.2). A tradução para o Z3 e o JSON de saída entram nas features seguintes (F1.3 a F1.6).
  */
 @Command(
         name = "flowz3",
@@ -30,6 +39,9 @@ public final class Main implements Callable<Integer> {
 
     /** Código de saída para argumentos que apontam para arquivos inexistentes. */
     static final int ERRO_ARGUMENTOS = 2;
+
+    /** Código de saída quando o FlowDroid não consegue ler o APK ou as plataformas. */
+    static final int ERRO_ANALISE = 3;
 
     /** Injetado pelo picocli; dá acesso às saídas padrão configuradas (útil nos testes). */
     @Spec
@@ -70,10 +82,41 @@ public final class Main implements Callable<Integer> {
         if (!argumentosValidos(err)) {
             return ERRO_ARGUMENTOS;
         }
-        out.printf("APK: %s%nPlataformas: %s%nSources/sinks: %s%nSaída: %s%nk = %d, timeout = %d ms%n",
-                apk, platforms, sourcesSinks, saida, k, timeoutMs);
-        out.println("A análise com FlowDroid + Z3 ainda não foi implementada (entra na F1.1).");
+        out.printf("APK: %s | plataformas: %s | k = %d | timeout = %d ms%n", apk, platforms, k, timeoutMs);
+        List<FluxoTaint> fluxos;
+        try {
+            fluxos = new AnalisadorFlowDroid(platforms, sourcesSinks).analisar(apk);
+        } catch (IOException e) {
+            err.println("Erro ao analisar o APK: " + e.getMessage());
+            return ERRO_ANALISE;
+        }
+        imprimir(out, fluxos);
+        out.println("(Tradução para o Z3 e saída em " + saida + " entram nas features F1.3 a F1.6.)");
         return 0;
+    }
+
+    /** Mostra cada fluxo com o caminho em Jimple e as condições de controle, para conferência à mão. */
+    private static void imprimir(PrintWriter out, List<FluxoTaint> fluxos) {
+        out.printf("%d fluxo(s) encontrado(s).%n", fluxos.size());
+        ExtratorDeCondicoesDeControle extrator = new ExtratorDeCondicoesDeControle();
+        for (FluxoTaint f : fluxos) {
+            out.printf("%nFluxo %d%n  source: %s%n  sink:   %s%n  caminho (%d comandos):%n",
+                    f.id(), f.source(), f.sink(), f.caminho().size());
+            for (PontoNoCodigo p : f.caminho()) {
+                out.printf("    [linha %d] %s%n", p.linha(), p.jimple());
+            }
+            imprimirCondicoes(out, extrator.extrair(f));
+        }
+    }
+
+    private static void imprimirCondicoes(PrintWriter out, CondicoesDoFluxo r) {
+        out.printf("  condições de controle (%d):%n", r.condicoes().size());
+        for (CondicaoDeControle c : r.condicoes()) {
+            out.printf("    %s%n", c);
+        }
+        for (String aviso : r.avisos()) {
+            out.printf("  AVISO: %s%n", aviso);
+        }
     }
 
     /** Confere se os arquivos e pastas de entrada existem e se k e timeout fazem sentido. */

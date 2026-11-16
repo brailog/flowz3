@@ -1,0 +1,5 @@
+{
+  "app": "app08-sem-vazamento",
+  "fluxos": [],
+  "motivo": "getDeviceId() só é usado numa condição; os sinks recebem apenas constantes"
+}

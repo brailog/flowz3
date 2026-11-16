@@ -19,3 +19,4 @@ dependencyResolutionManagement {
 rootProject.name = 'apps-teste'
 
 include ':app01-inteiros'
+include ':app08-sem-vazamento'
