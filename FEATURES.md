@@ -89,21 +89,21 @@ ou `cmdline-tools`). Um script `apps-teste/copiar-apks.sh` copia cada
 - [x] Começar **intraprocedural** (só o método do sink)
 
 ### F1.3 Extrator de condições — inteiros
-- [ ] `IfStmt` com `==, !=, <, <=, >, >=` sobre `int`/`long` → Z3 `IntExpr`
-- [ ] Seguir definições locais para trás até parâmetro, campo ou chamada desconhecida (variável livre com nome legível)
-- [ ] `Integer.parseInt(<texto de EditText>)` → variável inteira livre com o nome do campo, quando der para descobrir
-- [ ] Condição não traduzível → variável booleana livre + `condicoes_nao_traduzidas`
-- [ ] Teste: `app06` nunca dá UNSAT
+- [x] `IfStmt` com `==, !=, <, <=, >, >=` sobre `int`/`long` → Z3 `IntExpr`
+- [x] Seguir definições locais para trás até parâmetro, campo ou chamada desconhecida (variável livre com nome legível)
+- [x] `Integer.parseInt(<texto de EditText>)` → variável inteira livre com o nome do campo, quando der para descobrir
+- [x] Condição não traduzível → variável booleana livre + `condicoes_nao_traduzidas`
+- [x] Teste: `app06` nunca dá UNSAT
 
 ### F1.4 Z3
-- [ ] Conjunção das condições + solver com timeout
-- [ ] `SAT/UNSAT/UNKNOWN` e modelo com nomes legíveis
-- [ ] Teste: `app01` A → UNSAT, B → SAT
+- [x] Conjunção das condições + solver com timeout
+- [x] `SAT/UNSAT/UNKNOWN` e modelo com nomes legíveis
+- [x] Teste: `app01` A → UNSAT, B → SAT
 
 ### F1.5 Strings e booleanos
-- [ ] `equals`, `length`, `startsWith`, `contains`, `isEmpty` → teoria de strings do Z3
-- [ ] `boolean`, `isChecked()`, `&&`, `||`, `!` (que no Jimple viram vários `if`)
-- [ ] Teste: `app02` e `app03` batem com o gabarito
+- [x] `equals`, `length`, `startsWith`, `contains`, `isEmpty` → teoria de strings do Z3
+- [x] `boolean`, `isChecked()`, `&&`, `||`, `!` (que no Jimple viram vários `if`)
+- [x] Teste: `app02` e `app03` batem com o gabarito
 
 ### F1.6 Saída JSON
 - [ ] `record`s do relatório e serialização no formato do `README.md`

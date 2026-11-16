@@ -121,6 +121,65 @@ class DependenciaDeControleTest {
         assertTrue(dependencia(m).condicoesPara(proximo).isEmpty());
     }
 
+    /**
+     * {@code if (i0 <= 0 || i0 >= 10) { CORPO }}: nenhum dos dois if guarda CORPO sozinho, mas
+     * CORPO depende dos dois. Eles são apontados como condições parciais (lacuna).
+     * <pre>
+     *   if i0 <= 0 goto CORPO
+     *   if i0 < 10 goto FIM
+     *   CORPO: nop
+     *   FIM: return
+     * </pre>
+     */
+    @Test
+    void ouCurtoCircuitoViraCondicaoParcial() {
+        MetodoDeTeste m = new MetodoDeTeste();
+        Stmt fim = m.retornar();
+        Stmt corpo = m.nop();
+        Stmt se1 = m.add(m.seMenorOuIgual(0, corpo));
+        Stmt se2 = m.add(m.se(soot.jimple.Jimple.v().newLtExpr(m.i0, soot.jimple.IntConstant.v(10)), fim));
+        m.add(corpo);
+        m.add(fim);
+        DependenciaDeControle dep = dependencia(m);
+
+        assertTrue(dep.condicoesPara(corpo).isEmpty());
+        assertEquals(List.of(se1, se2), dep.condicoesParciaisPara(corpo));
+    }
+
+    /** Num if/else comum, o ponto de junção não depende do if: nada parcial. */
+    @Test
+    void juncaoDeIfElseNaoEhParcial() {
+        MetodoDeTeste m = new MetodoDeTeste();
+        Stmt junta = m.retornar();
+        Stmt senao = m.nop();
+        m.add(m.seMenorOuIgual(0, senao));
+        m.add(m.nop());
+        m.add(m.irPara(junta));
+        m.add(senao);
+        m.add(junta);
+
+        assertTrue(dependencia(m).condicoesParciaisPara(junta).isEmpty());
+    }
+
+    /** Um if anterior, sem relação com o alvo, não é apontado (senão todo SAT viraria UNKNOWN). */
+    @Test
+    void ifAnteriorSemRelacaoNaoEhParcial() {
+        MetodoDeTeste m = new MetodoDeTeste();
+        Stmt fim = m.retornar();
+        Stmt depois = m.nop();
+        m.add(m.seMenorOuIgual(0, depois));   // if sem relação com o alvo
+        m.add(m.nop());
+        m.add(depois);
+        Stmt guarda = m.add(m.seMaiorOuIgual(10, fim)); // guarda do alvo
+        Stmt alvo = m.add(m.nop());
+        m.add(fim);
+        DependenciaDeControle dep = dependencia(m);
+
+        assertEquals(1, dep.condicoesPara(alvo).size());
+        assertSame(guarda, dep.condicoesPara(alvo).get(0).ifStmt());
+        assertTrue(dep.condicoesParciaisPara(alvo).isEmpty());
+    }
+
     @Test
     void comandoDeOutroMetodoDaErro() {
         MetodoDeTeste m = new MetodoDeTeste();

@@ -1,0 +1,11 @@
+{
+  "app": "app02-strings",
+  "fluxos": [
+    { "nome": "A", "source": "getDeviceId", "sink": "Log.i",
+      "linha_sink": 42, "condicoes": ["cupom.length() == 6", "cupom.startsWith(\"VIP\")"],
+      "veredito": "SAT", "modelo_exemplo": { "cupom": "VIP000" } },
+    { "nome": "B", "source": "getDeviceId", "sink": "sendTextMessage",
+      "linha_sink": 45, "condicoes": ["cupom.equals(\"A\")", "cupom.length() == 3"],
+      "veredito": "UNSAT", "motivo": "\"A\" tem tamanho 1, nunca 3" }
+  ]
+}

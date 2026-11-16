@@ -19,4 +19,7 @@ dependencyResolutionManagement {
 rootProject.name = 'apps-teste'
 
 include ':app01-inteiros'
+include ':app02-strings'
+include ':app03-booleanos'
+include ':app06-nao-traduzivel'
 include ':app08-sem-vazamento'

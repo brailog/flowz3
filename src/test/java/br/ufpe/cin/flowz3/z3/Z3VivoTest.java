@@ -47,6 +47,27 @@ class Z3VivoTest {
         }
     }
 
+    /**
+     * Timeout vira UNKNOWN. x³ + y³ = z³ com x, y, z > 0 não tem solução (Fermat, n = 3), mas o Z3
+     * não consegue provar isso em 1 ms: ele desiste e responde UNKNOWN em vez de travar.
+     */
+    @Test
+    void timeoutViraUnknown() {
+        try (VerificadorZ3 verificador = new VerificadorZ3(1)) {
+            Context ctx = verificador.contexto();
+            IntExpr x = ctx.mkIntConst("x");
+            IntExpr y = ctx.mkIntConst("y");
+            IntExpr z = ctx.mkIntConst("z");
+            BoolExpr fermat = ctx.mkEq(ctx.mkAdd(ctx.mkMul(x, x, x), ctx.mkMul(y, y, y)), ctx.mkMul(z, z, z));
+            BoolExpr positivos = ctx.mkAnd(ctx.mkGt(x, ctx.mkInt(0)), ctx.mkGt(y, ctx.mkInt(0)), ctx.mkGt(z, ctx.mkInt(0)));
+
+            ResultadoZ3 r = verificador.verificar(List.of(fermat, positivos));
+
+            assertEquals(Veredito.UNKNOWN, r.veredito());
+            assertTrue(!r.motivo().isEmpty(), "UNKNOWN deve dizer o motivo");
+        }
+    }
+
     @Test
     void listaVaziaEhSat() {
         try (VerificadorZ3 verificador = new VerificadorZ3(5000)) {

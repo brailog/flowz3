@@ -1,0 +1,15 @@
+{
+  "app": "app03-booleanos",
+  "fluxos": [
+    { "nome": "A", "source": "getDeviceId", "sink": "Log.i",
+      "linha_sink": 48, "condicoes": ["vip", "!novo"],
+      "veredito": "SAT", "modelo_exemplo": { "vip": true, "novo": false } },
+    { "nome": "B", "source": "getDeviceId", "sink": "sendTextMessage",
+      "linha_sink": 51, "condicoes": ["vip", "!liberado (liberado == vip)"],
+      "veredito": "UNSAT", "motivo": "liberado é cópia de vip; vip && !vip nunca vale" },
+    { "nome": "C", "source": "getDeviceId", "sink": "Log.i",
+      "linha_sink": 54, "condicoes": [],
+      "veredito": "UNKNOWN", "vereditos_aceitos": ["SAT", "UNKNOWN"],
+      "motivo": "vip || novo: nenhum dos dois if guarda o sink sozinho; a disjunção ainda não é modelada e vira lacuna" }
+  ]
+}

@@ -2,6 +2,7 @@ package br.ufpe.cin.flowz3.flowdroid;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import soot.PhaseOptions;
 import soot.SootMethod;
 import soot.jimple.Stmt;
 import soot.jimple.infoflow.InfoflowConfiguration;
@@ -64,7 +65,7 @@ public final class AnalisadorFlowDroid {
         }
 
         SetupApplication flowdroid = new SetupApplication(configurar(apk));
-        flowdroid.setSootConfig(new ConfigSootComLinhas());
+        flowdroid.setSootConfig(new ConfigSootComDepuracao());
         List<FluxoTaint> fluxos = new ArrayList<>();
         // O FlowDroid avisa que terminou chamando este "handler" (um callback, como uma função
         // passada como argumento em Python). Ele recebe o ICFG, o grafo de fluxo de controle
@@ -93,15 +94,22 @@ public final class AnalisadorFlowDroid {
     }
 
     /**
-     * Opções do Soot: as padrão do FlowDroid para Android (herdadas) mais a manutenção dos números
-     * de linha do código-fonte, que o Soot descarta por padrão ao ler o bytecode dex.
-     * As linhas servem para conferir os resultados com o {@code gabarito.json} e para o relatório.
+     * Opções do Soot: as padrão do FlowDroid para Android (herdadas) mais duas informações de
+     * depuração que o Soot descarta por padrão ao ler o bytecode dex:
+     * <ul>
+     *   <li>números de linha do código-fonte, para conferir com o {@code gabarito.json};</li>
+     *   <li>nomes originais das variáveis locais ({@code nivel} em vez de {@code $i0}), para o
+     *       Jimple e o modelo do Z3 ficarem legíveis. Só funciona em APKs com informação de
+     *       depuração; nos outros os nomes continuam {@code $i0}, {@code $r1}...</li>
+     * </ul>
      */
-    private static final class ConfigSootComLinhas extends SootConfigForAndroid {
+    private static final class ConfigSootComDepuracao extends SootConfigForAndroid {
         @Override
         public void setSootOptions(Options opcoes, InfoflowConfiguration config) {
             super.setSootOptions(opcoes, config);
             opcoes.set_keep_line_number(true);
+            // "jb" é a fase do Soot que constrói o corpo Jimple de cada método.
+            PhaseOptions.v().setPhaseOption("jb", "use-original-names:true");
         }
     }
 

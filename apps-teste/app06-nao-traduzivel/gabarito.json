@@ -1,0 +1,14 @@
+{
+  "app": "app06-nao-traduzivel",
+  "fluxos": [
+    { "nome": "A", "source": "getDeviceId", "sink": "Log.i",
+      "linha_sink": 44, "condicoes": ["Math.random() > 0.5"],
+      "veredito": "UNKNOWN", "vereditos_aceitos": ["SAT", "UNKNOWN"],
+      "motivo": "comparação de double não é traduzida: vira variável livre (nunca false) e o veredito fica UNKNOWN" },
+    { "nome": "B", "source": "getDeviceId", "sink": "sendTextMessage",
+      "linha_sink": 48, "condicoes": ["nivel * nivel < 0"],
+      "veredito": "UNKNOWN", "vereditos_aceitos": ["SAT", "UNKNOWN"],
+      "motivo": "possível por overflow de int (nivel = 46341 dá quadrado negativo); aritmética não é traduzida, então o veredito fica UNKNOWN",
+      "entrada_real_exemplo": { "nivel": 46341 } }
+  ]
+}

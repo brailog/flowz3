@@ -7,8 +7,11 @@ esperados. A lista completa e a feature que cada um testa estão no `FEATURES.md
 | App | O que testa | Situação |
 |---|---|---|
 | `app01-inteiros` | `if` com `int` vindo de `Integer.parseInt(campo)` | pronto |
+| `app02-strings` | `length`, `startsWith`, `equals` sobre o texto de um `EditText` | pronto |
+| `app03-booleanos` | `CheckBox.isChecked()`, flag local, `&&`, `!` e `||` | pronto |
+| `app06-nao-traduzivel` | soundiness: condições possíveis que o extrator não modela (double, overflow) | pronto |
 | `app08-sem-vazamento` | controle negativo: dado sensível só usado numa condição, sinks recebem constantes | pronto |
-| `app02` … `app07` | ver `FEATURES.md` | entram junto com a feature que testam |
+| `app04`, `app05`, `app07` | ver `FEATURES.md` | entram junto com a feature que testam |
 
 ## Pré-requisitos
 

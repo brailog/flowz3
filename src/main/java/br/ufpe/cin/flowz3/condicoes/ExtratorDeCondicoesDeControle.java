@@ -5,6 +5,7 @@ import br.ufpe.cin.flowz3.flowdroid.PontoNoCodigo;
 import soot.Body;
 import soot.SootMethod;
 import soot.Unit;
+import soot.jimple.IfStmt;
 import soot.jimple.SwitchStmt;
 import soot.toolkits.graph.DirectedGraph;
 import soot.toolkits.graph.ExceptionalUnitGraph;
@@ -69,6 +70,7 @@ public final class ExtratorDeCondicoesDeControle {
         // LinkedHashSet: conjunto que lembra a ordem de inserção (como dict.fromkeys em Python).
         Set<CondicaoDeControle> condicoes = new LinkedHashSet<>();
         Set<SwitchStmt> switches = new LinkedHashSet<>();
+        Set<IfStmt> parciais = new LinkedHashSet<>();
         int foraDoMetodo = 0;
         for (PontoNoCodigo ponto : comandosDoCaminho(fluxo, avisos)) {
             if (ponto.metodo() != metodo) {
@@ -77,8 +79,13 @@ public final class ExtratorDeCondicoesDeControle {
             }
             condicoes.addAll(dependencia.condicoesPara(ponto.stmt()));
             switches.addAll(dependencia.switchesQueDominam(ponto.stmt()));
+            parciais.addAll(dependencia.condicoesParciaisPara(ponto.stmt()));
         }
         registrarAvisos(avisos, foraDoMetodo, switches);
+        for (IfStmt p : parciais) {
+            avisos.add("condição composta (ex.: ||) não modelada na linha "
+                    + p.getJavaSourceStartLineNumber() + ": " + p.getCondition());
+        }
         return new CondicoesDoFluxo(fluxo, ordenar(condicoes, dependencia), avisos);
     }
 

@@ -2,6 +2,7 @@ package br.ufpe.cin.flowz3.z3;
 
 import com.microsoft.z3.BoolExpr;
 import com.microsoft.z3.Context;
+import com.microsoft.z3.Expr;
 import com.microsoft.z3.FuncDecl;
 import com.microsoft.z3.Model;
 import com.microsoft.z3.Params;
@@ -105,7 +106,9 @@ public final class VerificadorZ3 implements AutoCloseable {
         Map<String, String> valores = new TreeMap<>();
         // getConstDecls(): as "constantes" do modelo, isto é, as variáveis livres das fórmulas.
         for (FuncDecl<?> decl : modelo.getConstDecls()) {
-            valores.put(decl.getName().toString(), modelo.getConstInterp(decl).toString());
+            Expr<?> valor = modelo.getConstInterp(decl);
+            // Textos: getString() devolve o conteúdo sem as aspas do formato SMT ("VIP000", não "\"VIP000\"").
+            valores.put(decl.getName().toString(), valor.isString() ? valor.getString() : valor.toString());
         }
         return valores;
     }

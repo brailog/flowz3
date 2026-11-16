@@ -25,6 +25,7 @@ final class MetodoDeTeste {
 
     private static int contador = 0;
 
+    final SootClass classe;
     final SootMethod metodo;
     final JimpleBody corpo;
     final Local i0;
@@ -32,7 +33,7 @@ final class MetodoDeTeste {
 
     MetodoDeTeste() {
         // Classe e método fictícios; nada disso é carregado de um APK.
-        SootClass classe = new SootClass("Exemplo" + (contador++), Modifier.PUBLIC);
+        classe = new SootClass("Exemplo" + (contador++), Modifier.PUBLIC);
         metodo = new SootMethod("m", List.of(IntType.v()), VoidType.v(), Modifier.PUBLIC);
         classe.addMethod(metodo);
         corpo = j.newBody(metodo);
@@ -46,6 +47,42 @@ final class MetodoDeTeste {
     <T extends Unit> T add(T u) {
         corpo.getUnits().add(u);
         return u;
+    }
+
+    /** Cria uma variável local nova no método. */
+    Local local(String nome, soot.Type tipo) {
+        Local l = j.newLocal(nome, tipo);
+        corpo.getLocals().add(l);
+        return l;
+    }
+
+    /** {@code destino = valor}. */
+    Stmt atribuir(Local destino, soot.Value valor) {
+        return j.newAssignStmt(destino, valor);
+    }
+
+    /** {@code if <condição> goto alvo}, para condições montadas com {@code Jimple.v()}. */
+    Stmt se(soot.Value condicao, Unit alvo) {
+        return j.newIfStmt(condicao, alvo);
+    }
+
+    /**
+     * {@code destino = <Exemplo: tipo nome>}: lê um campo estático da classe de teste. Um campo
+     * vira variável livre <b>exata</b> (é estado do programa, não uma conta que perdemos).
+     */
+    Local lerCampo(String nome, soot.Type tipo) {
+        Local destino = local(nome, tipo);
+        soot.SootFieldRef ref = soot.Scene.v().makeFieldRef(classe, nome, tipo, true);
+        add(j.newAssignStmt(destino, j.newStaticFieldRef(ref)));
+        return destino;
+    }
+
+    /** {@code base.<java.lang.String: retorno metodo(params)>(args)}: chamada a um método de String. */
+    soot.jimple.InvokeExpr chamarString(Local base, String metodo, List<soot.Type> params, soot.Type retorno,
+                                        soot.Value... args) {
+        SootClass string = new SootClass("java.lang.String");
+        soot.SootMethodRef ref = soot.Scene.v().makeMethodRef(string, metodo, params, retorno, false);
+        return j.newVirtualInvokeExpr(base, ref, List.of(args));
     }
 
     Stmt nop() {
