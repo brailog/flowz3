@@ -1,0 +1,104 @@
+package br.ufpe.cin.flowz3.cli;
+
+import br.ufpe.cin.flowz3.visual.AparelhoAdb;
+import br.ufpe.cin.flowz3.visual.CatalogoDeApps;
+import br.ufpe.cin.flowz3.visual.FerramentasDoSdk;
+import br.ufpe.cin.flowz3.visual.ServidorVisual;
+import br.ufpe.cin.flowz3.visual.TelaAndroid;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Spec;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+
+/**
+ * Inicia o visualizador: {@code java -cp target/flowz3.jar br.ufpe.cin.flowz3.cli.VisualizarMain}
+ * (ou {@code ./flowz3.sh -v}).
+ *
+ * <p>É um comando separado do {@link Main} porque o {@code Main} exige {@code --apk} e
+ * {@code --platforms}, que aqui não fazem sentido. Sobe o servidor em
+ * {@code http://localhost:PORTA/} e fica rodando até Ctrl+C.
+ */
+@Command(
+        name = "flowz3-visualizar",
+        mixinStandardHelpOptions = true,
+        version = "flowz3 0.1.0",
+        description = "Página web com a tela do aparelho Android, o código do app e a análise do flowz3 lado a lado.")
+public final class VisualizarMain implements Callable<Integer> {
+
+    @Spec
+    CommandSpec spec;
+
+    @Option(names = "--apks", defaultValue = "apks",
+            description = "Pasta com os APKs (padrão: ${DEFAULT-VALUE}).")
+    Path apks;
+
+    @Option(names = "--fontes", defaultValue = "apps-teste",
+            description = "Pasta com o código de cada app em NOME/src/main/java ou NOME/ (padrão: ${DEFAULT-VALUE}).")
+    Path fontes;
+
+    @Option(names = "--analises", defaultValue = "saida",
+            description = "Pasta com os JSONs do flowz3, NOME.json (padrão: ${DEFAULT-VALUE}).")
+    Path analises;
+
+    @Option(names = "--porta", defaultValue = "8765",
+            description = "Porta local do servidor (padrão: ${DEFAULT-VALUE}).")
+    int porta;
+
+    @Option(names = "--serial",
+            description = "Aparelho a usar (veja 'adb devices'); sem isso, usa o primeiro conectado.")
+    String serial;
+
+    @Option(names = "--fps", defaultValue = "8",
+            description = "Máximo de capturas de tela por segundo (padrão: ${DEFAULT-VALUE}).")
+    int fps;
+
+    /**
+     * Sobe o servidor e bloqueia até a JVM ser encerrada.
+     *
+     * @return 0 ao encerrar normalmente; {@link Main#ERRO_ARGUMENTOS} se a pasta de APKs não existe
+     */
+    @Override
+    public Integer call() throws InterruptedException {
+        PrintWriter out = spec.commandLine().getOut();
+        PrintWriter err = spec.commandLine().getErr();
+        if (!Files.isDirectory(apks) || fps <= 0 || porta < 0) {
+            err.println(Files.isDirectory(apks) ? "--fps deve ser > 0 e --porta >= 0" : "Pasta de APKs não encontrada: " + apks);
+            return Main.ERRO_ARGUMENTOS;
+        }
+        FerramentasDoSdk sdk = FerramentasDoSdk.localizar();
+        AparelhoAdb aparelho = new AparelhoAdb(sdk.adb(), serial);
+        CatalogoDeApps catalogo = new CatalogoDeApps(apks, fontes, analises, sdk.aapt2());
+        ServidorVisual servidor;
+        try {
+            servidor = new ServidorVisual(porta, aparelho, new TelaAndroid(aparelho, fps), catalogo);
+        } catch (IOException e) {
+            err.println("Não consegui abrir a porta " + porta + ": " + e.getMessage());
+            return Main.ERRO_ARGUMENTOS;
+        }
+        servidor.iniciar();
+        out.printf("Visualizador em http://localhost:%d/  (Ctrl+C para sair)%n", servidor.porta());
+        out.printf("  adb: %s | aapt2: %s%n", sdk.adb(), sdk.aapt2().map(Path::toString).orElse("não encontrado"));
+        out.flush();
+        // Em Python seria um signal handler; em Java registramos uma thread que roda ao encerrar a JVM.
+        CountDownLatch fim = new CountDownLatch(1);
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            servidor.close();
+            fim.countDown();
+        }));
+        fim.await();
+        return 0;
+    }
+
+    /** Equivale ao {@code if __name__ == "__main__": main()} do Python. */
+    public static void main(String[] args) {
+        System.exit(new CommandLine(new VisualizarMain()).execute(args));
+    }
+}

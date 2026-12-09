@@ -90,6 +90,18 @@
       <resource>
         <directory>src/main/resources</directory>
         <filtering>true</filtering>
+        <excludes>
+          <exclude>visual/**</exclude>
+        </excludes>
+      </resource>
+      <!-- Página do visualizador (HTML/JS/CSS): copiada SEM filtering, senão o Maven trocaria
+           as ${...} das template strings do JavaScript. -->
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>false</filtering>
+        <includes>
+          <include>visual/**</include>
+        </includes>
       </resource>
     </resources>
     <plugins>

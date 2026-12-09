@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!--
+  Página do visualizador do flowz3 (servida por br.ufpe.cin.flowz3.visual.ServidorVisual).
+  Três colunas: tela do aparelho | código do app | trabalho do flowz3 (grafo dos fluxos + cartões).
+  Sem bibliotecas: HTML + CSS + JavaScript puro (visual.js). Guia: docs/VISUALIZADOR.md.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>flowz3 · visualizador</title>
+  <link rel="stylesheet" href="visual.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">flowz3 <span>visualizador</span></div>
+    <nav id="apps" class="apps" aria-label="Apps"></nav>
+    <div id="estado-aparelho" class="estado-aparelho">procurando aparelho…</div>
+  </header>
+
+  <main class="colunas">
+    <!-- ===================== Coluna 1: aparelho ===================== -->
+    <section class="coluna aparelho" aria-label="Aparelho">
+      <h2>Aparelho</h2>
+      <div class="moldura">
+        <div id="tela-area" class="tela-area" tabindex="0"
+             title="Clique = toque · arraste = deslizar · segure = toque longo · roda = rolar · com foco aqui, o teclado digita no aparelho">
+          <img id="tela" alt="Tela do aparelho" draggable="false">
+          <div id="tela-erro" class="tela-erro" hidden></div>
+        </div>
+      </div>
+      <div class="botoes-sistema">
+        <button data-tecla="4" title="Voltar (Esc)">◀ Voltar</button>
+        <button data-tecla="3" title="Tela inicial">● Início</button>
+        <button data-tecla="187" title="Apps recentes">▢ Recentes</button>
+        <button data-tecla="67" title="Apagar um caractere">⌫</button>
+        <button data-tecla="66" title="Enter">⏎</button>
+      </div>
+      <form id="form-texto" class="form-texto">
+        <input id="texto" type="text" placeholder="texto para o campo em foco" autocomplete="off">
+        <button type="submit">Digitar</button>
+      </form>
+      <div class="botoes-app">
+        <button id="abrir-app" disabled>Abrir app</button>
+        <button id="instalar-app" disabled>Instalar e abrir</button>
+      </div>
+      <p id="status-tela" class="status"></p>
+    </section>
+
+    <!-- ===================== Coluna 2: código ===================== -->
+    <section class="coluna codigo" aria-label="Código do app">
+      <h2>Código do app <span id="titulo-codigo" class="sub"></span></h2>
+      <div id="abas-arquivos" class="abas"></div>
+      <div class="legenda">
+        <span class="m m-source">source</span>
+        <span class="m m-cond">condição</span>
+        <span class="m m-sat">sink SAT</span>
+        <span class="m m-unsat">sink UNSAT</span>
+        <span class="m m-unknown">sink UNKNOWN</span>
+      </div>
+      <div id="codigo" class="codigo-corpo"><p class="vazio">Escolha um app no topo.</p></div>
+    </section>
+
+    <!-- ===================== Coluna 3: flowz3 ===================== -->
+    <section class="coluna flowz3" aria-label="Análise do flowz3">
+      <h2>flowz3 <span class="sub">FlowDroid + Z3</span>
+        <button id="ampliar-grafo" class="mini" title="Aumentar/diminuir o grafo">⤢ grafo</button></h2>
+      <!-- Grafo dos fluxos: source → condições → sink (controle), source → passos → sink (dado),
+           variável → condição (uso). Desenhado em SVG por visual.js (seção 6). -->
+      <div id="grafo-area" class="grafo-area"><p class="vazio">Escolha um app no topo.</p></div>
+      <div class="legenda legenda-grafo">
+        <span class="g g-dado">dado (contaminação)</span>
+        <span class="g g-controle">controle (if)</span>
+        <span class="g g-uso">uso de variável</span>
+        <span class="g g-impossivel">✕ impossível (Z3), cinza = nunca acontece</span>
+      </div>
+      <div id="analise"><p class="vazio">Escolha um app no topo.</p></div>
+    </section>
+  </main>
+
+  <div id="aviso" class="aviso" role="status" hidden></div>
+  <script src="visual.js"></script>
+</body>
+</html>
