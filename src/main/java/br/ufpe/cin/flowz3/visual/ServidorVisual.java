@@ -109,11 +109,23 @@ public final class ServidorVisual implements AutoCloseable {
      */
     public ServidorVisual(int porta, Aparelho aparelho, TelaAndroid tela, Catalogo catalogo,
                           CatalogoDroidBench droidbench) throws IOException {
+        this(InetAddress.getLoopbackAddress(), porta, aparelho, tela, catalogo, droidbench);
+    }
+
+    /**
+     * Cria o servidor escutando noutro endereço. Só faz sentido dentro de um contêiner: lá o
+     * {@code 127.0.0.1} é o do próprio contêiner, e a porta publicada ({@code -p}) chega pela rede
+     * dele. A checagem do cabeçalho {@code Host} continua valendo.
+     *
+     * @param endereco onde escutar (ex.: {@code 0.0.0.0} = todas as interfaces)
+     */
+    public ServidorVisual(InetAddress endereco, int porta, Aparelho aparelho, TelaAndroid tela, Catalogo catalogo,
+                          CatalogoDroidBench droidbench) throws IOException {
         this.aparelho = aparelho;
         this.tela = tela;
         this.droidbench = droidbench;
         this.catalogo = droidbench == null ? catalogo : Catalogo.juntar(List.of(catalogo, droidbench));
-        this.http = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), porta), 0);
+        this.http = HttpServer.create(new InetSocketAddress(endereco, porta), 0);
         // Várias threads: cada aba fica até 2 s esperando um quadro, e os toques não podem esperar na fila.
         this.threads = Executors.newFixedThreadPool(16);
         this.http.setExecutor(threads);
@@ -451,6 +463,9 @@ public final class ServidorVisual implements AutoCloseable {
     private void instalarEAbrir(String nome) throws IOException {
         AppVisual app = catalogo.buscar(nome)
                 .orElseThrow(() -> new IllegalArgumentException("app desconhecido: " + nome));
+        if (app.apk() == null) {
+            throw new IllegalArgumentException("não há o APK de " + nome + ": só o resultado da análise está disponível");
+        }
         aparelho.instalar(app.apk());
         aparelho.abrir(pacoteDo(nome));
     }

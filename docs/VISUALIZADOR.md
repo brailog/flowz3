@@ -172,7 +172,7 @@ Mesmo formato do [GUIA-DO-CODIGO.md](GUIA-DO-CODIGO.md#3-fichas-das-peças).
 | Campo | Conteúdo |
 |---|---|
 | Responsabilidade | Ler as opções (picocli), montar as peças e subir o servidor até Ctrl+C. |
-| Opções | `--apks` (`apks`), `--fontes` (`apps-teste`), `--analises` (`saida`), `--porta` (8765), `--serial`, `--fps` (8, só das capturas), `--sem-video`, `--scrcpy-server` (caminho do `scrcpy-server`, se não for achado sozinho), `--droidbench`, `--analises-droidbench`. |
+| Opções | `--apks` (`apks`), `--fontes` (`apps-teste`), `--analises` (`saida`), `--porta` (8765), `--serial`, `--fps` (8, só das capturas), `--sem-video`, `--scrcpy-server` (caminho do `scrcpy-server`, se não for achado sozinho), `--droidbench`, `--analises-droidbench`, `--sem-aparelho` (modo demonstração: só os resultados, sem adb; os apps vêm dos JSONs mesmo sem APK), `--escutar` (`127.0.0.1`; `0.0.0.0` só dentro de contêiner, ver `docs/DEPLOY.md`). |
 | Decisões | Comando separado do `Main`, porque o `Main` exige `--apk`/`--platforms`. O encerramento usa um *shutdown hook* (o equivalente a tratar SIGINT em Python), que fecha o servidor e a thread de captura. |
 
 ### `Aparelho` (interface) e `AparelhoAdb`

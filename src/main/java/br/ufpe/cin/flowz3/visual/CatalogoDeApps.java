@@ -6,7 +6,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.stream.Stream;
 
 /**
@@ -39,17 +41,39 @@ public final class CatalogoDeApps implements Catalogo {
         this.pacotes = new LeitorDePacote(aapt2);
     }
 
-    /** Lista os apps, em ordem alfabética. */
+    /**
+     * Lista os apps, em ordem alfabética: cada {@code NOME.apk} e também cada {@code NOME.json} que
+     * tenha o código em {@code pastaDeFontes/NOME}, mesmo sem o APK. O segundo caso serve para mostrar
+     * resultados já gerados sem os APKs (a imagem Docker de demonstração); sem APK, o app não pode ser
+     * instalado, mas código, grafo e fluxos aparecem.
+     */
     @Override
     public List<AppVisual> listar() throws IOException {
-        List<AppVisual> apps = new ArrayList<>();
-        try (Stream<Path> arquivos = Files.list(pastaDeApks)) {
-            for (Path apk : arquivos.filter(p -> p.toString().endsWith(".apk")).sorted().toList()) {
-                String nome = apk.getFileName().toString().replaceFirst("\\.apk$", "");
-                apps.add(new AppVisual(nome, apk, acharFontes(nome), acharAnalise(nome), pacotes.pacoteDe(apk)));
+        // TreeMap: o dict do Python, mas sempre em ordem de chave (o nome do app).
+        Map<String, Path> apks = new TreeMap<>();
+        for (Path apk : arquivosCom(pastaDeApks, ".apk")) {
+            apks.put(apk.getFileName().toString().replaceFirst("\\.apk$", ""), apk);
+        }
+        for (Path json : arquivosCom(pastaDeAnalises, ".json")) {
+            String nome = json.getFileName().toString().replaceFirst("\\.json$", "");
+            if (!apks.containsKey(nome) && acharFontes(nome) != null) {
+                apks.put(nome, null);
             }
         }
+        List<AppVisual> apps = new ArrayList<>();
+        apks.forEach((nome, apk) -> apps.add(new AppVisual(nome, apk, acharFontes(nome), acharAnalise(nome),
+                apk == null ? null : pacotes.pacoteDe(apk))));
         return apps;
+    }
+
+    /** Arquivos da pasta (sem subpastas) com a extensão, ou nenhum se a pasta não existe. */
+    private static List<Path> arquivosCom(Path pasta, String extensao) throws IOException {
+        if (!Files.isDirectory(pasta)) {
+            return List.of();
+        }
+        try (Stream<Path> arquivos = Files.list(pasta)) {
+            return arquivos.filter(p -> p.toString().endsWith(extensao) && Files.isRegularFile(p)).sorted().toList();
+        }
     }
 
     private Path acharFontes(String nome) {

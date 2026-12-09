@@ -84,8 +84,11 @@ export function desenharCodigo(rolar) {
   const arq = p?.arquivos.find((a) => a.classe === estado.arquivo);
   $("titulo-codigo").textContent = arq ? arq.caminho.split("/").pop() : p ? p.nome : "";
   if (!arq) {
-    $("codigo").innerHTML = `<div style="padding:12px 16px"><p class="vazio">Código-fonte não encontrado para ${esc(p?.nome)}.</p>
-      ${prompt(`ls apps-teste/${p?.nome ?? "NOME"}/src/main/java`, "onde o visualizador procura")}</div>`;
+    const dica = p?.grupo === "droidbench"
+      ? prompt("./flowz3.sh -v -b ../DroidBench", "o código do DroidBench vem da pasta dele")
+      : prompt(`ls apps-teste/${p?.nome ?? "NOME"}/src/main/java`, "onde o visualizador procura");
+    $("codigo").innerHTML = `<div style="padding:12px 16px"><p class="vazio">Código-fonte não encontrado para ${esc(p?.nome)}.
+      O grafo e os fluxos ao lado vêm do resultado da análise.</p>${dica}</div>`;
     return;
   }
   const marcas = marcacoesDoArquivo(arq.classe);

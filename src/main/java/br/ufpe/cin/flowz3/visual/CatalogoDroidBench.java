@@ -46,13 +46,17 @@ public final class CatalogoDroidBench implements Catalogo {
         this.pacotes = new LeitorDePacote(aapt2);
     }
 
-    /** Todos os APKs de {@code apk/<Categoria>/}, em ordem de categoria e nome (sem o pacote). */
+    /**
+     * Todos os APKs de {@code apk/<Categoria>/}, em ordem de categoria e nome (sem o pacote). Sem a
+     * pasta {@code apk/} (só os resultados, como na imagem Docker de demonstração), lista os apps pelos
+     * JSONs {@code Categoria__App.json} da pasta de análises.
+     */
     @Override
     public List<AppVisual> listar() throws IOException {
         List<AppVisual> apps = new ArrayList<>();
         Path pastaDeApks = droidbench.resolve("apk");
         if (!Files.isDirectory(pastaDeApks)) {
-            return apps;
+            return listarPelosResultados();
         }
         try (Stream<Path> categorias = Files.list(pastaDeApks)) {
             for (Path categoria : categorias.filter(Files::isDirectory).sorted().toList()) {
@@ -66,6 +70,22 @@ public final class CatalogoDroidBench implements Catalogo {
         return apps;
     }
 
+    private List<AppVisual> listarPelosResultados() throws IOException {
+        List<AppVisual> apps = new ArrayList<>();
+        if (!Files.isDirectory(analises)) {
+            return apps;
+        }
+        try (Stream<Path> arquivos = Files.list(analises)) {
+            for (Path json : arquivos.filter(p -> p.getFileName().toString().matches(".+?__.+\\.json")).sorted().toList()) {
+                // Separa no primeiro "__": a categoria pode ter "_" (ex.: Reflection_ICC__OnlySMS.json).
+                String[] partes = json.getFileName().toString().replaceFirst("\\.json$", "").split("__", 2);
+                apps.add(new AppVisual(partes[0] + "/" + partes[1], null, fontes(partes[0], partes[1]), json,
+                        null, AppVisual.DROIDBENCH));
+            }
+        }
+        return apps;
+    }
+
     /** O app, já com o pacote lido do APK (para instalar e abrir no aparelho). */
     @Override
     public Optional<AppVisual> buscar(String nome) throws IOException {
@@ -73,7 +93,7 @@ public final class CatalogoDroidBench implements Catalogo {
             return Optional.empty(); // nome dos apps de teste, não do DroidBench
         }
         return listar().stream().filter(a -> a.nome().equals(nome)).findFirst()
-                .map(a -> a.comPacote(pacotes.pacoteDe(a.apk())));
+                .map(a -> a.apk() == null ? a : a.comPacote(pacotes.pacoteDe(a.apk())));
     }
 
     private AppVisual app(String categoria, Path apk) {

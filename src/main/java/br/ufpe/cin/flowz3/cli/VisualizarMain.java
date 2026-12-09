@@ -1,6 +1,8 @@
 package br.ufpe.cin.flowz3.cli;
 
+import br.ufpe.cin.flowz3.visual.Aparelho;
 import br.ufpe.cin.flowz3.visual.AparelhoAdb;
+import br.ufpe.cin.flowz3.visual.AparelhoAusente;
 import br.ufpe.cin.flowz3.visual.CatalogoDeApps;
 import br.ufpe.cin.flowz3.visual.CatalogoDroidBench;
 import br.ufpe.cin.flowz3.visual.FerramentaScrcpy;
@@ -16,6 +18,8 @@ import picocli.CommandLine.Spec;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -53,7 +57,8 @@ public final class VisualizarMain implements Callable<Integer> {
     Path analises;
 
     @Option(names = "--droidbench",
-            description = "Pasta do DroidBench (com apk/ e projects/): mostra também os apps e a métrica dele.")
+            description = "Pasta do DroidBench (com apk/ e projects/): mostra também os apps e a métrica dele. "
+                    + "Sem apk/, os apps vêm dos JSONs de --analises-droidbench (só os resultados).")
     Path droidbench;
 
     @Option(names = "--analises-droidbench", defaultValue = "saida/droidbench",
@@ -80,6 +85,15 @@ public final class VisualizarMain implements Callable<Integer> {
             description = "Caminho do scrcpy-server (padrão: procura ao lado do 'scrcpy' do PATH).")
     Path scrcpyServer;
 
+    @Option(names = "--sem-aparelho",
+            description = "Modo demonstração: sem adb nem Android; mostra só os resultados já gerados.")
+    boolean semAparelho;
+
+    @Option(names = "--escutar", defaultValue = "127.0.0.1",
+            description = "Endereço onde o servidor escuta (padrão: ${DEFAULT-VALUE}). Use 0.0.0.0 só dentro "
+                    + "de um contêiner, publicando a porta apenas para o próprio computador.")
+    String escutar;
+
     @Option(names = "--fps", defaultValue = "8",
             description = "Máximo de capturas de tela por segundo (padrão: ${DEFAULT-VALUE}).")
     int fps;
@@ -93,43 +107,38 @@ public final class VisualizarMain implements Callable<Integer> {
     public Integer call() throws InterruptedException {
         PrintWriter out = spec.commandLine().getOut();
         PrintWriter err = spec.commandLine().getErr();
-        if (!Files.isDirectory(apks) || fps <= 0 || porta < 0) {
-            err.println(Files.isDirectory(apks) ? "--fps deve ser > 0 e --porta >= 0" : "Pasta de APKs não encontrada: " + apks);
+        if (fps <= 0 || porta < 0) {
+            err.println("--fps deve ser > 0 e --porta >= 0");
+            return Main.ERRO_ARGUMENTOS;
+        }
+        if (!Files.isDirectory(apks) && !Files.isDirectory(analises)) {
+            err.println("Nem a pasta de APKs (" + apks + ") nem a de análises (" + analises + ") existem");
             return Main.ERRO_ARGUMENTOS;
         }
         FerramentasDoSdk sdk = FerramentasDoSdk.localizar();
-        AparelhoAdb aparelho = new AparelhoAdb(sdk.adb(), serial);
+        Aparelho aparelho = semAparelho ? new AparelhoAusente() : new AparelhoAdb(sdk.adb(), serial);
         CatalogoDeApps catalogo = new CatalogoDeApps(apks, fontes, analises, sdk.aapt2());
-        if (droidbench != null && !Files.isDirectory(droidbench.resolve("apk"))) {
-            err.println("Pasta do DroidBench sem apk/: " + droidbench);
-            return Main.ERRO_ARGUMENTOS;
-        }
         CatalogoDroidBench db = droidbench == null ? null
                 : new CatalogoDroidBench(droidbench, analisesDroidbench, sdk.aapt2());
         ServidorVisual servidor;
         try {
-            servidor = new ServidorVisual(porta, aparelho, new TelaAndroid(aparelho, fps), catalogo, db);
+            servidor = new ServidorVisual(InetAddress.getByName(escutar), porta, aparelho,
+                    new TelaAndroid(aparelho, fps), catalogo, db);
+        } catch (UnknownHostException e) {
+            err.println("Endereço inválido em --escutar: " + escutar);
+            return Main.ERRO_ARGUMENTOS;
         } catch (IOException e) {
             err.println("Não consegui abrir a porta " + porta + ": " + e.getMessage());
             return Main.ERRO_ARGUMENTOS;
         }
-        Optional<FerramentaScrcpy> scrcpy = semVideo ? Optional.empty()
-                : FerramentaScrcpy.localizar(Optional.ofNullable(scrcpyServer));
-        if (!semVideo) {
+        boolean comVideo = !semVideo && !semAparelho;
+        Optional<FerramentaScrcpy> scrcpy = comVideo ? FerramentaScrcpy.localizar(Optional.ofNullable(scrcpyServer))
+                : Optional.empty();
+        if (comVideo) {
             servidor.comVideo(new VideoScrcpy(sdk.adb(), aparelho, scrcpy, TAMANHO_DO_VIDEO, FPS_DO_VIDEO));
         }
         servidor.iniciar();
-        out.printf("Visualizador em http://localhost:%d/  (Ctrl+C para sair)%n", servidor.porta());
-        out.printf("  adb: %s | aapt2: %s%n", sdk.adb(), sdk.aapt2().map(Path::toString).orElse("não encontrado"));
-        out.printf("  tela: %s%n", semVideo ? "capturas do adb (--sem-video)"
-                : scrcpy.map(s -> "vídeo do scrcpy " + s.versao() + " (" + s.servidor() + "), com capturas de reserva")
-                        .orElse("capturas do adb (scrcpy não encontrado)"));
-        if (db != null) {
-            out.printf("  DroidBench: %s | métrica: %s%n", droidbench,
-                    db.metricas().isPresent() ? analisesDroidbench.resolve("metricas.json")
-                            : "ainda não gerada (rode ./flowz3.sh -b " + droidbench + ")");
-        }
-        out.flush();
+        imprimirResumo(out, servidor, sdk, scrcpy, db);
         // Em Python seria um signal handler; em Java registramos uma thread que roda ao encerrar a JVM.
         CountDownLatch fim = new CountDownLatch(1);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -138,6 +147,26 @@ public final class VisualizarMain implements Callable<Integer> {
         }));
         fim.await();
         return 0;
+    }
+
+    /** As linhas que dizem onde abrir a página e o que foi encontrado (adb, tela, DroidBench). */
+    private void imprimirResumo(PrintWriter out, ServidorVisual servidor, FerramentasDoSdk sdk,
+                                Optional<FerramentaScrcpy> scrcpy, CatalogoDroidBench db) {
+        out.printf("Visualizador em http://localhost:%d/  (Ctrl+C para sair)%n", servidor.porta());
+        if (semAparelho) {
+            out.println("  modo demonstração (--sem-aparelho): sem tela do Android, só os resultados");
+        } else {
+            out.printf("  adb: %s | aapt2: %s%n", sdk.adb(), sdk.aapt2().map(Path::toString).orElse("não encontrado"));
+            out.printf("  tela: %s%n", semVideo ? "capturas do adb (--sem-video)"
+                    : scrcpy.map(s -> "vídeo do scrcpy " + s.versao() + " (" + s.servidor() + "), com capturas de reserva")
+                            .orElse("capturas do adb (scrcpy não encontrado)"));
+        }
+        if (db != null) {
+            out.printf("  DroidBench: %s | métrica: %s%n", droidbench,
+                    db.metricas().isPresent() ? analisesDroidbench.resolve("metricas.json")
+                            : "ainda não gerada (rode ./flowz3.sh -b " + droidbench + ")");
+        }
+        out.flush();
     }
 
     /** Equivale ao {@code if __name__ == "__main__": main()} do Python. */
