@@ -105,7 +105,8 @@ No app, digite um valor e toque em **Enviar**. O "vazamento" aparece no log com 
 
 Observação: `getDeviceId()` é deprecado e, no Android 10 ou mais novo, lança `SecurityException`
 em tempo de execução. Para a análise estática isso não importa: o FlowDroid continua tratando a
-chamada como fonte. Na etapa 2, o valor-canário é injetado com Frida.
+chamada como fonte. Por isso o emulador do projeto usa o Android 9, onde a chamada devolve o IMEI
+real; é esse valor que o `rodar-apps.sh --monitorar` procura no logcat e nos SMS.
 
 ## Acrescentar um app novo
 

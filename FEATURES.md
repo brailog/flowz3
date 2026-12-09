@@ -171,7 +171,7 @@ Análise de como integrar (formato dos casos de teste, oráculo, lacunas e exper
 - [ ] Mapeia variável do modelo → campo da UI (id do `EditText`)
 
 ### F2.2 Oráculo
-- [ ] Fonte devolve valor-canário (Frida) e logcat/Frida verifica se o canário chega ao sink
+- [ ] O IMEI real do emulador é procurado no logcat e nos SMS enviados (como o `rodar-apps.sh --monitorar`)
 - [ ] Veredito final: `CONFIRMADO` / `NAO_CONFIRMADO` / `FALSO_PELO_Z3`
 
 ### F2.3 Execução e comparação

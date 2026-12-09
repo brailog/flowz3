@@ -72,7 +72,7 @@ no JSON, mas não dá para rodar `z3 arquivo.smt2` e reproduzir a consulta exata
 saida/<app>.json ──► gerador de casos (Python) ──► casos/<app>.json ──┬─► "meta" em texto ──► ARTEMIS executa na tela
  (flowz3)             fluxos SAT + modelo            (case steps)      │
                                                                        └─► oráculo nosso ──► CONFIRMADO / NAO_CONFIRMADO /
-                                                                            (logcat, SMS ou JDI)  AGENTE_FALHOU
+                                                                            (logcat e SMS)       AGENTE_FALHOU
 ```
 
 O ARTEMIS só **dirige o app**. Quem decide se o dado vazou é o oráculo, fora do LLM: `Log.i` e
@@ -131,13 +131,9 @@ Um caso por fluxo SAT. Exemplo com os dados reais do app01, fluxo 2:
 
 ## 6. Oráculo
 
-| Opção | Como | Cobre |
-|---|---|---|
-| **logcat + SMS** | o que o `rodar-apps.sh --monitorar` já faz (tag FLOWZ3 e o banco de SMS do emulador); canário = IMEI lido do próprio aparelho | os apps de teste; o mais simples |
-| **JDI (V3 do visualizador)** | breakpoint na linha do sink e conferir se o argumento contém o canário | **qualquer sink** em app depurável, sem ferramenta nova |
-| Frida | troca o valor do source por um canário e intercepta o sink | qualquer app; ferramenta pesada a mais |
-
-A V3 (`RastreadorJdi`, ver `VISUALIZADOR.md`) serve aos dois: ao visualizador e a este oráculo.
+O oráculo reaproveita o que o `rodar-apps.sh --monitorar` já faz: lê o IMEI real do emulador
+(o valor que `getDeviceId()` devolve no Android 9) e o procura no logcat (tag FLOWZ3) e no banco de
+SMS enviados. Cobre os sinks dos apps de teste (`Log.i` e `sendTextMessage`), sem ferramenta nova.
 
 Vereditos finais (proposta; separa "não vazou" de "o agente se perdeu"):
 
@@ -185,10 +181,10 @@ automática mais barata e mais confiável.**
 |---|---|
 | F2.0 (opcional, Java) | registrar no JSON a dica/texto e o id de cada campo e o botão de cada callback (resolve as lacunas 1 e 2 sem depender do LLM) |
 | F2.1 | `etapa2/gerar_casos.py`: lê `saida/*.json` e grava `casos/<app>.json` (passos + meta), com doctests |
-| F2.2 | oráculo (logcat/SMS primeiro, JDI quando a V3 existir) e executor determinístico por adb |
+| F2.2 | oráculo por logcat e SMS e executor determinístico por adb |
 | F2.3 | `etapa2/experimento.py`: chama o ARTEMIS pela CLI, repete, junta numa tabela para o artigo |
 
-Ordem sugerida: V3 do visualizador (o JDI vira oráculo) → F2.1 → F2.2 → F2.3; a V4 depois.
+Ordem sugerida: F2.1 → F2.2 → F2.3 (a F2.0, se aprovada, antes da F2.1).
 
 Decisões em aberto:
 
