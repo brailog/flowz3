@@ -289,6 +289,13 @@ monitorar_vazamentos() {
     else
         aviso "aparelho físico: só o Log.i é monitorado (ler os SMS exige root)"
     fi
+    # Cabeçalho com os comandos que o monitor roda: dá para copiar e rodar à mão num terminal.
+    echo "Comandos em execução:"
+    echo "  Log.i: $ADB -s $s logcat -v brief -s FLOWZ3"
+    if $sms; then
+        echo "  SMS:   $ADB -s $s shell \"content query --uri content://sms --projection _id:type:address:body:creator --where '_id>N' --sort '_id ASC'\"   (a cada 2 s; N = último SMS visto)"
+    fi
+    echo
     echo "Monitorando (Ctrl+C para sair). Use os apps na tela do scrcpy."
     echo
     if $sms; then
