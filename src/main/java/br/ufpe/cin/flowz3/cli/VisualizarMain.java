@@ -3,9 +3,11 @@ package br.ufpe.cin.flowz3.cli;
 import br.ufpe.cin.flowz3.visual.AparelhoAdb;
 import br.ufpe.cin.flowz3.visual.CatalogoDeApps;
 import br.ufpe.cin.flowz3.visual.CatalogoDroidBench;
+import br.ufpe.cin.flowz3.visual.FerramentaScrcpy;
 import br.ufpe.cin.flowz3.visual.FerramentasDoSdk;
 import br.ufpe.cin.flowz3.visual.ServidorVisual;
 import br.ufpe.cin.flowz3.visual.TelaAndroid;
+import br.ufpe.cin.flowz3.visual.VideoScrcpy;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
@@ -16,6 +18,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 
@@ -65,6 +68,18 @@ public final class VisualizarMain implements Callable<Integer> {
             description = "Aparelho a usar (veja 'adb devices'); sem isso, usa o primeiro conectado.")
     String serial;
 
+    /** Maior lado do vídeo em pixels: nítido na coluna da página e leve para o encoder do emulador. */
+    static final int TAMANHO_DO_VIDEO = 1280;
+    static final int FPS_DO_VIDEO = 60;
+
+    @Option(names = "--sem-video",
+            description = "Não usa o vídeo do scrcpy; a tela vem só por capturas do adb.")
+    boolean semVideo;
+
+    @Option(names = "--scrcpy-server",
+            description = "Caminho do scrcpy-server (padrão: procura ao lado do 'scrcpy' do PATH).")
+    Path scrcpyServer;
+
     @Option(names = "--fps", defaultValue = "8",
             description = "Máximo de capturas de tela por segundo (padrão: ${DEFAULT-VALUE}).")
     int fps;
@@ -98,9 +113,17 @@ public final class VisualizarMain implements Callable<Integer> {
             err.println("Não consegui abrir a porta " + porta + ": " + e.getMessage());
             return Main.ERRO_ARGUMENTOS;
         }
+        Optional<FerramentaScrcpy> scrcpy = semVideo ? Optional.empty()
+                : FerramentaScrcpy.localizar(Optional.ofNullable(scrcpyServer));
+        if (!semVideo) {
+            servidor.comVideo(new VideoScrcpy(sdk.adb(), aparelho, scrcpy, TAMANHO_DO_VIDEO, FPS_DO_VIDEO));
+        }
         servidor.iniciar();
         out.printf("Visualizador em http://localhost:%d/  (Ctrl+C para sair)%n", servidor.porta());
         out.printf("  adb: %s | aapt2: %s%n", sdk.adb(), sdk.aapt2().map(Path::toString).orElse("não encontrado"));
+        out.printf("  tela: %s%n", semVideo ? "capturas do adb (--sem-video)"
+                : scrcpy.map(s -> "vídeo do scrcpy " + s.versao() + " (" + s.servidor() + "), com capturas de reserva")
+                        .orElse("capturas do adb (scrcpy não encontrado)"));
         if (db != null) {
             out.printf("  DroidBench: %s | métrica: %s%n", droidbench,
                     db.metricas().isPresent() ? analisesDroidbench.resolve("metricas.json")

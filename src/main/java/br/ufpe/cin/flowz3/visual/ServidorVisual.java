@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -77,6 +78,12 @@ public final class ServidorVisual implements AutoCloseable {
 
     private record ResumoGuardado(long modificado, JsonElement resumo) { }
 
+    /** No máximo isso de vídeos ao mesmo tempo: cada um é um servidor do scrcpy rodando no aparelho. */
+    static final int MAXIMO_DE_VIDEOS = 2;
+    /** De onde vem o vídeo ({@code /api/video}); {@code null} = só capturas. */
+    private volatile FonteDeVideo video;
+    private final Semaphore videosAbertos = new Semaphore(MAXIMO_DE_VIDEOS);
+
     /** Uma rota da API: recebe o pedido e escreve a resposta. */
     @FunctionalInterface
     private interface Rota {
@@ -119,6 +126,7 @@ public final class ServidorVisual implements AutoCloseable {
         rotas.put("GET /api/app", this::painelDoApp);
         rotas.put("GET /api/tela", this::quadroDaTela);
         rotas.put("GET /api/droidbench", this::metricasDoDroidBench);
+        rotas.put("GET /api/video", this::transmitirVideo);
         rotas.put("POST /api/toque", t -> acao(t, c -> aparelho.tocar(inteiro(c, "x"), inteiro(c, "y"))));
         rotas.put("POST /api/arrastar", t -> acao(t, c -> aparelho.arrastar(inteiro(c, "x1"), inteiro(c, "y1"),
                 inteiro(c, "x2"), inteiro(c, "y2"), Math.max(50, Math.min(3000, inteiro(c, "ms"))))));
@@ -127,6 +135,16 @@ public final class ServidorVisual implements AutoCloseable {
         rotas.put("POST /api/abrir", t -> acao(t, c -> aparelho.abrir(pacoteDo(texto(c, "nome")))));
         rotas.put("POST /api/instalar", t -> acao(t, c -> instalarEAbrir(texto(c, "nome"))));
         http.createContext("/", troca -> despachar(troca, rotas));
+    }
+
+    /**
+     * Liga o vídeo fluido ({@code /api/video}). Sem isso, a página usa só as capturas de {@code /api/tela}.
+     *
+     * @return este servidor (para encadear antes de {@link #iniciar()})
+     */
+    public ServidorVisual comVideo(FonteDeVideo fonte) {
+        this.video = fonte;
+        return this;
     }
 
     /** Começa a atender. */
@@ -273,6 +291,58 @@ public final class ServidorVisual implements AutoCloseable {
             painel.add("gabarito", droidbench.resultadoDo(nome).orElse(null));
         }
         responderJson(troca, 200, painel);
+    }
+
+    /**
+     * Vídeo da tela: uma resposta que não termina, com os pacotes de {@link PacoteDeVideo#paraNavegador()}
+     * um atrás do outro (resposta HTTP "chunked": o tamanho total não é conhecido de antemão). Antes do
+     * primeiro pacote vai o tamanho real da tela nos cabeçalhos {@code X-Largura}/{@code X-Altura}, para
+     * a página converter o clique em coordenadas do aparelho. 503 quando não há vídeo: a página volta
+     * para as capturas.
+     */
+    private void transmitirVideo(HttpExchange troca) throws IOException {
+        FonteDeVideo fonte = video;
+        Optional<String> motivo = fonte == null ? Optional.of("vídeo desligado (--sem-video)") : fonte.motivoIndisponivel();
+        if (motivo.isPresent()) {
+            responderErro(troca, 503, motivo.get());
+            return;
+        }
+        if (!videosAbertos.tryAcquire()) {
+            responderErro(troca, 503, "já há " + MAXIMO_DE_VIDEOS + " vídeos abertos (feche outra aba)");
+            return;
+        }
+        try (FonteDeVideo.Sessao sessao = abrirOuResponder(fonte, troca)) {
+            if (sessao == null) {
+                return;
+            }
+            troca.getResponseHeaders().set("Content-Type", "application/octet-stream");
+            troca.getResponseHeaders().set("Cache-Control", "no-store");
+            troca.getResponseHeaders().set("X-Codec", sessao.codec());
+            troca.getResponseHeaders().set("X-Largura", String.valueOf(sessao.tamanhoDoAparelho()[0]));
+            troca.getResponseHeaders().set("X-Altura", String.valueOf(sessao.tamanhoDoAparelho()[1]));
+            troca.sendResponseHeaders(200, 0); // 0 = tamanho desconhecido (chunked)
+            OutputStream saida = troca.getResponseBody();
+            while (true) {
+                saida.write(sessao.proximo().paraNavegador());
+                saida.flush(); // manda já: cada quadro deve chegar o quanto antes
+            }
+        } catch (IOException e) {
+            // Aba fechada ou vídeo encerrado no aparelho: a página tenta de novo ou volta às capturas.
+            LOG.debug("Vídeo encerrado: {}", e.toString());
+        } finally {
+            videosAbertos.release();
+        }
+    }
+
+    /** Abre a sessão; se falhar, responde 503 com o motivo e devolve {@code null}. */
+    private static FonteDeVideo.Sessao abrirOuResponder(FonteDeVideo fonte, HttpExchange troca) throws IOException {
+        try {
+            return fonte.abrir();
+        } catch (IOException e) {
+            LOG.info("Sem vídeo do scrcpy ({}); a página usa capturas", e.getMessage());
+            responderErro(troca, 503, "vídeo indisponível: " + e.getMessage());
+            return null;
+        }
     }
 
     /** O {@code metricas.json} do DroidBench (404 se não houver DroidBench ou métrica). */
