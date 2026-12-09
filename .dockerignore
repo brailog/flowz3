@@ -1,0 +1,21 @@
+# O que NÃO vai para o contexto do "docker build" (deixa o build rápido e a imagem limpa).
+target/
+saida/
+apks/
+**/build/
+**/.gradle/
+local.properties
+paper-refs/
+.claude/
+.git/
+.github/
+.idea/
+.vscode/
+.venv/
+**/__pycache__/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+.cursorrules
+.cursor/

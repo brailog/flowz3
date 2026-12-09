@@ -1,0 +1,130 @@
+{
+  "apk": "PI1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<com.example.newedtester.MainActivity: void onClick(android.view.View)>",
+        "stmt": "imei = virtualinvoke telephonyManager#101.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 112
+      },
+      "sink": {
+        "metodo": "<com.example.newedtester.MainActivity: void onClick(android.view.View)>",
+        "stmt": "virtualinvoke sm.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, imei, null, null)",
+        "linha": 116
+      },
+      "caminho": [
+        "imei = virtualinvoke telephonyManager#101.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "virtualinvoke sm.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, imei, null, null)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if id != 2131296319",
+          "ramo": "false",
+          "smt": "(not (not (= id 2131296319)))",
+          "situacao": "APROXIMADA",
+          "linha": 66,
+          "motivo": "retorno de View.getId() não modelado",
+          "metodo": "<com.example.newedtester.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if duration <= 1000",
+          "ramo": "false",
+          "smt": "(let ((a!1 (+ 2147483648\n              (mod (+ 9223372036854775808 timestamp2 (* (- 1) timestamp))\n                   18446744073709551616))))\n  (not (<= (+ (- 2147483648) (mod a!1 4294967296)) 1000)))",
+          "situacao": "APROXIMADA",
+          "linha": 93,
+          "motivo": "retorno de System.currentTimeMillis() não modelado",
+          "metodo": "<com.example.newedtester.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if hours <= 0",
+          "ramo": "false",
+          "smt": "(not (<= hours 0))",
+          "situacao": "APROXIMADA",
+          "linha": 98,
+          "motivo": "operação não modelada: duration % 24; operação não modelada: duration / 3600000; retorno de System.currentTimeMillis() não modelado",
+          "metodo": "<com.example.newedtester.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if minutes <= 0",
+          "ramo": "false",
+          "smt": "(not (<= minutes_2 0))",
+          "situacao": "APROXIMADA",
+          "linha": 101,
+          "motivo": "operação não modelada: duration / 60000; operação não modelada: minutes % 60; retorno de System.currentTimeMillis() não modelado",
+          "metodo": "<com.example.newedtester.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if seconds <= 0",
+          "ramo": "false",
+          "smt": "(not (<= seconds_2 0))",
+          "situacao": "APROXIMADA",
+          "linha": 104,
+          "motivo": "operação não modelada: duration / 1000; operação não modelada: seconds % 60; retorno de System.currentTimeMillis() não modelado",
+          "metodo": "<com.example.newedtester.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if minutes <= 1",
+          "ramo": "false",
+          "smt": "(not (<= minutes_2 1))",
+          "situacao": "APROXIMADA",
+          "linha": 107,
+          "motivo": "operação não modelada: duration / 60000; operação não modelada: minutes % 60; retorno de System.currentTimeMillis() não modelado",
+          "metodo": "<com.example.newedtester.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if seconds <= 40",
+          "ramo": "true",
+          "smt": "(<= seconds_2 40)",
+          "situacao": "APROXIMADA",
+          "linha": 107,
+          "motivo": "operação não modelada: duration / 1000; operação não modelada: seconds % 60; retorno de System.currentTimeMillis() não modelado",
+          "metodo": "<com.example.newedtester.MainActivity: void onClick(android.view.View)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "hours": "duration % 24",
+        "id": "retorno de View.getId()",
+        "minutes_2": "minutes % 60",
+        "seconds_2": "seconds % 60",
+        "timestamp": "retorno de System.currentTimeMillis()",
+        "timestamp2": "retorno de System.currentTimeMillis()"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; 7 condição(ões) não exata(s): retorno de View.getId() não modelado; retorno de System.currentTimeMillis() não modelado; operação não modelada: duration % 24; operação não modelada: duration / 3600000; retorno de System.currentTimeMillis() não modelado; operação não modelada: duration / 60000; operação não modelada: minutes % 60; retorno de System.currentTimeMillis() não modelado; operação não modelada: duration / 1000; operação não modelada: seconds % 60; retorno de System.currentTimeMillis() não modelado; operação não modelada: duration / 60000; operação não modelada: minutes % 60; retorno de System.currentTimeMillis() não modelado; operação não modelada: duration / 1000; operação não modelada: seconds % 60; retorno de System.currentTimeMillis() não modelado",
+      "tempo_ms": {
+        "z3": 19
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 32,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 1
+  },
+  "tempos_ms": {
+    "flowdroid": 1064,
+    "caminhos": 213,
+    "z3": 19,
+    "total": 1296
+  }
+}

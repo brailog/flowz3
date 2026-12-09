@@ -1,0 +1,186 @@
+{
+  "apk": "StartActivityForResult1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<org.cert.WriteFile.Button1Listener: java.lang.String getMyLocation()>",
+        "stmt": "longitude = virtualinvoke location.<android.location.Location: double getLongitude()>()",
+        "linha": 35
+      },
+      "sink": {
+        "metodo": "<org.cert.WriteFile.Button1Listener: void onClick(android.view.View)>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"Phase2_3: \", curLoc)",
+        "linha": 26
+      },
+      "caminho": [
+        "longitude = virtualinvoke location.<android.location.Location: double getLongitude()>()",
+        "curLonStr = staticinvoke <java.lang.String: java.lang.String valueOf(double)>(longitude)",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(curLonStr)",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(\", Latitude: \")",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(curLatStr)",
+        "curLonStr = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "return curLonStr",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(curLoc)",
+        "curLoc = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"Phase2_3: \", curLoc)"
+      ],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre getMyLocation e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {},
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre getMyLocation e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 2
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    },
+    {
+      "id": 2,
+      "source": {
+        "metodo": "<org.cert.WriteFile.Button1Listener: java.lang.String getMyLocation()>",
+        "stmt": "latitude = virtualinvoke location.<android.location.Location: double getLatitude()>()",
+        "linha": 36
+      },
+      "sink": {
+        "metodo": "<org.cert.WriteFile.Button1Listener: void onClick(android.view.View)>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"Phase2_3: \", curLoc)",
+        "linha": 26
+      },
+      "caminho": [
+        "latitude = virtualinvoke location.<android.location.Location: double getLatitude()>()",
+        "curLatStr = staticinvoke <java.lang.String: java.lang.String valueOf(double)>(latitude)",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(curLatStr)",
+        "curLonStr = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "return curLonStr",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(curLoc)",
+        "curLoc = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"Phase2_3: \", curLoc)"
+      ],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre getMyLocation e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {},
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre getMyLocation e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 0
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    },
+    {
+      "id": 3,
+      "source": {
+        "metodo": "<org.cert.WriteFile.Button1Listener: java.lang.String getMyLocation()>",
+        "stmt": "longitude = virtualinvoke location.<android.location.Location: double getLongitude()>()",
+        "linha": 35
+      },
+      "sink": {
+        "metodo": "<org.cert.WriteFile.Button1Listener: void onClick(android.view.View)>",
+        "stmt": "virtualinvoke $u2#15.<org.cert.WriteFile.MainActivity: void startActivityForResult(android.content.Intent,int)>(i, 0)",
+        "linha": 27
+      },
+      "caminho": [
+        "longitude = virtualinvoke location.<android.location.Location: double getLongitude()>()",
+        "curLonStr = staticinvoke <java.lang.String: java.lang.String valueOf(double)>(longitude)",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(curLonStr)",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(\", Latitude: \")",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(curLatStr)",
+        "curLonStr = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "return curLonStr",
+        "virtualinvoke i.<android.content.Intent: android.content.Intent putExtra(java.lang.String,java.lang.String)>(\"secret\", curLoc)",
+        "virtualinvoke $u2#15.<org.cert.WriteFile.MainActivity: void startActivityForResult(android.content.Intent,int)>(i, 0)"
+      ],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre getMyLocation e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {},
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre getMyLocation e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 0
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    },
+    {
+      "id": 4,
+      "source": {
+        "metodo": "<org.cert.WriteFile.Button1Listener: java.lang.String getMyLocation()>",
+        "stmt": "latitude = virtualinvoke location.<android.location.Location: double getLatitude()>()",
+        "linha": 36
+      },
+      "sink": {
+        "metodo": "<org.cert.WriteFile.Button1Listener: void onClick(android.view.View)>",
+        "stmt": "virtualinvoke $u2#15.<org.cert.WriteFile.MainActivity: void startActivityForResult(android.content.Intent,int)>(i, 0)",
+        "linha": 27
+      },
+      "caminho": [
+        "latitude = virtualinvoke location.<android.location.Location: double getLatitude()>()",
+        "curLatStr = staticinvoke <java.lang.String: java.lang.String valueOf(double)>(latitude)",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(curLatStr)",
+        "curLonStr = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "return curLonStr",
+        "virtualinvoke i.<android.content.Intent: android.content.Intent putExtra(java.lang.String,java.lang.String)>(\"secret\", curLoc)",
+        "virtualinvoke $u2#15.<org.cert.WriteFile.MainActivity: void startActivityForResult(android.content.Intent,int)>(i, 0)"
+      ],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre getMyLocation e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {},
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre getMyLocation e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 0
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 4,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 4
+  },
+  "tempos_ms": {
+    "flowdroid": 821,
+    "caminhos": 166,
+    "z3": 2,
+    "total": 989
+  }
+}

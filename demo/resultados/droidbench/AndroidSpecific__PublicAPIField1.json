@@ -1,0 +1,68 @@
+{
+  "apk": "PublicAPIField1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<edu.mit.public_api_field.MainActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "imei = virtualinvoke mgr#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 25
+      },
+      "sink": {
+        "metodo": "<edu.mit.public_api_field.MainActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"DroidBench\", imei)",
+        "linha": 30
+      },
+      "caminho": [
+        "imei = virtualinvoke mgr#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "fx = virtualinvoke imei.<java.lang.String: java.lang.String substring(int,int)>(0, 8)",
+        "fx#12 = staticinvoke <java.lang.Float: java.lang.Float valueOf(java.lang.String)>(fx)",
+        "fx#14 = virtualinvoke fx#12.<java.lang.Float: float floatValue()>()",
+        "specialinvoke point.<android.graphics.PointF: void <init>(float,float)>(fx#14, fy)",
+        "fx#14 = point.<android.graphics.PointF: float x>",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(float)>(fx#14)",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(\"\")",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(float)>(fx#14)",
+        "imei = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"DroidBench\", imei)"
+      ],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {},
+      "veredito": "SAT",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 2
+      },
+      "caminhos_de_dados": 6,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 1,
+    "unsat": 0,
+    "unknown": 0
+  },
+  "tempos_ms": {
+    "flowdroid": 767,
+    "caminhos": 146,
+    "z3": 2,
+    "total": 915
+  }
+}

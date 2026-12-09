@@ -88,7 +88,16 @@ com a etapa 2.
 
 ## Como rodar
 
-Requisitos: JDK 17, Maven e o Android SDK (para compilar os apps de teste e para a pasta
+**Só para ver os resultados**, sem instalar nada além de Docker ou Podman:
+
+```bash
+docker run --rm -p 127.0.0.1:8765:8765 docker.io/USUARIO/flowz3:latest   # abra http://localhost:8765/
+```
+
+A imagem traz o visualizador com os resultados da release, sem aparelho Android. Os detalhes de cada
+sistema e a release com um botão estão em `docs/DEPLOY.md`.
+
+**Para rodar a análise de verdade.** Requisitos: JDK 17, Maven e o Android SDK (para compilar os apps de teste e para a pasta
 `platforms`, exigida pelo FlowDroid).
 
 ```bash
@@ -148,6 +157,8 @@ O script `flowz3.sh` reúne os usos comuns:
 .
 ├── README.md, REGRAS.md, FEATURES.md   objetivo, regras de código e roadmap
 ├── pom.xml, flowz3.sh                  build e atalhos de uso
+├── Dockerfile, compose.yaml, docker/   imagem de demonstração (docs/DEPLOY.md)
+├── .github/workflows/release.yml       release com um botão (imagem no Docker Hub + Release)
 ├── config/                SourcesAndSinks.txt do FlowDroid
 ├── src/main/java/...      cli, flowdroid, condicoes, z3, relatorio e visual (visualizador)
 ├── src/main/resources/visual/   página do visualizador (HTML, CSS e módulos JS)
@@ -155,7 +166,8 @@ O script `flowz3.sh` reúne os usos comuns:
 ├── apps-teste/            apps Android próprios (Gradle, Java), com gabarito.json cada
 ├── apks/                  APKs compilados (não versionados, ver apks/README.md)
 ├── avaliacao/             avaliar.py (apps de teste) e droidbench.py (DroidBench)
-├── docs/                  GUIA-DO-CODIGO.md, VISUALIZADOR.md, INTEGRACAO-ARTEMIS.md
+├── demo/resultados/       cópia versionada dos resultados, mostrada pela imagem (demo/atualizar.sh)
+├── docs/                  GUIA-DO-CODIGO.md, VISUALIZADOR.md, INTEGRACAO-ARTEMIS.md, DEPLOY.md
 └── saida/                 JSONs e tabelas gerados (não versionados)
 ```
 

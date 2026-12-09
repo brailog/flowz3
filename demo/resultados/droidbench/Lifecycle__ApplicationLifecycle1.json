@@ -1,0 +1,98 @@
+{
+  "apk": "ApplicationLifecycle1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<de.ecspride.ApplicationLifecyle1: void onCreate()>",
+        "stmt": "$u-1 = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 28
+      },
+      "sink": {
+        "metodo": "<de.ecspride.MainActivity: void onResume()>",
+        "stmt": "virtualinvoke sms.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, $u3, null, null)",
+        "linha": 19
+      },
+      "caminho": [
+        "$u-1 = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "<de.ecspride.ApplicationLifecyle1: java.lang.String imei> = $u-1",
+        "return",
+        "staticinvoke <dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_MainActivity(android.content.Intent)>(null)",
+        "virtualinvoke $r0.<de.ecspride.MainActivity: void onResume()>()",
+        "$u3 = <de.ecspride.ApplicationLifecyle1: java.lang.String imei>",
+        "virtualinvoke sms.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, $u3, null, null)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $i0 == 1",
+          "ramo": "false",
+          "smt": "escolha_do_android",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: void dummyMainMethod(java.lang.String[])>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_2",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: void dummyMainMethod(java.lang.String[])>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_3",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_MainActivity(android.content.Intent)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre onCreate e dummyMainMethod não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {
+        "escolha_do_android": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 1)",
+        "escolha_do_android_2": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_3": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre onCreate e dummyMainMethod não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 13
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 10,
+      "analise_completa": false
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 1
+  },
+  "tempos_ms": {
+    "flowdroid": 744,
+    "caminhos": 155,
+    "z3": 13,
+    "total": 912
+  }
+}

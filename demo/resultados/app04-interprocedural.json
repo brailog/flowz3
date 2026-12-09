@@ -1,0 +1,139 @@
+{
+  "apk": "app04-interprocedural.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app04.MainActivity: void onClick(android.view.View)>",
+        "stmt": "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 39
+      },
+      "sink": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app04.MainActivity: void enviarSeNegativo(int,java.lang.String)>",
+        "stmt": "virtualinvoke $u-1.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"5554\", null, dado, null, null)",
+        "linha": 49
+      },
+      "caminho": [
+        "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "specialinvoke this.<br.ufpe.cin.flowz3.teste.app04.MainActivity: void enviarSeNegativo(int,java.lang.String)>(x#12, id)",
+        "virtualinvoke $u-1.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"5554\", null, dado, null, null)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if x#12 <= 0",
+          "ramo": "false",
+          "smt": "(not (<= x 0))",
+          "situacao": "EXATA",
+          "linha": 41,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app04.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if valor >= 0",
+          "ramo": "false",
+          "smt": "(not (>= x 0))",
+          "situacao": "EXATA",
+          "linha": 48,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app04.MainActivity: void enviarSeNegativo(int,java.lang.String)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "x": "Integer.parseInt(texto do campo campoValor)"
+      },
+      "veredito": "UNSAT",
+      "modelo": {},
+      "condicoes_em_conflito": [
+        0,
+        1
+      ],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 4
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    },
+    {
+      "id": 2,
+      "source": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app04.MainActivity: void onClick(android.view.View)>",
+        "stmt": "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 39
+      },
+      "sink": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app04.MainActivity: void registrarSeGrande(int,java.lang.String)>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"FLOWZ3\", dado)",
+        "linha": 55
+      },
+      "caminho": [
+        "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "specialinvoke this.<br.ufpe.cin.flowz3.teste.app04.MainActivity: void registrarSeGrande(int,java.lang.String)>(x#12, id)",
+        "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"FLOWZ3\", dado)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if x#12 <= 0",
+          "ramo": "false",
+          "smt": "(not (<= x 0))",
+          "situacao": "EXATA",
+          "linha": 41,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app04.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if valor <= 100",
+          "ramo": "false",
+          "smt": "(not (<= x 100))",
+          "situacao": "EXATA",
+          "linha": 54,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app04.MainActivity: void registrarSeGrande(int,java.lang.String)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "x": "Integer.parseInt(texto do campo campoValor)"
+      },
+      "veredito": "SAT",
+      "modelo": {
+        "x": "101"
+      },
+      "condicoes_em_conflito": [],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 3
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 2,
+    "sat": 1,
+    "unsat": 1,
+    "unknown": 0
+  },
+  "tempos_ms": {
+    "flowdroid": 1010,
+    "caminhos": 148,
+    "z3": 7,
+    "total": 1165
+  }
+}

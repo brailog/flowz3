@@ -1,0 +1,151 @@
+{
+  "apk": "AnonymousClass1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<de.ecspride.AnnonymousClass1$1: void onLocationChanged(android.location.Location)>",
+        "stmt": "$u-1#6 = virtualinvoke location.<android.location.Location: double getLatitude()>()",
+        "linha": 45
+      },
+      "sink": {
+        "metodo": "<de.ecspride.AnnonymousClass1: void onResume()>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"LOG\", $u-1#14)",
+        "linha": 65
+      },
+      "caminho": [
+        "$u-1#6 = virtualinvoke location.<android.location.Location: double getLatitude()>()",
+        "staticinvoke <de.ecspride.AnnonymousClass1: double access$002(double)>($u-1#6)",
+        "<de.ecspride.AnnonymousClass1: double latitude> = x0",
+        "return x0",
+        "return",
+        "virtualinvoke $r0.<de.ecspride.AnnonymousClass1: void onResume()>()",
+        "$u1 = <de.ecspride.AnnonymousClass1: double latitude>",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(double)>($u1)",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(\"Longtitude: \")",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(double)>($u1)",
+        "$u-1#14 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"LOG\", $u-1#14)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_AnnonymousClass1(android.content.Intent)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre access$002 e onLocationChanged não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onLocationChanged e dummyMainMethod_de_ecspride_AnnonymousClass1 não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {
+        "escolha_do_android": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre access$002 e onLocationChanged não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onLocationChanged e dummyMainMethod_de_ecspride_AnnonymousClass1 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 622
+      },
+      "caminhos_de_dados": 7,
+      "caminhos_analisados": 1940,
+      "analise_completa": false
+    },
+    {
+      "id": 2,
+      "source": {
+        "metodo": "<de.ecspride.AnnonymousClass1$1: void onLocationChanged(android.location.Location)>",
+        "stmt": "$u-1#6 = virtualinvoke location.<android.location.Location: double getLongitude()>()",
+        "linha": 46
+      },
+      "sink": {
+        "metodo": "<de.ecspride.AnnonymousClass1: void onResume()>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"LOG\", $u-1#14)",
+        "linha": 65
+      },
+      "caminho": [
+        "$u-1#6 = virtualinvoke location.<android.location.Location: double getLongitude()>()",
+        "staticinvoke <de.ecspride.AnnonymousClass1: double access$102(double)>($u-1#6)",
+        "<de.ecspride.AnnonymousClass1: double longitude> = x0",
+        "return x0",
+        "return",
+        "virtualinvoke $r0.<de.ecspride.AnnonymousClass1: void onResume()>()",
+        "return",
+        "virtualinvoke $r0.<de.ecspride.AnnonymousClass1: void onResume()>()",
+        "$u1 = <de.ecspride.AnnonymousClass1: double longitude>",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(double)>($u1)",
+        "$u-1#14 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"LOG\", $u-1#14)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_AnnonymousClass1(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_2",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_AnnonymousClass1(android.content.Intent)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre access$102 e onLocationChanged não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onLocationChanged e dummyMainMethod_de_ecspride_AnnonymousClass1 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onResume e dummyMainMethod_de_ecspride_AnnonymousClass1 não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {
+        "escolha_do_android": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_2": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre access$102 e onLocationChanged não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onLocationChanged e dummyMainMethod_de_ecspride_AnnonymousClass1 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onResume e dummyMainMethod_de_ecspride_AnnonymousClass1 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 107
+      },
+      "caminhos_de_dados": 8,
+      "caminhos_analisados": 1942,
+      "analise_completa": false
+    }
+  ],
+  "resumo": {
+    "total": 2,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 2
+  },
+  "tempos_ms": {
+    "flowdroid": 774,
+    "caminhos": 3929,
+    "z3": 729,
+    "total": 5432
+  }
+}

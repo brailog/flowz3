@@ -1,0 +1,241 @@
+{
+  "apk": "app03-booleanos.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>",
+        "stmt": "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 43
+      },
+      "sink": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"FLOWZ3\", id)",
+        "linha": 48
+      },
+      "caminho": [
+        "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"FLOWZ3\", id)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if vip == 0",
+          "ramo": "false",
+          "smt": "(not (= vip (not (= 0 0))))",
+          "situacao": "EXATA",
+          "linha": 47,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if novo != 0",
+          "ramo": "false",
+          "smt": "(let ((a!1 (not (= novo (not (= 0 0))))))\n  (not a!1))",
+          "situacao": "EXATA",
+          "linha": 47,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "novo": "isChecked() do campo caixaNovo",
+        "vip": "isChecked() do campo caixaVip"
+      },
+      "veredito": "SAT",
+      "modelo": {
+        "novo": "false",
+        "vip": "true"
+      },
+      "condicoes_em_conflito": [],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 4
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    },
+    {
+      "id": 2,
+      "source": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>",
+        "stmt": "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 43
+      },
+      "sink": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>",
+        "stmt": "virtualinvoke $u-1.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"5554\", null, id, null, null)",
+        "linha": 51
+      },
+      "caminho": [
+        "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "virtualinvoke $u-1.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"5554\", null, id, null, null)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if vip == 0",
+          "ramo": "false",
+          "smt": "(not (= vip (not (= 0 0))))",
+          "situacao": "EXATA",
+          "linha": 47,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if novo != 0",
+          "ramo": "false",
+          "smt": "(let ((a!1 (not (= novo (not (= 0 0))))))\n  (not a!1))",
+          "situacao": "EXATA",
+          "linha": 47,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if vip == 0",
+          "ramo": "false",
+          "smt": "(not (= vip (not (= 0 0))))",
+          "situacao": "EXATA",
+          "linha": 50,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if vip != 0",
+          "ramo": "false",
+          "smt": "(let ((a!1 (not (= vip (not (= 0 0))))))\n  (not a!1))",
+          "situacao": "EXATA",
+          "linha": 50,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "novo": "isChecked() do campo caixaNovo",
+        "vip": "isChecked() do campo caixaVip"
+      },
+      "veredito": "UNSAT",
+      "modelo": {},
+      "condicoes_em_conflito": [
+        0,
+        3
+      ],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 3
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 3,
+      "analise_completa": true
+    },
+    {
+      "id": 3,
+      "source": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>",
+        "stmt": "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 43
+      },
+      "sink": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"FLOWZ3\", id)",
+        "linha": 54
+      },
+      "caminho": [
+        "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"FLOWZ3\", id)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if vip == 0",
+          "ramo": "false",
+          "smt": "(not (= vip (not (= 0 0))))",
+          "situacao": "EXATA",
+          "linha": 47,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if novo != 0",
+          "ramo": "false",
+          "smt": "(let ((a!1 (not (= novo (not (= 0 0))))))\n  (not a!1))",
+          "situacao": "EXATA",
+          "linha": 47,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if vip == 0",
+          "ramo": "false",
+          "smt": "(not (= vip (not (= 0 0))))",
+          "situacao": "EXATA",
+          "linha": 50,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if vip != 0",
+          "ramo": "true",
+          "smt": "(not (= vip (not (= 0 0))))",
+          "situacao": "EXATA",
+          "linha": 50,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if vip != 0",
+          "ramo": "true",
+          "smt": "(not (= vip (not (= 0 0))))",
+          "situacao": "EXATA",
+          "linha": 53,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app03.MainActivity: void onClick(android.view.View)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "novo": "isChecked() do campo caixaNovo",
+        "vip": "isChecked() do campo caixaVip"
+      },
+      "veredito": "SAT",
+      "modelo": {
+        "novo": "false",
+        "vip": "true"
+      },
+      "condicoes_em_conflito": [],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 1
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 4,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 3,
+    "sat": 2,
+    "unsat": 1,
+    "unknown": 0
+  },
+  "tempos_ms": {
+    "flowdroid": 1026,
+    "caminhos": 151,
+    "z3": 8,
+    "total": 1185
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "apk": "app05-laco.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 3,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app05.MainActivity: void onClick(android.view.View)>",
+        "stmt": "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 41
+      },
+      "sink": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app05.MainActivity: void onClick(android.view.View)>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"FLOWZ3\", id)",
+        "linha": 48
+      },
+      "caminho": [
+        "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"FLOWZ3\", id)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if tentativas >= limite#12",
+          "ramo": "false",
+          "smt": "(not (>= 0 limite))",
+          "situacao": "EXATA",
+          "linha": 44,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app05.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if tentativas >= limite#12",
+          "ramo": "false",
+          "smt": "(not (>= 1 limite))",
+          "situacao": "EXATA",
+          "linha": 44,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app05.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if tentativas >= limite#12",
+          "ramo": "false",
+          "smt": "(not (>= 2 limite))",
+          "situacao": "EXATA",
+          "linha": 44,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app05.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if tentativas >= limite#12",
+          "ramo": "true",
+          "smt": "(>= 3 limite)",
+          "situacao": "EXATA",
+          "linha": 44,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app05.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if tentativas != 3",
+          "ramo": "false",
+          "smt": "(not (not (= 3 3)))",
+          "situacao": "EXATA",
+          "linha": 47,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app05.MainActivity: void onClick(android.view.View)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "limite": "Integer.parseInt(texto do campo campoValor)"
+      },
+      "veredito": "SAT",
+      "modelo": {
+        "limite": "3"
+      },
+      "condicoes_em_conflito": [],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 3
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": false
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 1,
+    "unsat": 0,
+    "unknown": 0
+  },
+  "tempos_ms": {
+    "flowdroid": 1054,
+    "caminhos": 144,
+    "z3": 3,
+    "total": 1201
+  }
+}

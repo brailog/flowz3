@@ -1,0 +1,158 @@
+# Release do flowz3 com um botão: Actions → "Release" → "Run workflow".
+#
+# O que acontece, em ordem (se um passo falha, os seguintes não rodam):
+#   1. calcula a versão (o campo "versao", ou a última tag v*.*.* com o último número + 1);
+#   2. mvn package: compila e roda todos os testes;
+#   3. constrói a imagem de demonstração (amd64 + arm64) e envia ao Docker Hub
+#      como USUARIO/flowz3:VERSAO e USUARIO/flowz3:latest;
+#   4. cria a tag vVERSAO e a Release no GitHub, com as notas montadas a partir dos commits
+#      desde a tag anterior (git log; não depende de pull requests) e o flowz3.jar anexado.
+#
+# Configuração (uma vez, em Settings → Secrets and variables → Actions):
+#   segredo  DOCKERHUB_USERNAME  usuário (ou organização) do Docker Hub
+#   segredo  DOCKERHUB_TOKEN     token de acesso do Docker Hub (Read & Write), não a senha
+# Detalhes: docs/DEPLOY.md.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão (ex.: 1.0.0). Vazio = última tag com o último número + 1 (ou 0.1.0 na primeira)."
+        required: false
+        default: ""
+
+# Só uma release por vez.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # criar a tag e a Release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    # Releases saem só da main (tudo é commitado direto nela).
+    if: github.ref == 'refs/heads/main'
+    env:
+      IMAGEM: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/flowz3
+    steps:
+      - name: Baixa o repositório com todo o histórico (as tags entram nas notas)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Confere a configuração do Docker Hub
+        env:
+          USUARIO: ${{ secrets.DOCKERHUB_USERNAME }}
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          [ -n "$USUARIO" ] || { echo "::error::Falta o segredo DOCKERHUB_USERNAME (veja docs/DEPLOY.md)"; exit 1; }
+          [ -n "$TOKEN" ]   || { echo "::error::Falta o segredo DOCKERHUB_TOKEN (veja docs/DEPLOY.md)"; exit 1; }
+
+      - name: Calcula a versão e a tag anterior
+        id: versao
+        env:
+          ENTRADA: ${{ inputs.versao }}
+        run: |
+          set -euo pipefail
+          anterior="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)"
+          if [ -n "$ENTRADA" ]; then
+            versao="${ENTRADA#v}"
+          elif [ -z "$anterior" ]; then
+            versao="0.1.0"
+          else
+            IFS=. read -r maior menor correcao <<< "${anterior#v}"
+            versao="$maior.$menor.$((correcao + 1))"
+          fi
+          if ! [[ "$versao" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Versão inválida: '$versao' (use NÚMERO.NÚMERO.NÚMERO, ex.: 1.0.0)"; exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v$versao" >/dev/null; then
+            echo "::error::A tag v$versao já existe"; exit 1
+          fi
+          echo "versao=$versao" >> "$GITHUB_OUTPUT"
+          echo "tag=v$versao" >> "$GITHUB_OUTPUT"
+          echo "anterior=$anterior" >> "$GITHUB_OUTPUT"
+          echo "Versão: v$versao (anterior: ${anterior:-nenhuma})"
+
+      - name: Instala o Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Compila e roda os testes (mvn package)
+        run: mvn -B -q package
+
+      - name: Prepara a emulação de arm64 (QEMU) e o buildx
+        uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Entra no Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Constrói e envia a imagem
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGEM }}:${{ steps.versao.outputs.versao }}
+            ${{ env.IMAGEM }}:latest
+          labels: |
+            org.opencontainers.image.version=${{ steps.versao.outputs.versao }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+
+      - name: Monta as notas da release a partir dos commits
+        env:
+          TAG: ${{ steps.versao.outputs.tag }}
+          VERSAO: ${{ steps.versao.outputs.versao }}
+          ANTERIOR: ${{ steps.versao.outputs.anterior }}
+          REPO: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ -n "$ANTERIOR" ]; then
+            intervalo="$ANTERIOR..HEAD"
+            titulo="Commits desde $ANTERIOR"
+          else
+            intervalo="HEAD"
+            titulo="Commits (primeira release)"
+          fi
+          {
+            echo "## Imagem Docker"
+            echo
+            echo '```sh'
+            echo "docker pull $IMAGEM:$VERSAO        # ou: podman pull $IMAGEM:$VERSAO"
+            echo "docker run --rm -p 127.0.0.1:8765:8765 $IMAGEM:$VERSAO"
+            echo '```'
+            echo
+            echo "Depois abra http://localhost:8765/. Uso em cada sistema: docs/DEPLOY.md."
+            echo
+            echo "## $titulo"
+            echo
+            git log --no-merges --pretty='- %s (`%h`)' "$intervalo"
+            if [ -n "$ANTERIOR" ]; then
+              echo
+              echo "**Todas as mudanças:** $REPO/compare/$ANTERIOR...$TAG"
+            fi
+          } > notas.md
+          cat notas.md
+
+      - name: Cria a tag e a Release no GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.versao.outputs.tag }}
+        run: |
+          gh release create "$TAG" target/flowz3.jar \
+            --target "$GITHUB_SHA" \
+            --title "flowz3 $TAG" \
+            --notes-file notas.md

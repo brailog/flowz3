@@ -1,0 +1,56 @@
+{
+  "apk": "Singletons1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<edu.mit.to_components_share_memory.AnotherActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "$u-1#7 = virtualinvoke mgr#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 16
+      },
+      "sink": {
+        "metodo": "<edu.mit.to_components_share_memory.MainActivity: void onStop()>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"DroidBench\", $u0)",
+        "linha": 27
+      },
+      "caminho": [],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {},
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "nenhum caminho de execução encontrado, e caminhos de dummyMainMethod_edu_mit_to__components__share__memory_AnotherActivity cortados (laços limitados a k = 1 voltas ou mais de 1000 caminhos); caminhos de dummyMainMethod cortados (laços limitados a k = 1 voltas ou mais de 1000 caminhos); caminhos de dummyMainMethod_edu_mit_to__components__share__memory_MainActivity cortados (laços limitados a k = 1 voltas ou mais de 1000 caminhos)",
+      "tempo_ms": {
+        "z3": 0
+      },
+      "caminhos_de_dados": 94,
+      "caminhos_analisados": 0,
+      "analise_completa": false
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 1
+  },
+  "tempos_ms": {
+    "flowdroid": 808,
+    "caminhos": 159,
+    "z3": 0,
+    "total": 967
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "apk": "SharedPreferences1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<edu.mit.shared_preferences.MainActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "imei = virtualinvoke mgr#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 25
+      },
+      "sink": {
+        "metodo": "<edu.mit.shared_preferences.MainActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "interfaceinvoke editor.<android.content.SharedPreferences$Editor: android.content.SharedPreferences$Editor putString(java.lang.String,java.lang.String)>(\"imei\", imei)",
+        "linha": 30
+      },
+      "caminho": [
+        "imei = virtualinvoke mgr#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "interfaceinvoke editor.<android.content.SharedPreferences$Editor: android.content.SharedPreferences$Editor putString(java.lang.String,java.lang.String)>(\"imei\", imei)"
+      ],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {},
+      "veredito": "SAT",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 3
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 1,
+    "unsat": 0,
+    "unknown": 0
+  },
+  "tempos_ms": {
+    "flowdroid": 745,
+    "caminhos": 144,
+    "z3": 3,
+    "total": 892
+  }
+}

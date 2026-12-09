@@ -1,0 +1,4976 @@
+{
+  "gerado_em": "2026-12-09 00:53:07",
+  "legenda": "P / C / F = precisão / cobertura / F-measure, contando vazamentos por app (@number_of_leaks). flowz3 = só fluxos SAT ou UNKNOWN. Descartes = sinks em que todos os fluxos deram UNSAT, conferidos com o comentário do sink no código.",
+  "categorias": [
+    {
+      "nome": "Aliasing",
+      "apps": 4,
+      "erros": 0,
+      "esperados": 2,
+      "fluxos": 2,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 2,
+      "fd_tp": 1,
+      "fd_fp": 1,
+      "fd_fn": 1,
+      "fz_tp": 1,
+      "fz_fp": 1,
+      "fz_fn": 1,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 4842,
+      "fd": {
+        "precisao": 0.5,
+        "cobertura": 0.5,
+        "f1": 0.5
+      },
+      "fz": {
+        "precisao": 0.5,
+        "cobertura": 0.5,
+        "f1": 0.5
+      },
+      "fora_do_alcance": false,
+      "motivo_fora": ""
+    },
+    {
+      "nome": "AndroidSpecific",
+      "apps": 13,
+      "erros": 0,
+      "esperados": 13,
+      "fluxos": 11,
+      "sat": 6,
+      "unsat": 0,
+      "unknown": 5,
+      "fd_tp": 11,
+      "fd_fp": 0,
+      "fd_fn": 2,
+      "fz_tp": 11,
+      "fz_fp": 0,
+      "fz_fn": 2,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 27804,
+      "fd": {
+        "precisao": 1.0,
+        "cobertura": 0.8462,
+        "f1": 0.9167
+      },
+      "fz": {
+        "precisao": 1.0,
+        "cobertura": 0.8462,
+        "f1": 0.9167
+      },
+      "fora_do_alcance": false,
+      "motivo_fora": ""
+    },
+    {
+      "nome": "ArraysAndLists",
+      "apps": 10,
+      "erros": 0,
+      "esperados": 4,
+      "fluxos": 8,
+      "sat": 4,
+      "unsat": 0,
+      "unknown": 4,
+      "fd_tp": 4,
+      "fd_fp": 4,
+      "fd_fn": 0,
+      "fz_tp": 4,
+      "fz_fp": 4,
+      "fz_fn": 0,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 10394,
+      "fd": {
+        "precisao": 0.5,
+        "cobertura": 1.0,
+        "f1": 0.6667
+      },
+      "fz": {
+        "precisao": 0.5,
+        "cobertura": 1.0,
+        "f1": 0.6667
+      },
+      "fora_do_alcance": false,
+      "motivo_fora": ""
+    },
+    {
+      "nome": "Callbacks",
+      "apps": 15,
+      "erros": 0,
+      "esperados": 20,
+      "fluxos": 20,
+      "sat": 3,
+      "unsat": 0,
+      "unknown": 17,
+      "fd_tp": 17,
+      "fd_fp": 3,
+      "fd_fn": 3,
+      "fz_tp": 17,
+      "fz_fp": 3,
+      "fz_fn": 3,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 93238,
+      "fd": {
+        "precisao": 0.85,
+        "cobertura": 0.85,
+        "f1": 0.85
+      },
+      "fz": {
+        "precisao": 0.85,
+        "cobertura": 0.85,
+        "f1": 0.85
+      },
+      "fora_do_alcance": false,
+      "motivo_fora": ""
+    },
+    {
+      "nome": "DynamicLoading",
+      "apps": 3,
+      "erros": 0,
+      "esperados": 3,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "fd_tp": 0,
+      "fd_fp": 0,
+      "fd_fn": 3,
+      "fz_tp": 0,
+      "fz_fp": 0,
+      "fz_fn": 3,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 3348,
+      "fd": {
+        "precisao": null,
+        "cobertura": 0.0,
+        "f1": null
+      },
+      "fz": {
+        "precisao": null,
+        "cobertura": 0.0,
+        "f1": null
+      },
+      "fora_do_alcance": true,
+      "motivo_fora": "código carregado em tempo de execução"
+    },
+    {
+      "nome": "EmulatorDetection",
+      "apps": 15,
+      "erros": 0,
+      "esperados": 18,
+      "fluxos": 16,
+      "sat": 3,
+      "unsat": 0,
+      "unknown": 13,
+      "fd_tp": 16,
+      "fd_fp": 0,
+      "fd_fn": 2,
+      "fz_tp": 16,
+      "fz_fp": 0,
+      "fz_fn": 2,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 21464,
+      "fd": {
+        "precisao": 1.0,
+        "cobertura": 0.8889,
+        "f1": 0.9412
+      },
+      "fz": {
+        "precisao": 1.0,
+        "cobertura": 0.8889,
+        "f1": 0.9412
+      },
+      "fora_do_alcance": false,
+      "motivo_fora": ""
+    },
+    {
+      "nome": "FieldAndObjectSensitivity",
+      "apps": 7,
+      "erros": 0,
+      "esperados": 2,
+      "fluxos": 2,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 2,
+      "fd_tp": 2,
+      "fd_fp": 0,
+      "fd_fn": 0,
+      "fz_tp": 2,
+      "fz_fp": 0,
+      "fz_fn": 0,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 7135,
+      "fd": {
+        "precisao": 1.0,
+        "cobertura": 1.0,
+        "f1": 1.0
+      },
+      "fz": {
+        "precisao": 1.0,
+        "cobertura": 1.0,
+        "f1": 1.0
+      },
+      "fora_do_alcance": false,
+      "motivo_fora": ""
+    },
+    {
+      "nome": "GeneralJava",
+      "apps": 26,
+      "erros": 0,
+      "esperados": 22,
+      "fluxos": 22,
+      "sat": 6,
+      "unsat": 0,
+      "unknown": 16,
+      "fd_tp": 18,
+      "fd_fp": 4,
+      "fd_fn": 4,
+      "fz_tp": 18,
+      "fz_fp": 4,
+      "fz_fn": 4,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 28252,
+      "fd": {
+        "precisao": 0.8182,
+        "cobertura": 0.8182,
+        "f1": 0.8182
+      },
+      "fz": {
+        "precisao": 0.8182,
+        "cobertura": 0.8182,
+        "f1": 0.8182
+      },
+      "fora_do_alcance": false,
+      "motivo_fora": ""
+    },
+    {
+      "nome": "ImplicitFlows",
+      "apps": 6,
+      "erros": 0,
+      "esperados": 8,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "fd_tp": 0,
+      "fd_fp": 0,
+      "fd_fn": 8,
+      "fz_tp": 0,
+      "fz_fp": 0,
+      "fz_fn": 8,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 6373,
+      "fd": {
+        "precisao": null,
+        "cobertura": 0.0,
+        "f1": null
+      },
+      "fz": {
+        "precisao": null,
+        "cobertura": 0.0,
+        "f1": null
+      },
+      "fora_do_alcance": true,
+      "motivo_fora": "fluxo implícito (if sobre o dado); o FlowDroid só segue dados"
+    },
+    {
+      "nome": "InterAppCommunication",
+      "apps": 3,
+      "erros": 0,
+      "esperados": 7,
+      "fluxos": 6,
+      "sat": 2,
+      "unsat": 0,
+      "unknown": 4,
+      "fd_tp": 3,
+      "fd_fp": 3,
+      "fd_fn": 4,
+      "fz_tp": 3,
+      "fz_fp": 3,
+      "fz_fn": 4,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 3202,
+      "fd": {
+        "precisao": 0.5,
+        "cobertura": 0.4286,
+        "f1": 0.4615
+      },
+      "fz": {
+        "precisao": 0.5,
+        "cobertura": 0.4286,
+        "f1": 0.4615
+      },
+      "fora_do_alcance": true,
+      "motivo_fora": "dado passa entre apps diferentes"
+    },
+    {
+      "nome": "InterComponentCommunication",
+      "apps": 18,
+      "erros": 0,
+      "esperados": 19,
+      "fluxos": 6,
+      "sat": 4,
+      "unsat": 0,
+      "unknown": 2,
+      "fd_tp": 6,
+      "fd_fp": 0,
+      "fd_fn": 13,
+      "fz_tp": 6,
+      "fz_fp": 0,
+      "fz_fn": 13,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 19251,
+      "fd": {
+        "precisao": 1.0,
+        "cobertura": 0.3158,
+        "f1": 0.48
+      },
+      "fz": {
+        "precisao": 1.0,
+        "cobertura": 0.3158,
+        "f1": 0.48
+      },
+      "fora_do_alcance": true,
+      "motivo_fora": "dado passa entre activities/serviços por Intent (precisa do IccTA)"
+    },
+    {
+      "nome": "Lifecycle",
+      "apps": 24,
+      "erros": 0,
+      "esperados": 24,
+      "fluxos": 21,
+      "sat": 4,
+      "unsat": 0,
+      "unknown": 17,
+      "fd_tp": 20,
+      "fd_fp": 1,
+      "fd_fn": 4,
+      "fz_tp": 20,
+      "fz_fp": 1,
+      "fz_fn": 4,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 38193,
+      "fd": {
+        "precisao": 0.9524,
+        "cobertura": 0.8333,
+        "f1": 0.8889
+      },
+      "fz": {
+        "precisao": 0.9524,
+        "cobertura": 0.8333,
+        "f1": 0.8889
+      },
+      "fora_do_alcance": false,
+      "motivo_fora": ""
+    },
+    {
+      "nome": "Native",
+      "apps": 5,
+      "erros": 0,
+      "esperados": 5,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "fd_tp": 0,
+      "fd_fp": 0,
+      "fd_fn": 5,
+      "fz_tp": 0,
+      "fz_fp": 0,
+      "fz_fn": 5,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 5527,
+      "fd": {
+        "precisao": null,
+        "cobertura": 0.0,
+        "f1": null
+      },
+      "fz": {
+        "precisao": null,
+        "cobertura": 0.0,
+        "f1": null
+      },
+      "fora_do_alcance": true,
+      "motivo_fora": "source ou sink em código C (JNI)"
+    },
+    {
+      "nome": "Reflection",
+      "apps": 11,
+      "erros": 0,
+      "esperados": 10,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "fd_tp": 1,
+      "fd_fp": 0,
+      "fd_fn": 9,
+      "fz_tp": 1,
+      "fz_fp": 0,
+      "fz_fn": 9,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 11850,
+      "fd": {
+        "precisao": 1.0,
+        "cobertura": 0.1,
+        "f1": 0.1818
+      },
+      "fz": {
+        "precisao": 1.0,
+        "cobertura": 0.1,
+        "f1": 0.1818
+      },
+      "fora_do_alcance": true,
+      "motivo_fora": "chamadas por reflexão (Class.forName, Method.invoke)"
+    },
+    {
+      "nome": "Reflection_ICC",
+      "apps": 10,
+      "erros": 0,
+      "esperados": 11,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "fd_tp": 0,
+      "fd_fp": 0,
+      "fd_fn": 11,
+      "fz_tp": 0,
+      "fz_fp": 0,
+      "fz_fn": 11,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 11512,
+      "fd": {
+        "precisao": null,
+        "cobertura": 0.0,
+        "f1": null
+      },
+      "fz": {
+        "precisao": null,
+        "cobertura": 0.0,
+        "f1": null
+      },
+      "fora_do_alcance": true,
+      "motivo_fora": "reflexão + comunicação entre componentes"
+    },
+    {
+      "nome": "Threading",
+      "apps": 6,
+      "erros": 0,
+      "esperados": 6,
+      "fluxos": 6,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 6,
+      "fd_tp": 6,
+      "fd_fp": 0,
+      "fd_fn": 0,
+      "fz_tp": 6,
+      "fz_fp": 0,
+      "fz_fn": 0,
+      "descartes_certos": 0,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 6738,
+      "fd": {
+        "precisao": 1.0,
+        "cobertura": 1.0,
+        "f1": 1.0
+      },
+      "fz": {
+        "precisao": 1.0,
+        "cobertura": 1.0,
+        "f1": 1.0
+      },
+      "fora_do_alcance": false,
+      "motivo_fora": ""
+    },
+    {
+      "nome": "UnreachableCode",
+      "apps": 4,
+      "erros": 0,
+      "esperados": 0,
+      "fluxos": 4,
+      "sat": 0,
+      "unsat": 4,
+      "unknown": 0,
+      "fd_tp": 0,
+      "fd_fp": 4,
+      "fd_fn": 0,
+      "fz_tp": 0,
+      "fz_fp": 0,
+      "fz_fn": 0,
+      "descartes_certos": 4,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 4523,
+      "fd": {
+        "precisao": 0.0,
+        "cobertura": null,
+        "f1": null
+      },
+      "fz": {
+        "precisao": null,
+        "cobertura": null,
+        "f1": null
+      },
+      "fora_do_alcance": false,
+      "motivo_fora": ""
+    }
+  ],
+  "totais": {
+    "no_alcance": {
+      "nome": "total no alcance",
+      "apps": 124,
+      "erros": 0,
+      "esperados": 111,
+      "fluxos": 112,
+      "sat": 26,
+      "unsat": 4,
+      "unknown": 82,
+      "fd_tp": 95,
+      "fd_fp": 17,
+      "fd_fn": 16,
+      "fz_tp": 95,
+      "fz_fp": 13,
+      "fz_fn": 16,
+      "descartes_certos": 4,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 242583,
+      "fd": {
+        "precisao": 0.8482,
+        "cobertura": 0.8559,
+        "f1": 0.852
+      },
+      "fz": {
+        "precisao": 0.8796,
+        "cobertura": 0.8559,
+        "f1": 0.8676
+      },
+      "fora_do_alcance": false,
+      "motivo_fora": ""
+    },
+    "geral": {
+      "nome": "total geral",
+      "apps": 180,
+      "erros": 0,
+      "esperados": 174,
+      "fluxos": 125,
+      "sat": 33,
+      "unsat": 4,
+      "unknown": 88,
+      "fd_tp": 105,
+      "fd_fp": 20,
+      "fd_fn": 69,
+      "fz_tp": 105,
+      "fz_fp": 16,
+      "fz_fn": 69,
+      "descartes_certos": 4,
+      "descartes_errados": 0,
+      "descartes_incertos": 0,
+      "tempo_ms": 303646,
+      "fd": {
+        "precisao": 0.84,
+        "cobertura": 0.6034,
+        "f1": 0.7023
+      },
+      "fz": {
+        "precisao": 0.8678,
+        "cobertura": 0.6034,
+        "f1": 0.7119
+      },
+      "fora_do_alcance": false,
+      "motivo_fora": ""
+    }
+  },
+  "apps": {
+    "Aliasing/FlowSensitivity1": {
+      "categoria": "Aliasing",
+      "nome": "FlowSensitivity1",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 52,
+          "rotulo": "não vaza",
+          "comentario": "// sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1253
+    },
+    "Aliasing/Merge1": {
+      "categoria": "Aliasing",
+      "nome": "Merge1",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "alarme a mais",
+      "flowz3": "alarme a mais",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 70,
+          "rotulo": "não vaza",
+          "comentario": "// sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1071
+    },
+    "Aliasing/SimpleAliasing1": {
+      "categoria": "Aliasing",
+      "nome": "SimpleAliasing1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 58,
+          "rotulo": "vaza",
+          "comentario": "// sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1257
+    },
+    "Aliasing/StrongUpdate1": {
+      "categoria": "Aliasing",
+      "nome": "StrongUpdate1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 61,
+          "rotulo": "vaza",
+          "comentario": "// sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1261
+    },
+    "AndroidSpecific/ApplicationModeling1": {
+      "categoria": "AndroidSpecific",
+      "nome": "ApplicationModeling1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/application_modeling/AnotherActivity.java",
+          "linha": 13,
+          "rotulo": "vaza",
+          "comentario": "//sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1092
+    },
+    "AndroidSpecific/DirectLeak1": {
+      "categoria": "AndroidSpecific",
+      "nome": "DirectLeak1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 27,
+          "rotulo": "vaza",
+          "comentario": "//source, sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1000
+    },
+    "AndroidSpecific/InactiveActivity": {
+      "categoria": "AndroidSpecific",
+      "nome": "InactiveActivity",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/InactiveActivity.java",
+          "linha": 29,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 644
+    },
+    "AndroidSpecific/Library2": {
+      "categoria": "AndroidSpecific",
+      "nome": "Library2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 30,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1058
+    },
+    "AndroidSpecific/LogNoLeak": {
+      "categoria": "AndroidSpecific",
+      "nome": "LogNoLeak",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/LogNoLeak.java",
+          "linha": 30,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 903
+    },
+    "AndroidSpecific/Obfuscation1": {
+      "categoria": "AndroidSpecific",
+      "nome": "Obfuscation1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 35,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1005
+    },
+    "AndroidSpecific/Parcel1": {
+      "categoria": "AndroidSpecific",
+      "nome": "Parcel1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/parcel/MainActivity.java",
+          "linha": 56,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1101
+    },
+    "AndroidSpecific/PrivateDataLeak1": {
+      "categoria": "AndroidSpecific",
+      "nome": "PrivateDataLeak1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/PrivateDateLeakage.java",
+          "linha": 53,
+          "rotulo": "?",
+          "comentario": "//sink"
+        },
+        {
+          "arquivo": "de/ecspride/PrivateDateLeakage.java",
+          "linha": 54,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 15535
+    },
+    "AndroidSpecific/PrivateDataLeak2": {
+      "categoria": "AndroidSpecific",
+      "nome": "PrivateDataLeak2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/PrivateDataLeak2.java",
+          "linha": 26,
+          "rotulo": "vaza",
+          "comentario": "// sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 967
+    },
+    "AndroidSpecific/PrivateDataLeak3": {
+      "categoria": "AndroidSpecific",
+      "nome": "PrivateDataLeak3",
+      "fora_do_alcance": false,
+      "esperados": 2,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 36,
+          "rotulo": "vaza",
+          "comentario": "// sink, leak"
+        },
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 57,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1052
+    },
+    "AndroidSpecific/PublicAPIField1": {
+      "categoria": "AndroidSpecific",
+      "nome": "PublicAPIField1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/public_api_field/MainActivity.java",
+          "linha": 30,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1051
+    },
+    "AndroidSpecific/PublicAPIField2": {
+      "categoria": "AndroidSpecific",
+      "nome": "PublicAPIField2",
+      "fora_do_alcance": false,
+      "esperados": 2,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/icc_intent_class_modeling/MainActivity.java",
+          "linha": 29,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        },
+        {
+          "arquivo": "edu/mit/icc_intent_class_modeling/MainActivity.java",
+          "linha": 31,
+          "rotulo": "vaza",
+          "comentario": "//  sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1022
+    },
+    "AndroidSpecific/View1": {
+      "categoria": "AndroidSpecific",
+      "nome": "View1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MyView.java",
+          "linha": 34,
+          "rotulo": "vaza",
+          "comentario": "// sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1374
+    },
+    "ArraysAndLists/ArrayAccess1": {
+      "categoria": "ArraysAndLists",
+      "nome": "ArrayAccess1",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "alarme a mais",
+      "flowz3": "alarme a mais",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ArrayAccess1.java",
+          "linha": 39,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 982
+    },
+    "ArraysAndLists/ArrayAccess2": {
+      "categoria": "ArraysAndLists",
+      "nome": "ArrayAccess2",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "alarme a mais",
+      "flowz3": "alarme a mais",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ArrayAccess2.java",
+          "linha": 34,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 979
+    },
+    "ArraysAndLists/ArrayAccess3": {
+      "categoria": "ArraysAndLists",
+      "nome": "ArrayAccess3",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ArrayAccess3.java",
+          "linha": 36,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1103
+    },
+    "ArraysAndLists/ArrayAccess4": {
+      "categoria": "ArraysAndLists",
+      "nome": "ArrayAccess4",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ArrayAccess4.java",
+          "linha": 51,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1109
+    },
+    "ArraysAndLists/ArrayAccess5": {
+      "categoria": "ArraysAndLists",
+      "nome": "ArrayAccess5",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ArrayAccess5.java",
+          "linha": 32,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1139
+    },
+    "ArraysAndLists/ArrayCopy1": {
+      "categoria": "ArraysAndLists",
+      "nome": "ArrayCopy1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/array_copy/MainActivity.java",
+          "linha": 30,
+          "rotulo": "vaza",
+          "comentario": "//sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1032
+    },
+    "ArraysAndLists/ArrayToString1": {
+      "categoria": "ArraysAndLists",
+      "nome": "ArrayToString1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/to_string/MainActivity.java",
+          "linha": 35,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1021
+    },
+    "ArraysAndLists/HashMapAccess1": {
+      "categoria": "ArraysAndLists",
+      "nome": "HashMapAccess1",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "alarme a mais",
+      "flowz3": "alarme a mais",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/HashMapAccess1.java",
+          "linha": 37,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1030
+    },
+    "ArraysAndLists/ListAccess1": {
+      "categoria": "ArraysAndLists",
+      "nome": "ListAccess1",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "alarme a mais",
+      "flowz3": "alarme a mais",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ListAccess1.java",
+          "linha": 38,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 987
+    },
+    "ArraysAndLists/MultidimensionalArray1": {
+      "categoria": "ArraysAndLists",
+      "nome": "MultidimensionalArray1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/array_slice/MainActivity.java",
+          "linha": 30,
+          "rotulo": "vaza",
+          "comentario": "//sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1012
+    },
+    "Callbacks/AnonymousClass1": {
+      "categoria": "Callbacks",
+      "nome": "AnonymousClass1",
+      "fora_do_alcance": false,
+      "esperados": 2,
+      "fluxos": 2,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 2,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/AnonymousClass1.java",
+          "linha": 65,
+          "rotulo": "vaza",
+          "comentario": "//sink, two leaks"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 5651
+    },
+    "Callbacks/Button1": {
+      "categoria": "Callbacks",
+      "nome": "Button1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/Button1.java",
+          "linha": 37,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1042
+    },
+    "Callbacks/Button2": {
+      "categoria": "Callbacks",
+      "nome": "Button2",
+      "fora_do_alcance": false,
+      "esperados": 3,
+      "fluxos": 4,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 3,
+      "flowdroid": "alarme a mais",
+      "flowz3": "alarme a mais",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/Button2.java",
+          "linha": 39,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        },
+        {
+          "arquivo": "de/ecspride/Button2.java",
+          "linha": 40,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        },
+        {
+          "arquivo": "de/ecspride/Button2.java",
+          "linha": 52,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        },
+        {
+          "arquivo": "de/ecspride/Button2.java",
+          "linha": 60,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 56793
+    },
+    "Callbacks/Button3": {
+      "categoria": "Callbacks",
+      "nome": "Button3",
+      "fora_do_alcance": false,
+      "esperados": 2,
+      "fluxos": 2,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 2,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/Button2Listener.java",
+          "linha": 18,
+          "rotulo": "?",
+          "comentario": "// sink"
+        },
+        {
+          "arquivo": "de/ecspride/Button2Listener.java",
+          "linha": 20,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1623
+    },
+    "Callbacks/Button4": {
+      "categoria": "Callbacks",
+      "nome": "Button4",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/Button4.java",
+          "linha": 37,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1072
+    },
+    "Callbacks/Button5": {
+      "categoria": "Callbacks",
+      "nome": "Button5",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/button_object_allocation/Button5.java",
+          "linha": 35,
+          "rotulo": "vaza",
+          "comentario": "//sink on second call to sendMessage(), second click of button"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 975
+    },
+    "Callbacks/LocationLeak1": {
+      "categoria": "Callbacks",
+      "nome": "LocationLeak1",
+      "fora_do_alcance": false,
+      "esperados": 2,
+      "fluxos": 2,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 2,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/LocationLeak1.java",
+          "linha": 44,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        },
+        {
+          "arquivo": "de/ecspride/LocationLeak1.java",
+          "linha": 45,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 3753
+    },
+    "Callbacks/LocationLeak2": {
+      "categoria": "Callbacks",
+      "nome": "LocationLeak2",
+      "fora_do_alcance": false,
+      "esperados": 2,
+      "fluxos": 2,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 2,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/LocationLeak2.java",
+          "linha": 44,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        },
+        {
+          "arquivo": "de/ecspride/LocationLeak2.java",
+          "linha": 45,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1031
+    },
+    "Callbacks/LocationLeak3": {
+      "categoria": "Callbacks",
+      "nome": "LocationLeak3",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 2,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 2,
+      "flowdroid": "alarme a mais",
+      "flowz3": "alarme a mais",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/LocationLeak3.java",
+          "linha": 44,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 13838
+    },
+    "Callbacks/MethodOverride1": {
+      "categoria": "Callbacks",
+      "nome": "MethodOverride1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MethodOverride1.java",
+          "linha": 32,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 991
+    },
+    "Callbacks/MultiHandlers1": {
+      "categoria": "Callbacks",
+      "nome": "MultiHandlers1",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MultiHandlers1.java",
+          "linha": 42,
+          "rotulo": "não vaza",
+          "comentario": "//sink, leak"
+        },
+        {
+          "arquivo": "de/ecspride/MultiHandlers2.java",
+          "linha": 41,
+          "rotulo": "não vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1137
+    },
+    "Callbacks/Ordering1": {
+      "categoria": "Callbacks",
+      "nome": "Ordering1",
+      "fora_do_alcance": false,
+      "esperados": 2,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 37,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        },
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 38,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1126
+    },
+    "Callbacks/RegisterGlobal1": {
+      "categoria": "Callbacks",
+      "nome": "RegisterGlobal1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MyApplication.java",
+          "linha": 49,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1336
+    },
+    "Callbacks/RegisterGlobal2": {
+      "categoria": "Callbacks",
+      "nome": "RegisterGlobal2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MyApplication.java",
+          "linha": 25,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1827
+    },
+    "Callbacks/Unregister1": {
+      "categoria": "Callbacks",
+      "nome": "Unregister1",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "alarme a mais",
+      "flowz3": "alarme a mais",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 43,
+          "rotulo": "não vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1043
+    },
+    "DynamicLoading/DynamicBoth1": {
+      "categoria": "DynamicLoading",
+      "nome": "DynamicBoth1",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/wayne/cs/MainActivity.java",
+          "linha": 37,
+          "rotulo": "vaza",
+          "comentario": "// source and sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1106
+    },
+    "DynamicLoading/DynamicSink1": {
+      "categoria": "DynamicLoading",
+      "nome": "DynamicSink1",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/wayne/cs/MainActivity.java",
+          "linha": 40,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1114
+    },
+    "DynamicLoading/DynamicSource1": {
+      "categoria": "DynamicLoading",
+      "nome": "DynamicSource1",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/wayne/cs/MainActivity.java",
+          "linha": 38,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1128
+    },
+    "EmulatorDetection/Battery1": {
+      "categoria": "EmulatorDetection",
+      "nome": "Battery1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/newedtester/MainActivity.java",
+          "linha": 59,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1344
+    },
+    "EmulatorDetection/Bluetooth1": {
+      "categoria": "EmulatorDetection",
+      "nome": "Bluetooth1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/newedtester/MainActivity.java",
+          "linha": 47,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1321
+    },
+    "EmulatorDetection/Build1": {
+      "categoria": "EmulatorDetection",
+      "nome": "Build1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/newedtester/MainActivity.java",
+          "linha": 58,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1333
+    },
+    "EmulatorDetection/Contacts1": {
+      "categoria": "EmulatorDetection",
+      "nome": "Contacts1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/newedtester/MainActivity.java",
+          "linha": 54,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1347
+    },
+    "EmulatorDetection/ContentProvider1": {
+      "categoria": "EmulatorDetection",
+      "nome": "ContentProvider1",
+      "fora_do_alcance": false,
+      "esperados": 2,
+      "fluxos": 2,
+      "sat": 2,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 40,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        },
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 42,
+          "rotulo": "vaza",
+          "comentario": "// sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1064
+    },
+    "EmulatorDetection/DeviceId1": {
+      "categoria": "EmulatorDetection",
+      "nome": "DeviceId1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/newedtester/MainActivity.java",
+          "linha": 48,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1369
+    },
+    "EmulatorDetection/File1": {
+      "categoria": "EmulatorDetection",
+      "nome": "File1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/newedtester/MainActivity.java",
+          "linha": 57,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1338
+    },
+    "EmulatorDetection/IMEI1": {
+      "categoria": "EmulatorDetection",
+      "nome": "IMEI1",
+      "fora_do_alcance": false,
+      "esperados": 2,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 47,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        },
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 50,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1102
+    },
+    "EmulatorDetection/IP1": {
+      "categoria": "EmulatorDetection",
+      "nome": "IP1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/newedtester/MainActivity.java",
+          "linha": 68,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1481
+    },
+    "EmulatorDetection/PI1": {
+      "categoria": "EmulatorDetection",
+      "nome": "PI1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/newedtester/MainActivity.java",
+          "linha": 126,
+          "rotulo": "vaza",
+          "comentario": "// sink,"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1441
+    },
+    "EmulatorDetection/PlayStore1": {
+      "categoria": "EmulatorDetection",
+      "nome": "PlayStore1",
+      "fora_do_alcance": false,
+      "esperados": 2,
+      "fluxos": 2,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 2,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 57,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        },
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 59,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1118
+    },
+    "EmulatorDetection/PlayStore2": {
+      "categoria": "EmulatorDetection",
+      "nome": "PlayStore2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/newedtester/MainActivity.java",
+          "linha": 47,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1957
+    },
+    "EmulatorDetection/Sensors1": {
+      "categoria": "EmulatorDetection",
+      "nome": "Sensors1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/newedtester/MainActivity.java",
+          "linha": 77,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 2636
+    },
+    "EmulatorDetection/SubscriberId1": {
+      "categoria": "EmulatorDetection",
+      "nome": "SubscriberId1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/newedtester/MainActivity.java",
+          "linha": 52,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1317
+    },
+    "EmulatorDetection/VoiceMail1": {
+      "categoria": "EmulatorDetection",
+      "nome": "VoiceMail1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/newedtester/MainActivity.java",
+          "linha": 55,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1296
+    },
+    "FieldAndObjectSensitivity/FieldSensitivity1": {
+      "categoria": "FieldAndObjectSensitivity",
+      "nome": "FieldSensitivity1",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/FieldSensitivity1.java",
+          "linha": 41,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1029
+    },
+    "FieldAndObjectSensitivity/FieldSensitivity2": {
+      "categoria": "FieldAndObjectSensitivity",
+      "nome": "FieldSensitivity2",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/FieldSensitivity2.java",
+          "linha": 33,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1037
+    },
+    "FieldAndObjectSensitivity/FieldSensitivity3": {
+      "categoria": "FieldAndObjectSensitivity",
+      "nome": "FieldSensitivity3",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/FieldSensitivity3.java",
+          "linha": 32,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1042
+    },
+    "FieldAndObjectSensitivity/FieldSensitivity4": {
+      "categoria": "FieldAndObjectSensitivity",
+      "nome": "FieldSensitivity4",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/FieldSensitivity4.java",
+          "linha": 33,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1001
+    },
+    "FieldAndObjectSensitivity/InheritedObjects1": {
+      "categoria": "FieldAndObjectSensitivity",
+      "nome": "InheritedObjects1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/InheritedObjects1.java",
+          "linha": 38,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1037
+    },
+    "FieldAndObjectSensitivity/ObjectSensitivity1": {
+      "categoria": "FieldAndObjectSensitivity",
+      "nome": "ObjectSensitivity1",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ObjectSensitivity1.java",
+          "linha": 36,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 991
+    },
+    "FieldAndObjectSensitivity/ObjectSensitivity2": {
+      "categoria": "FieldAndObjectSensitivity",
+      "nome": "ObjectSensitivity2",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/OverwiteValue.java",
+          "linha": 40,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        },
+        {
+          "arquivo": "de/ecspride/OverwiteValue.java",
+          "linha": 41,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 998
+    },
+    "GeneralJava/Clone1": {
+      "categoria": "GeneralJava",
+      "nome": "Clone1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/clone/MainActivity.java",
+          "linha": 32,
+          "rotulo": "vaza",
+          "comentario": "//  sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1055
+    },
+    "GeneralJava/Exceptions1": {
+      "categoria": "GeneralJava",
+      "nome": "Exceptions1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/Exceptions1.java",
+          "linha": 35,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1143
+    },
+    "GeneralJava/Exceptions2": {
+      "categoria": "GeneralJava",
+      "nome": "Exceptions2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/Exceptions2.java",
+          "linha": 37,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1128
+    },
+    "GeneralJava/Exceptions3": {
+      "categoria": "GeneralJava",
+      "nome": "Exceptions3",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "alarme a mais",
+      "flowz3": "alarme a mais",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/Exceptions3.java",
+          "linha": 37,
+          "rotulo": "não vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1150
+    },
+    "GeneralJava/Exceptions4": {
+      "categoria": "GeneralJava",
+      "nome": "Exceptions4",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/Exceptions4.java",
+          "linha": 34,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1149
+    },
+    "GeneralJava/Exceptions5": {
+      "categoria": "GeneralJava",
+      "nome": "Exceptions5",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/Exceptions5.java",
+          "linha": 33,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1149
+    },
+    "GeneralJava/Exceptions6": {
+      "categoria": "GeneralJava",
+      "nome": "Exceptions6",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/Exceptions6.java",
+          "linha": 35,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1148
+    },
+    "GeneralJava/Exceptions7": {
+      "categoria": "GeneralJava",
+      "nome": "Exceptions7",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/Exceptions7.java",
+          "linha": 35,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1106
+    },
+    "GeneralJava/FactoryMethods1": {
+      "categoria": "GeneralJava",
+      "nome": "FactoryMethods1",
+      "fora_do_alcance": false,
+      "esperados": 2,
+      "fluxos": 2,
+      "sat": 2,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/FactoryMethods1.java",
+          "linha": 37,
+          "rotulo": "vaza",
+          "comentario": "//source, sink, leak"
+        },
+        {
+          "arquivo": "de/ecspride/FactoryMethods1.java",
+          "linha": 38,
+          "rotulo": "vaza",
+          "comentario": "//source, sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1111
+    },
+    "GeneralJava/Loop1": {
+      "categoria": "GeneralJava",
+      "nome": "Loop1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/LoopExample1.java",
+          "linha": 35,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1033
+    },
+    "GeneralJava/Loop2": {
+      "categoria": "GeneralJava",
+      "nome": "Loop2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/LoopExample2.java",
+          "linha": 37,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1035
+    },
+    "GeneralJava/Serialization1": {
+      "categoria": "GeneralJava",
+      "nome": "Serialization1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/serialization/MainActivity.java",
+          "linha": 47,
+          "rotulo": "vaza",
+          "comentario": "//sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1046
+    },
+    "GeneralJava/SourceCodeSpecific1": {
+      "categoria": "GeneralJava",
+      "nome": "SourceCodeSpecific1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 50,
+          "rotulo": "vaza",
+          "comentario": "//sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1044
+    },
+    "GeneralJava/StartProcessWithSecret1": {
+      "categoria": "GeneralJava",
+      "nome": "StartProcessWithSecret1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [],
+      "erro": "",
+      "tempo_ms": 1082
+    },
+    "GeneralJava/StaticInitialization1": {
+      "categoria": "GeneralJava",
+      "nome": "StaticInitialization1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 33,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 986
+    },
+    "GeneralJava/StaticInitialization2": {
+      "categoria": "GeneralJava",
+      "nome": "StaticInitialization2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 32,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1478
+    },
+    "GeneralJava/StaticInitialization3": {
+      "categoria": "GeneralJava",
+      "nome": "StaticInitialization3",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/clinit/MainActivity.java",
+          "linha": 31,
+          "rotulo": "vaza",
+          "comentario": "//sink, possible leak depending on runtime execution of Test's clinit"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1018
+    },
+    "GeneralJava/StringFormatter1": {
+      "categoria": "GeneralJava",
+      "nome": "StringFormatter1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/string_formatter/MainActivity.java",
+          "linha": 33,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1037
+    },
+    "GeneralJava/StringPatternMatching1": {
+      "categoria": "GeneralJava",
+      "nome": "StringPatternMatching1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [],
+      "erro": "",
+      "tempo_ms": 1052
+    },
+    "GeneralJava/StringToCharArray1": {
+      "categoria": "GeneralJava",
+      "nome": "StringToCharArray1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/string_to_char/MainActivity.java",
+          "linha": 33,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1088
+    },
+    "GeneralJava/StringToOutputStream1": {
+      "categoria": "GeneralJava",
+      "nome": "StringToOutputStream1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 2,
+      "sat": 2,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "alarme a mais",
+      "flowz3": "alarme a mais",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/outputstream/MainActivity.java",
+          "linha": 34,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1028
+    },
+    "GeneralJava/UnreachableCode": {
+      "categoria": "GeneralJava",
+      "nome": "UnreachableCode",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/UnreachableCode.java",
+          "linha": 32,
+          "rotulo": "não vaza",
+          "comentario": "//sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 942
+    },
+    "GeneralJava/VirtualDispatch1": {
+      "categoria": "GeneralJava",
+      "nome": "VirtualDispatch1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 2,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 2,
+      "flowdroid": "alarme a mais",
+      "flowz3": "alarme a mais",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/DataLeak.java",
+          "linha": 13,
+          "rotulo": "vaza",
+          "comentario": "//sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1168
+    },
+    "GeneralJava/VirtualDispatch2": {
+      "categoria": "GeneralJava",
+      "nome": "VirtualDispatch2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 2,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 2,
+      "flowdroid": "alarme a mais",
+      "flowz3": "alarme a mais",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/dynamic_dispatch/MainActivity.java",
+          "linha": 31,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        },
+        {
+          "arquivo": "edu/mit/dynamic_dispatch/MainActivity.java",
+          "linha": 32,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1089
+    },
+    "GeneralJava/VirtualDispatch3": {
+      "categoria": "GeneralJava",
+      "nome": "VirtualDispatch3",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 42,
+          "rotulo": "não vaza",
+          "comentario": "// sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 994
+    },
+    "GeneralJava/VirtualDispatch4": {
+      "categoria": "GeneralJava",
+      "nome": "VirtualDispatch4",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 42,
+          "rotulo": "não vaza",
+          "comentario": "// sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 993
+    },
+    "ImplicitFlows/ImplicitFlow1": {
+      "categoria": "ImplicitFlows",
+      "nome": "ImplicitFlow1",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ImplicitFlow1.java",
+          "linha": 77,
+          "rotulo": "vaza",
+          "comentario": "//sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1111
+    },
+    "ImplicitFlows/ImplicitFlow2": {
+      "categoria": "ImplicitFlows",
+      "nome": "ImplicitFlow2",
+      "fora_do_alcance": true,
+      "esperados": 2,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ImplicitFlow2.java",
+          "linha": 37,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        },
+        {
+          "arquivo": "de/ecspride/ImplicitFlow2.java",
+          "linha": 39,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 970
+    },
+    "ImplicitFlows/ImplicitFlow3": {
+      "categoria": "ImplicitFlows",
+      "nome": "ImplicitFlow3",
+      "fora_do_alcance": true,
+      "esperados": 2,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ImplicitFlow3.java",
+          "linha": 61,
+          "rotulo": "?",
+          "comentario": "//sink"
+        },
+        {
+          "arquivo": "de/ecspride/ImplicitFlow3.java",
+          "linha": 63,
+          "rotulo": "?",
+          "comentario": "//sink"
+        },
+        {
+          "arquivo": "de/ecspride/ImplicitFlow3.java",
+          "linha": 72,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        },
+        {
+          "arquivo": "de/ecspride/ImplicitFlow3.java",
+          "linha": 78,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1016
+    },
+    "ImplicitFlows/ImplicitFlow4": {
+      "categoria": "ImplicitFlows",
+      "nome": "ImplicitFlow4",
+      "fora_do_alcance": true,
+      "esperados": 2,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ImplicitFlow4.java",
+          "linha": 34,
+          "rotulo": "?",
+          "comentario": "//sink"
+        },
+        {
+          "arquivo": "de/ecspride/ImplicitFlow4.java",
+          "linha": 38,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        },
+        {
+          "arquivo": "de/ecspride/ImplicitFlow4.java",
+          "linha": 40,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        },
+        {
+          "arquivo": "de/ecspride/ImplicitFlow4.java",
+          "linha": 42,
+          "rotulo": "?",
+          "comentario": "//sink"
+        },
+        {
+          "arquivo": "de/ecspride/ImplicitFlow4.java",
+          "linha": 44,
+          "rotulo": "?",
+          "comentario": "//sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1028
+    },
+    "ImplicitFlows/ImplicitFlow5": {
+      "categoria": "ImplicitFlows",
+      "nome": "ImplicitFlow5",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ImplicitFlow5.java",
+          "linha": 38,
+          "rotulo": "vaza",
+          "comentario": "//sink, potential leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1146
+    },
+    "ImplicitFlows/ImplicitFlow6": {
+      "categoria": "ImplicitFlows",
+      "nome": "ImplicitFlow6",
+      "fora_do_alcance": true,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ImplicitFlow6.java",
+          "linha": 38,
+          "rotulo": "não vaza",
+          "comentario": "//sink, no leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1102
+    },
+    "InterAppCommunication/Echoer": {
+      "categoria": "InterAppCommunication",
+      "nome": "Echoer",
+      "fora_do_alcance": true,
+      "esperados": 3,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "org/cert/echoer/Button1Listener.java",
+          "linha": 21,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        },
+        {
+          "arquivo": "org/cert/echoer/MainActivity.java",
+          "linha": 46,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        },
+        {
+          "arquivo": "org/cert/echoer/MainActivity.java",
+          "linha": 50,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1013
+    },
+    "InterAppCommunication/SendSMS": {
+      "categoria": "InterAppCommunication",
+      "nome": "SendSMS",
+      "fora_do_alcance": true,
+      "esperados": 3,
+      "fluxos": 2,
+      "sat": 2,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "org/cert/sendsms/Button1Listener.java",
+          "linha": 25,
+          "rotulo": "vaza",
+          "comentario": "// SINK"
+        },
+        {
+          "arquivo": "org/cert/sendsms/Button1Listener.java",
+          "linha": 26,
+          "rotulo": "vaza",
+          "comentario": "// SINK"
+        },
+        {
+          "arquivo": "org/cert/sendsms/MainActivity.java",
+          "linha": 60,
+          "rotulo": "vaza",
+          "comentario": "// SINK"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1056
+    },
+    "InterAppCommunication/StartActivityForResult1": {
+      "categoria": "InterAppCommunication",
+      "nome": "StartActivityForResult1",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 4,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 4,
+      "flowdroid": "alarme a mais",
+      "flowz3": "alarme a mais",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "org/cert/WriteFile/Button1Listener.java",
+          "linha": 26,
+          "rotulo": "?",
+          "comentario": "// SINK"
+        },
+        {
+          "arquivo": "org/cert/WriteFile/Button1Listener.java",
+          "linha": 27,
+          "rotulo": "?",
+          "comentario": "// SINK"
+        },
+        {
+          "arquivo": "org/cert/WriteFile/MainActivity.java",
+          "linha": 51,
+          "rotulo": "?",
+          "comentario": "//sink"
+        },
+        {
+          "arquivo": "org/cert/WriteFile/MainActivity.java",
+          "linha": 57,
+          "rotulo": "?",
+          "comentario": "// SINK"
+        },
+        {
+          "arquivo": "org/cert/WriteFile/MainActivity.java",
+          "linha": 59,
+          "rotulo": "?",
+          "comentario": "// another sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1133
+    },
+    "InterComponentCommunication/ActivityCommunication1": {
+      "categoria": "InterComponentCommunication",
+      "nome": "ActivityCommunication1",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/Activity1.java",
+          "linha": 26,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1377
+    },
+    "InterComponentCommunication/ActivityCommunication2": {
+      "categoria": "InterComponentCommunication",
+      "nome": "ActivityCommunication2",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/icc_action_string_operations/InFlowActivity.java",
+          "linha": 18,
+          "rotulo": "vaza",
+          "comentario": "//sink leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1053
+    },
+    "InterComponentCommunication/ActivityCommunication3": {
+      "categoria": "InterComponentCommunication",
+      "nome": "ActivityCommunication3",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/icc_componentname_class_constant/InFlowActivity.java",
+          "linha": 18,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1047
+    },
+    "InterComponentCommunication/ActivityCommunication4": {
+      "categoria": "InterComponentCommunication",
+      "nome": "ActivityCommunication4",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/icc_concat_action_string/InFlowActivity.java",
+          "linha": 18,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1036
+    },
+    "InterComponentCommunication/ActivityCommunication5": {
+      "categoria": "InterComponentCommunication",
+      "nome": "ActivityCommunication5",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/icc_intent_component_name/InFlowActivity.java",
+          "linha": 18,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1063
+    },
+    "InterComponentCommunication/ActivityCommunication6": {
+      "categoria": "InterComponentCommunication",
+      "nome": "ActivityCommunication6",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/icc_intent_passed_through_api/InFlowActivity.java",
+          "linha": 18,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1054
+    },
+    "InterComponentCommunication/ActivityCommunication7": {
+      "categoria": "InterComponentCommunication",
+      "nome": "ActivityCommunication7",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/icc_non_constant_class_object/InFlowActivity.java",
+          "linha": 18,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1058
+    },
+    "InterComponentCommunication/ActivityCommunication8": {
+      "categoria": "InterComponentCommunication",
+      "nome": "ActivityCommunication8",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/icc_pass_action_string_through_api/InFlowActivity.java",
+          "linha": 18,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1051
+    },
+    "InterComponentCommunication/BroadcastTaintAndLeak1": {
+      "categoria": "InterComponentCommunication",
+      "nome": "BroadcastTaintAndLeak1",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/icc_broadcast_programmatic_intentfilter/BroadcastTest.java",
+          "linha": 30,
+          "rotulo": "vaza",
+          "comentario": "//sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1068
+    },
+    "InterComponentCommunication/ComponentNotInManifest1": {
+      "categoria": "InterComponentCommunication",
+      "nome": "ComponentNotInManifest1",
+      "fora_do_alcance": true,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [],
+      "erro": "",
+      "tempo_ms": 1045
+    },
+    "InterComponentCommunication/EventOrdering1": {
+      "categoria": "InterComponentCommunication",
+      "nome": "EventOrdering1",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/icc_event_ordering/InFlowActivity.java",
+          "linha": 21,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak of imei if a foreign app launches this activity before OutFlowActivity"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1087
+    },
+    "InterComponentCommunication/IntentSink1": {
+      "categoria": "InterComponentCommunication",
+      "nome": "IntentSink1",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/IntentSink1.java",
+          "linha": 31,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1038
+    },
+    "InterComponentCommunication/IntentSink2": {
+      "categoria": "InterComponentCommunication",
+      "nome": "IntentSink2",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/IntentSink2.java",
+          "linha": 41,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1014
+    },
+    "InterComponentCommunication/IntentSource1": {
+      "categoria": "InterComponentCommunication",
+      "nome": "IntentSource1",
+      "fora_do_alcance": true,
+      "esperados": 2,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "lu/uni/snt/serval/IntentSource1.java",
+          "linha": 29,
+          "rotulo": "?",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 995
+    },
+    "InterComponentCommunication/ServiceCommunication1": {
+      "categoria": "InterComponentCommunication",
+      "nome": "ServiceCommunication1",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/icc_service_messages/MessengerService.java",
+          "linha": 41,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1015
+    },
+    "InterComponentCommunication/SharedPreferences1": {
+      "categoria": "InterComponentCommunication",
+      "nome": "SharedPreferences1",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/shared_preferences/AnotherActivity.java",
+          "linha": 19,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1049
+    },
+    "InterComponentCommunication/Singletons1": {
+      "categoria": "InterComponentCommunication",
+      "nome": "Singletons1",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/to_components_share_memory/MainActivity.java",
+          "linha": 28,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1135
+    },
+    "InterComponentCommunication/UnresolvableIntent1": {
+      "categoria": "InterComponentCommunication",
+      "nome": "UnresolvableIntent1",
+      "fora_do_alcance": true,
+      "esperados": 2,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/icc_unresolvable_intent/InFlowActivity.java",
+          "linha": 18,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        },
+        {
+          "arquivo": "edu/mit/icc_unresolvable_intent/InFlowActivity2.java",
+          "linha": 21,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1066
+    },
+    "Lifecycle/ActivityEventSequence1": {
+      "categoria": "Lifecycle",
+      "nome": "ActivityEventSequence1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/uta/ActivityEventSequence1.java",
+          "linha": 48,
+          "rotulo": "vaza",
+          "comentario": "//  sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1155
+    },
+    "Lifecycle/ActivityEventSequence2": {
+      "categoria": "Lifecycle",
+      "nome": "ActivityEventSequence2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/uta/ActivityEventSequence2.java",
+          "linha": 70,
+          "rotulo": "vaza",
+          "comentario": "//  sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1128
+    },
+    "Lifecycle/ActivityEventSequence3": {
+      "categoria": "Lifecycle",
+      "nome": "ActivityEventSequence3",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/uta/ActivityEventSequence3.java",
+          "linha": 47,
+          "rotulo": "vaza",
+          "comentario": "//sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 5570
+    },
+    "Lifecycle/ActivityLifecycle1": {
+      "categoria": "Lifecycle",
+      "nome": "ActivityLifecycle1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ActivityLifecycle1.java",
+          "linha": 50,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 3944
+    },
+    "Lifecycle/ActivityLifecycle2": {
+      "categoria": "Lifecycle",
+      "nome": "ActivityLifecycle2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/GeneralActivity.java",
+          "linha": 13,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1073
+    },
+    "Lifecycle/ActivityLifecycle3": {
+      "categoria": "Lifecycle",
+      "nome": "ActivityLifecycle3",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 39,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1058
+    },
+    "Lifecycle/ActivityLifecycle4": {
+      "categoria": "Lifecycle",
+      "nome": "ActivityLifecycle4",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 34,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1056
+    },
+    "Lifecycle/ActivitySavedState1": {
+      "categoria": "Lifecycle",
+      "nome": "ActivitySavedState1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/activity_saved_state/MainActivity.java",
+          "linha": 30,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1019
+    },
+    "Lifecycle/ApplicationLifecycle1": {
+      "categoria": "Lifecycle",
+      "nome": "ApplicationLifecycle1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 19,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1057
+    },
+    "Lifecycle/ApplicationLifecycle2": {
+      "categoria": "Lifecycle",
+      "nome": "ApplicationLifecycle2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ApplicationLifecyle2.java",
+          "linha": 35,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1630
+    },
+    "Lifecycle/ApplicationLifecycle3": {
+      "categoria": "Lifecycle",
+      "nome": "ApplicationLifecycle3",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ApplicationLifecyle3.java",
+          "linha": 27,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1088
+    },
+    "Lifecycle/AsynchronousEventOrdering1": {
+      "categoria": "Lifecycle",
+      "nome": "AsynchronousEventOrdering1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/activity_asynchronous_event_ordering/MainActivity.java",
+          "linha": 28,
+          "rotulo": "vaza",
+          "comentario": "//sink, possible leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1180
+    },
+    "Lifecycle/BroadcastReceiverLifecycle1": {
+      "categoria": "Lifecycle",
+      "nome": "BroadcastReceiverLifecycle1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/TestReceiver.java",
+          "linha": 28,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 970
+    },
+    "Lifecycle/BroadcastReceiverLifecycle2": {
+      "categoria": "Lifecycle",
+      "nome": "BroadcastReceiverLifecycle2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 2,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 2,
+      "flowdroid": "alarme a mais",
+      "flowz3": "alarme a mais",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 56,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1071
+    },
+    "Lifecycle/BroadcastReceiverLifecycle3": {
+      "categoria": "Lifecycle",
+      "nome": "BroadcastReceiverLifecycle3",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 52,
+          "rotulo": "vaza",
+          "comentario": "//  sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1186
+    },
+    "Lifecycle/EventOrdering1": {
+      "categoria": "Lifecycle",
+      "nome": "EventOrdering1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/event_ordering/MainActivity.java",
+          "linha": 28,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1189
+    },
+    "Lifecycle/FragmentLifecycle1": {
+      "categoria": "Lifecycle",
+      "nome": "FragmentLifecycle1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ExampleFragment.java",
+          "linha": 15,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1255
+    },
+    "Lifecycle/FragmentLifecycle2": {
+      "categoria": "Lifecycle",
+      "nome": "FragmentLifecycle2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/fragments/ArticleFragment.java",
+          "linha": 69,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1234
+    },
+    "Lifecycle/ServiceEventSequence1": {
+      "categoria": "Lifecycle",
+      "nome": "ServiceEventSequence1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/uta/ServiceEventSequence1.java",
+          "linha": 23,
+          "rotulo": "vaza",
+          "comentario": "//  sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1227
+    },
+    "Lifecycle/ServiceEventSequence2": {
+      "categoria": "Lifecycle",
+      "nome": "ServiceEventSequence2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/uta/ServiceEventSequence2.java",
+          "linha": 40,
+          "rotulo": "vaza",
+          "comentario": "//  sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1271
+    },
+    "Lifecycle/ServiceEventSequence3": {
+      "categoria": "Lifecycle",
+      "nome": "ServiceEventSequence3",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/uta/ServiceEventSequence3.java",
+          "linha": 46,
+          "rotulo": "vaza",
+          "comentario": "//  sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1414
+    },
+    "Lifecycle/ServiceLifecycle1": {
+      "categoria": "Lifecycle",
+      "nome": "ServiceLifecycle1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainService.java",
+          "linha": 40,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 4153
+    },
+    "Lifecycle/ServiceLifecycle2": {
+      "categoria": "Lifecycle",
+      "nome": "ServiceLifecycle2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/service_lifecycle/MyService.java",
+          "linha": 13,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1200
+    },
+    "Lifecycle/SharedPreferenceChanged1": {
+      "categoria": "Lifecycle",
+      "nome": "SharedPreferenceChanged1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/event_context_shared_pref_listener/MainActivity.java",
+          "linha": 33,
+          "rotulo": "vaza",
+          "comentario": "//   sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1065
+    },
+    "Native/JavaIDFunction": {
+      "categoria": "Native",
+      "nome": "JavaIDFunction",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [],
+      "erro": "",
+      "tempo_ms": 1080
+    },
+    "Native/NativeIDFunction": {
+      "categoria": "Native",
+      "nome": "NativeIDFunction",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "mod/ndk/ActMain.java",
+          "linha": 59,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1180
+    },
+    "Native/SinkInNativeCode": {
+      "categoria": "Native",
+      "nome": "SinkInNativeCode",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [],
+      "erro": "",
+      "tempo_ms": 1088
+    },
+    "Native/SinkInNativeLibCode": {
+      "categoria": "Native",
+      "nome": "SinkInNativeLibCode",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "mod/ndk/ActMain.java",
+          "linha": 29,
+          "rotulo": "vaza",
+          "comentario": "// Sink in C code"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1112
+    },
+    "Native/SourceInNativeCode": {
+      "categoria": "Native",
+      "nome": "SourceInNativeCode",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "mod/ndk/ActMain.java",
+          "linha": 45,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1067
+    },
+    "Reflection/Reflection1": {
+      "categoria": "Reflection",
+      "nome": "Reflection1",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 1,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 35,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1077
+    },
+    "Reflection/Reflection10-NoFlow": {
+      "categoria": "Reflection",
+      "nome": "Reflection10-NoFlow",
+      "fora_do_alcance": true,
+      "esperados": 0,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/network_reflection/MainActivity.java",
+          "linha": 54,
+          "rotulo": "não vaza",
+          "comentario": "// Temporary sink"
+        },
+        {
+          "arquivo": "com/example/network_reflection/NetworkClass.java",
+          "linha": 32,
+          "rotulo": "não vaza",
+          "comentario": "//somesink.com\" });"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1123
+    },
+    "Reflection/Reflection10": {
+      "categoria": "Reflection",
+      "nome": "Reflection10",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/network_reflection/MainActivity.java",
+          "linha": 58,
+          "rotulo": "?",
+          "comentario": "// Temporary sink"
+        },
+        {
+          "arquivo": "com/example/network_reflection/NetworkClass.java",
+          "linha": 32,
+          "rotulo": "?",
+          "comentario": "//somesink.com\" });"
+        },
+        {
+          "arquivo": "com/example/network_reflection/NetworkClass.java",
+          "linha": 40,
+          "rotulo": "?",
+          "comentario": "//sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1086
+    },
+    "Reflection/Reflection2": {
+      "categoria": "Reflection",
+      "nome": "Reflection2",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 37,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1050
+    },
+    "Reflection/Reflection3": {
+      "categoria": "Reflection",
+      "nome": "Reflection3",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 48,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1074
+    },
+    "Reflection/Reflection4": {
+      "categoria": "Reflection",
+      "nome": "Reflection4",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/ConcreteClass.java",
+          "linha": 18,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1001
+    },
+    "Reflection/Reflection5": {
+      "categoria": "Reflection",
+      "nome": "Reflection5",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/wayne/cs/MainActivity.java",
+          "linha": 54,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1068
+    },
+    "Reflection/Reflection6": {
+      "categoria": "Reflection",
+      "nome": "Reflection6",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/wayne/cs/MainActivity.java",
+          "linha": 33,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 996
+    },
+    "Reflection/Reflection7": {
+      "categoria": "Reflection",
+      "nome": "Reflection7",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/wayne/cs/MainActivity.java",
+          "linha": 38,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1163
+    },
+    "Reflection/Reflection8": {
+      "categoria": "Reflection",
+      "nome": "Reflection8",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/wayne/cs/ConcreteClass.java",
+          "linha": 11,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1080
+    },
+    "Reflection/Reflection9": {
+      "categoria": "Reflection",
+      "nome": "Reflection9",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/wayne/cs/ConcreteClass.java",
+          "linha": 8,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1132
+    },
+    "Reflection_ICC/ActivityCommunication2": {
+      "categoria": "Reflection_ICC",
+      "nome": "ActivityCommunication2",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/icc_action_string_operations/InFlowActivity.java",
+          "linha": 21,
+          "rotulo": "vaza",
+          "comentario": "//sink leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1220
+    },
+    "Reflection_ICC/AllReflection": {
+      "categoria": "Reflection_ICC",
+      "nome": "AllReflection",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/sms/send.java",
+          "linha": 12,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1217
+    },
+    "Reflection_ICC/OnlyIntent": {
+      "categoria": "Reflection_ICC",
+      "nome": "OnlyIntent",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/intentonly/Activity2.java",
+          "linha": 25,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1209
+    },
+    "Reflection_ICC/OnlyIntentReceive": {
+      "categoria": "Reflection_ICC",
+      "nome": "OnlyIntentReceive",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/sinkintentonly/Activity2.java",
+          "linha": 59,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1137
+    },
+    "Reflection_ICC/OnlySMS": {
+      "categoria": "Reflection_ICC",
+      "nome": "OnlySMS",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/sms/send.java",
+          "linha": 12,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1111
+    },
+    "Reflection_ICC/OnlyTelephony": {
+      "categoria": "Reflection_ICC",
+      "nome": "OnlyTelephony",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/onlytelephony/Activity2.java",
+          "linha": 40,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1122
+    },
+    "Reflection_ICC/OnlyTelephony_Dynamic": {
+      "categoria": "Reflection_ICC",
+      "nome": "OnlyTelephony_Dynamic",
+      "fora_do_alcance": true,
+      "esperados": 2,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/onlytelephony/Activity2.java",
+          "linha": 39,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        },
+        {
+          "arquivo": "com/example/onlytelephony/Activity2.java",
+          "linha": 42,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1116
+    },
+    "Reflection_ICC/OnlyTelephony_Reverse": {
+      "categoria": "Reflection_ICC",
+      "nome": "OnlyTelephony_Reverse",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/onlytelephony/Activity2.java",
+          "linha": 32,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1101
+    },
+    "Reflection_ICC/OnlyTelephony_Substring": {
+      "categoria": "Reflection_ICC",
+      "nome": "OnlyTelephony_Substring",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "com/example/onlytelephony/Activity2.java",
+          "linha": 32,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1131
+    },
+    "Reflection_ICC/SharedPreferences1": {
+      "categoria": "Reflection_ICC",
+      "nome": "SharedPreferences1",
+      "fora_do_alcance": true,
+      "esperados": 1,
+      "fluxos": 0,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 0,
+      "flowdroid": "vazamento perdido",
+      "flowz3": "vazamento perdido",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "edu/mit/shared_preferences/read.java",
+          "linha": 12,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1148
+    },
+    "Threading/AsyncTask1": {
+      "categoria": "Threading",
+      "nome": "AsyncTask1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 40,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1072
+    },
+    "Threading/Executor1": {
+      "categoria": "Threading",
+      "nome": "Executor1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 46,
+          "rotulo": "vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1053
+    },
+    "Threading/JavaThread1": {
+      "categoria": "Threading",
+      "nome": "JavaThread1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 44,
+          "rotulo": "vaza",
+          "comentario": "//  sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1061
+    },
+    "Threading/JavaThread2": {
+      "categoria": "Threading",
+      "nome": "JavaThread2",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 37,
+          "rotulo": "vaza",
+          "comentario": "//  sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1105
+    },
+    "Threading/Looper1": {
+      "categoria": "Threading",
+      "nome": "Looper1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/LooperThread.java",
+          "linha": 13,
+          "rotulo": "vaza",
+          "comentario": "//  sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1152
+    },
+    "Threading/TimerTask1": {
+      "categoria": "Threading",
+      "nome": "TimerTask1",
+      "fora_do_alcance": false,
+      "esperados": 1,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 0,
+      "unknown": 1,
+      "flowdroid": "acerto",
+      "flowz3": "acerto",
+      "descartes": [],
+      "sinks": [
+        {
+          "arquivo": "de/ecspride/MainActivity.java",
+          "linha": 38,
+          "rotulo": "vaza",
+          "comentario": "//sink, leak"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1295
+    },
+    "UnreachableCode/SimpleUnreachable1": {
+      "categoria": "UnreachableCode",
+      "nome": "SimpleUnreachable1",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 1,
+      "unknown": 0,
+      "flowdroid": "alarme a mais",
+      "flowz3": "acerto",
+      "descartes": [
+        {
+          "fluxo": 1,
+          "linha": 29,
+          "rotulo": "não vaza"
+        }
+      ],
+      "sinks": [
+        {
+          "arquivo": "droidbench/sit/fraunhofer/de/simpleunreachable1/MainActivity.java",
+          "linha": 29,
+          "rotulo": "não vaza",
+          "comentario": "// unreachable sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1422
+    },
+    "UnreachableCode/UnreachableBoth": {
+      "categoria": "UnreachableCode",
+      "nome": "UnreachableBoth",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 1,
+      "unknown": 0,
+      "flowdroid": "alarme a mais",
+      "flowz3": "acerto",
+      "descartes": [
+        {
+          "fluxo": 1,
+          "linha": 38,
+          "rotulo": "não vaza"
+        }
+      ],
+      "sinks": [
+        {
+          "arquivo": "edu/wayne/cs/MainActivity.java",
+          "linha": 38,
+          "rotulo": "não vaza",
+          "comentario": "// unreachable sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1057
+    },
+    "UnreachableCode/UnreachableSink1": {
+      "categoria": "UnreachableCode",
+      "nome": "UnreachableSink1",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 1,
+      "unknown": 0,
+      "flowdroid": "alarme a mais",
+      "flowz3": "acerto",
+      "descartes": [
+        {
+          "fluxo": 1,
+          "linha": 33,
+          "rotulo": "não vaza"
+        }
+      ],
+      "sinks": [
+        {
+          "arquivo": "edu/wayne/cs/MainActivity.java",
+          "linha": 33,
+          "rotulo": "não vaza",
+          "comentario": "// unreachable sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1019
+    },
+    "UnreachableCode/UnreachableSource1": {
+      "categoria": "UnreachableCode",
+      "nome": "UnreachableSource1",
+      "fora_do_alcance": false,
+      "esperados": 0,
+      "fluxos": 1,
+      "sat": 0,
+      "unsat": 1,
+      "unknown": 0,
+      "flowdroid": "alarme a mais",
+      "flowz3": "acerto",
+      "descartes": [
+        {
+          "fluxo": 1,
+          "linha": 36,
+          "rotulo": "não vaza"
+        }
+      ],
+      "sinks": [
+        {
+          "arquivo": "edu/wayne/cs/MainActivity.java",
+          "linha": 36,
+          "rotulo": "não vaza",
+          "comentario": "// sink"
+        }
+      ],
+      "erro": "",
+      "tempo_ms": 1025
+    }
+  },
+  "avisos": []
+}

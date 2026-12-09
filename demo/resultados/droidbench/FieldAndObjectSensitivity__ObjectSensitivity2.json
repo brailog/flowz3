@@ -1,0 +1,27 @@
+{
+  "apk": "ObjectSensitivity2.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [],
+  "resumo": {
+    "total": 0,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 0
+  },
+  "tempos_ms": {
+    "flowdroid": 706,
+    "caminhos": 148,
+    "z3": 0,
+    "total": 854
+  }
+}

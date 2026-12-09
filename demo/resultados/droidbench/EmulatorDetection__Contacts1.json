@@ -1,0 +1,81 @@
+{
+  "apk": "Contacts1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "imei = virtualinvoke telephonyManager#32.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 38
+      },
+      "sink": {
+        "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "virtualinvoke sm#36.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, imei, null, null)",
+        "linha": 42
+      },
+      "caminho": [
+        "imei = virtualinvoke telephonyManager#32.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "virtualinvoke sm#36.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, imei, null, null)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if numberOfContacts <= 5",
+          "ramo": "false",
+          "smt": "(not (<= numberOfContacts 5))",
+          "situacao": "APROXIMADA",
+          "linha": 31,
+          "motivo": "retorno de Cursor.getCount() não modelado",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if numberOfcalllogs <= 5",
+          "ramo": "true",
+          "smt": "(<= numberOfcalllogs 5)",
+          "situacao": "APROXIMADA",
+          "linha": 31,
+          "motivo": "retorno de Cursor.getCount() não modelado",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "numberOfContacts": "retorno de Cursor.getCount()",
+        "numberOfcalllogs": "retorno de Cursor.getCount()"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; 2 condição(ões) não exata(s): retorno de Cursor.getCount() não modelado; retorno de Cursor.getCount() não modelado",
+      "tempo_ms": {
+        "z3": 5
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 2,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 1
+  },
+  "tempos_ms": {
+    "flowdroid": 1041,
+    "caminhos": 149,
+    "z3": 5,
+    "total": 1195
+  }
+}

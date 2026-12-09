@@ -1,0 +1,62 @@
+{
+  "apk": "HashMapAccess1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<de.ecspride.HashMapAccess1: void onCreate(android.os.Bundle)>",
+        "stmt": "sms#8 = virtualinvoke sms#6.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 33
+      },
+      "sink": {
+        "metodo": "<de.ecspride.HashMapAccess1: void onCreate(android.os.Bundle)>",
+        "stmt": "virtualinvoke sms#13.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, sms#8, null, null)",
+        "linha": 37
+      },
+      "caminho": [
+        "sms#8 = virtualinvoke sms#6.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "interfaceinvoke hashMap#2.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>(\"tainted\", sms#8)",
+        "sms = interfaceinvoke hashMap#2.<java.util.Map: java.lang.Object get(java.lang.Object)>(\"untainted\")",
+        "sms#8 = (java.lang.String) sms",
+        "virtualinvoke sms#13.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, sms#8, null, null)"
+      ],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {},
+      "veredito": "SAT",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 2
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 1,
+    "unsat": 0,
+    "unknown": 0
+  },
+  "tempos_ms": {
+    "flowdroid": 740,
+    "caminhos": 149,
+    "z3": 2,
+    "total": 891
+  }
+}

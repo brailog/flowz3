@@ -1,0 +1,318 @@
+{
+  "apk": "Sensors1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "imei = virtualinvoke telephonyManager.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 59
+      },
+      "sink": {
+        "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "virtualinvoke sm.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, imei, null, null)",
+        "linha": 63
+      },
+      "caminho": [
+        "imei = virtualinvoke telephonyManager.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "virtualinvoke sm.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, imei, null, null)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha28",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 28,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha31",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 31,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha33",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 33,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha35",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 35,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha37",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 37,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha40",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 40,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha42",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 42,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha44",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 44,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha46",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 46,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha48",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 48,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha50",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 50,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha52",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 52,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha54",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 54,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if se#3_1#3 <= 7",
+          "ramo": "false",
+          "smt": "(not (<= 13 7))",
+          "situacao": "EXATA",
+          "linha": 56,
+          "motivo": "",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha28",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 28,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha31",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 31,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha33",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 33,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha35",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 35,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha37",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 37,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha40",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 40,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha42",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 42,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha44",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 44,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha46",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 46,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha48",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 48,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha50",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 50,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha52",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 52,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha54",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 54,
+          "motivo": "comparação não modelada: $u-1 == null",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        }
+      ],
+      "lacunas": [],
+      "variaveis": {
+        "nao_traduzida_linha28": "condição não traduzida: $u-1 == null",
+        "nao_traduzida_linha31": "condição não traduzida: $u-1 == null",
+        "nao_traduzida_linha33": "condição não traduzida: $u-1 == null",
+        "nao_traduzida_linha35": "condição não traduzida: $u-1 == null",
+        "nao_traduzida_linha37": "condição não traduzida: $u-1 == null",
+        "nao_traduzida_linha40": "condição não traduzida: $u-1 == null",
+        "nao_traduzida_linha42": "condição não traduzida: $u-1 == null",
+        "nao_traduzida_linha44": "condição não traduzida: $u-1 == null",
+        "nao_traduzida_linha46": "condição não traduzida: $u-1 == null",
+        "nao_traduzida_linha48": "condição não traduzida: $u-1 == null",
+        "nao_traduzida_linha50": "condição não traduzida: $u-1 == null",
+        "nao_traduzida_linha52": "condição não traduzida: $u-1 == null",
+        "nao_traduzida_linha54": "condição não traduzida: $u-1 == null"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; 13 condição(ões) não exata(s): comparação não modelada: $u-1 == null; comparação não modelada: $u-1 == null; comparação não modelada: $u-1 == null; comparação não modelada: $u-1 == null; comparação não modelada: $u-1 == null; comparação não modelada: $u-1 == null; comparação não modelada: $u-1 == null; comparação não modelada: $u-1 == null; comparação não modelada: $u-1 == null; comparação não modelada: $u-1 == null; comparação não modelada: $u-1 == null; comparação não modelada: $u-1 == null; comparação não modelada: $u-1 == null",
+      "tempo_ms": {
+        "z3": 389
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1000,
+      "analise_completa": false
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 1
+  },
+  "tempos_ms": {
+    "flowdroid": 1055,
+    "caminhos": 1007,
+    "z3": 389,
+    "total": 2451
+  }
+}

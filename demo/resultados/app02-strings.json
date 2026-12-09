@@ -1,0 +1,155 @@
+{
+  "apk": "app02-strings.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app02.MainActivity: void onClick(android.view.View)>",
+        "stmt": "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 39
+      },
+      "sink": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app02.MainActivity: void onClick(android.view.View)>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"FLOWZ3\", id)",
+        "linha": 42
+      },
+      "caminho": [
+        "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"FLOWZ3\", id)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $u-1#10 != 6",
+          "ramo": "false",
+          "smt": "(not (not (= (str.len campoCupom) 6)))",
+          "situacao": "EXATA",
+          "linha": 41,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app02.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if $u-1#14 == 0",
+          "ramo": "false",
+          "smt": "(not (= (str.prefixof \"VIP\" campoCupom) (not (= 0 0))))",
+          "situacao": "EXATA",
+          "linha": 41,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app02.MainActivity: void onClick(android.view.View)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "campoCupom": "texto do campo campoCupom"
+      },
+      "veredito": "SAT",
+      "modelo": {
+        "campoCupom": "VIPBCA"
+      },
+      "condicoes_em_conflito": [],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 6
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    },
+    {
+      "id": 2,
+      "source": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app02.MainActivity: void onClick(android.view.View)>",
+        "stmt": "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 39
+      },
+      "sink": {
+        "metodo": "<br.ufpe.cin.flowz3.teste.app02.MainActivity: void onClick(android.view.View)>",
+        "stmt": "virtualinvoke $u-1#23.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"5554\", null, id, null, null)",
+        "linha": 45
+      },
+      "caminho": [
+        "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "virtualinvoke $u-1#23.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"5554\", null, id, null, null)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $u-1#10 != 6",
+          "ramo": "false",
+          "smt": "(not (not (= (str.len campoCupom) 6)))",
+          "situacao": "EXATA",
+          "linha": 41,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app02.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if $u-1#14 == 0",
+          "ramo": "false",
+          "smt": "(not (= (str.prefixof \"VIP\" campoCupom) (not (= 0 0))))",
+          "situacao": "EXATA",
+          "linha": 41,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app02.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if $u-1#14 == 0",
+          "ramo": "false",
+          "smt": "(not (= (= campoCupom \"A\") (not (= 0 0))))",
+          "situacao": "EXATA",
+          "linha": 44,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app02.MainActivity: void onClick(android.view.View)>"
+        },
+        {
+          "jimple": "if $u-1#10 != 3",
+          "ramo": "false",
+          "smt": "(not (not (= (str.len campoCupom) 3)))",
+          "situacao": "EXATA",
+          "linha": 44,
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app02.MainActivity: void onClick(android.view.View)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "campoCupom": "texto do campo campoCupom"
+      },
+      "veredito": "UNSAT",
+      "modelo": {},
+      "condicoes_em_conflito": [
+        0,
+        3
+      ],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 14
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 3,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 2,
+    "sat": 1,
+    "unsat": 1,
+    "unknown": 0
+  },
+  "tempos_ms": {
+    "flowdroid": 1009,
+    "caminhos": 155,
+    "z3": 20,
+    "total": 1184
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "apk": "Looper1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<de.ecspride.MainActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "deviceId = virtualinvoke e#11.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 46
+      },
+      "sink": {
+        "metodo": "<de.ecspride.LooperThread$1: void handleMessage(android.os.Message)>",
+        "stmt": "staticinvoke <android.util.Log: int d(java.lang.String,java.lang.String)>(\"DroidBench\", $u0#5)",
+        "linha": 13
+      },
+      "caminho": [
+        "deviceId = virtualinvoke e#11.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "msg.<android.os.Message: java.lang.Object obj> = deviceId",
+        "virtualinvoke $u4.<android.os.Handler: void dispatchMessage(android.os.Message)>(msg)",
+        "virtualinvoke this.<android.os.Handler: void handleMessage(android.os.Message)>(param0)",
+        "$u0 = msg.<android.os.Message: java.lang.Object obj>",
+        "$u0#5 = (java.lang.String) $u0",
+        "staticinvoke <android.util.Log: int d(java.lang.String,java.lang.String)>(\"DroidBench\", $u0#5)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if e != 0",
+          "ramo": "false",
+          "smt": "(let ((a!1 (not (= e (not (= 0 0))))))\n  (not a!1))",
+          "situacao": "EXATA",
+          "linha": 36,
+          "motivo": "",
+          "metodo": "<de.ecspride.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if e != 0",
+          "ramo": "true",
+          "smt": "(not (= e_2 (not (= 0 0))))",
+          "situacao": "EXATA",
+          "linha": 36,
+          "motivo": "",
+          "metodo": "<de.ecspride.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha12",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 12,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.LooperThread$1: void handleMessage(android.os.Message)>"
+        },
+        {
+          "jimple": "if $u0#3 == 0",
+          "ramo": "false",
+          "smt": "(not (= v (not (= 0 0))))",
+          "situacao": "APROXIMADA",
+          "linha": 12,
+          "motivo": "expressão não modelada: $u0 instanceof java.lang.String",
+          "metodo": "<de.ecspride.LooperThread$1: void handleMessage(android.os.Message)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha12",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 12,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.LooperThread$1: void handleMessage(android.os.Message)>"
+        }
+      ],
+      "lacunas": [],
+      "variaveis": {
+        "e": "campo LooperThread.ready",
+        "e_2": "campo LooperThread.ready",
+        "nao_traduzida_linha12": "condição não traduzida: $u0 == null",
+        "v": "$u0 instanceof java.lang.String"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; 2 condição(ões) não exata(s): comparação não modelada: $u0 == null; expressão não modelada: $u0 instanceof java.lang.String",
+      "tempo_ms": {
+        "z3": 7
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 4,
+      "analise_completa": false
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 1
+  },
+  "tempos_ms": {
+    "flowdroid": 834,
+    "caminhos": 158,
+    "z3": 7,
+    "total": 999
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "apk": "Build1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "imei = virtualinvoke telephonyManager#47.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 41
+      },
+      "sink": {
+        "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "virtualinvoke sm.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, imei, null, null)",
+        "linha": 45
+      },
+      "caminho": [
+        "imei = virtualinvoke telephonyManager#47.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "virtualinvoke sm.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, imei, null, null)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $u-1 != 0",
+          "ramo": "false",
+          "smt": "(let ((a!1 (not (= (= Hardware \"goldfish\") (not (= 0 0))))))\n  (not a!1))",
+          "situacao": "EXATA",
+          "linha": 33,
+          "motivo": "",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 != 0",
+          "ramo": "false",
+          "smt": "(let ((a!1 (not (= (= Model \"sdk\") (not (= 0 0))))))\n  (not a!1))",
+          "situacao": "EXATA",
+          "linha": 33,
+          "motivo": "",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 != 0",
+          "ramo": "false",
+          "smt": "(let ((a!1 (not (= (= Device \"generic\") (not (= 0 0))))))\n  (not a!1))",
+          "situacao": "EXATA",
+          "linha": 33,
+          "motivo": "",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 != 0",
+          "ramo": "false",
+          "smt": "(let ((a!1 (not (= (= Product \"sdk\") (not (= 0 0))))))\n  (not a!1))",
+          "situacao": "EXATA",
+          "linha": 33,
+          "motivo": "",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 != 0",
+          "ramo": "false",
+          "smt": "(let ((a!1 (not (= (= Manufacturer \"unknown\") (not (= 0 0))))))\n  (not a!1))",
+          "situacao": "EXATA",
+          "linha": 33,
+          "motivo": "",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 != 0",
+          "ramo": "false",
+          "smt": "(let ((a!1 (not (= (= User \"android-build\") (not (= 0 0))))))\n  (not a!1))",
+          "situacao": "EXATA",
+          "linha": 33,
+          "motivo": "",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 != 0",
+          "ramo": "false",
+          "smt": "(let ((a!1 (not (= (= Brand \"generic\") (not (= 0 0))))))\n  (not a!1))",
+          "situacao": "EXATA",
+          "linha": 33,
+          "motivo": "",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 != 0",
+          "ramo": "false",
+          "smt": "(let ((a!1 (not (= (= Tags \"test-keys\") (not (= 0 0))))))\n  (not a!1))",
+          "situacao": "EXATA",
+          "linha": 33,
+          "motivo": "",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 != 0",
+          "ramo": "false",
+          "smt": "(let ((a!1 (not (= (= Board \"unknown\") (not (= 0 0))))))\n  (not a!1))",
+          "situacao": "EXATA",
+          "linha": 33,
+          "motivo": "",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u-1 == 0",
+          "ramo": "true",
+          "smt": "(= (str.prefixof \"generic\" Fingerprint) (not (= 0 0)))",
+          "situacao": "EXATA",
+          "linha": 33,
+          "motivo": "",
+          "metodo": "<com.example.newedtester.MainActivity: void onCreate(android.os.Bundle)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "Board": "campo Build.BOARD",
+        "Brand": "campo Build.BRAND",
+        "Device": "campo Build.DEVICE",
+        "Fingerprint": "campo Build.FINGERPRINT",
+        "Hardware": "campo Build.HARDWARE",
+        "Manufacturer": "campo Build.MANUFACTURER",
+        "Model": "campo Build.MODEL",
+        "Product": "campo Build.PRODUCT",
+        "Tags": "campo Build.TAGS",
+        "User": "campo Build.USER"
+      },
+      "veredito": "SAT",
+      "modelo": {
+        "Board": "",
+        "Brand": "",
+        "Device": "",
+        "Fingerprint": "A",
+        "Hardware": "",
+        "Manufacturer": "",
+        "Model": "",
+        "Product": "",
+        "Tags": "",
+        "User": ""
+      },
+      "condicoes_em_conflito": [],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 13
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 1,
+    "unsat": 0,
+    "unknown": 0
+  },
+  "tempos_ms": {
+    "flowdroid": 1024,
+    "caminhos": 147,
+    "z3": 13,
+    "total": 1184
+  }
+}

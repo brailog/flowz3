@@ -1,0 +1,87 @@
+{
+  "apk": "ActivityEventSequence1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<edu.uta.ActivityEventSequence1: void onStart()>",
+        "stmt": "$u-1#6 = virtualinvoke tMgr#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 45
+      },
+      "sink": {
+        "metodo": "<edu.uta.ActivityEventSequence1: void onResume()>",
+        "stmt": "virtualinvoke $u-1.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>($u1, null, $u3, null, null)",
+        "linha": 60
+      },
+      "caminho": [
+        "$u-1#6 = virtualinvoke tMgr#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "this.<edu.uta.ActivityEventSequence1: java.lang.String d1> = $u-1#6",
+        "return",
+        "virtualinvoke $r0.<edu.uta.ActivityEventSequence1: void onResume()>()",
+        "$u3 = this.<edu.uta.ActivityEventSequence1: java.lang.String d1>",
+        "virtualinvoke $u-1.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>($u1, null, $u3, null, null)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_edu_uta_ActivityEventSequence1(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 1",
+          "ramo": "false",
+          "smt": "escolha_do_android_2",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_edu_uta_ActivityEventSequence1(android.content.Intent)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre onStart e dummyMainMethod_edu_uta_ActivityEventSequence1 não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {
+        "escolha_do_android": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_2": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 1)"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre onStart e dummyMainMethod_edu_uta_ActivityEventSequence1 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 5
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 2,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 1
+  },
+  "tempos_ms": {
+    "flowdroid": 862,
+    "caminhos": 147,
+    "z3": 5,
+    "total": 1014
+  }
+}

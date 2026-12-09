@@ -1,0 +1,289 @@
+{
+  "apk": "LocationLeak3.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<de.ecspride.MyLocationListener: void onLocationChanged(android.location.Location)>",
+        "stmt": "$u-1#5 = virtualinvoke arg0.<android.location.Location: double getLongitude()>()",
+        "linha": 17
+      },
+      "sink": {
+        "metodo": "<de.ecspride.LocationLeak3: void onResume()>",
+        "stmt": "staticinvoke <android.util.Log: int d(java.lang.String,java.lang.String)>(\"Location\", $u1)",
+        "linha": 44
+      },
+      "caminho": [
+        "$u-1#5 = virtualinvoke arg0.<android.location.Location: double getLongitude()>()",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(double)>($u-1#5)",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(\", Latitude: \")",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(double)>($u-1#5)",
+        "$u-1#16 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "interfaceinvoke $u0.<de.ecspride.IDataProvider: void setData(java.lang.String)>($u-1#16)",
+        "this.<de.ecspride.LocationLeak3: java.lang.String data> = data",
+        "return",
+        "$u0 = this.<de.ecspride.MyLocationListener: de.ecspride.IDataProvider dataProvider>",
+        "return",
+        "specialinvoke $r3.<de.ecspride.MyLocationListener: void <init>(de.ecspride.IDataProvider)>($r0)",
+        "this.<de.ecspride.MyLocationListener: de.ecspride.IDataProvider dataProvider> = provider",
+        "return",
+        "virtualinvoke $r0.<de.ecspride.LocationLeak3: void onResume()>()",
+        "this := @this: de.ecspride.LocationLeak3",
+        "virtualinvoke $r0.<de.ecspride.LocationLeak3: void onResume()>()",
+        "$u1 = this.<de.ecspride.LocationLeak3: java.lang.String data>",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($u1)",
+        "$u1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "staticinvoke <android.util.Log: int d(java.lang.String,java.lang.String)>(\"Location\", $u1)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_LocationLeak3(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_2",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_LocationLeak3(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_3",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_LocationLeak3(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_4",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_LocationLeak3(android.content.Intent)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre setData e onLocationChanged não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onLocationChanged e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre <init> e onCreate não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onCreate e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onResume e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {
+        "escolha_do_android": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_2": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_3": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_4": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre setData e onLocationChanged não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onLocationChanged e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre <init> e onCreate não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onCreate e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onResume e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 1182
+      },
+      "caminhos_de_dados": 321,
+      "caminhos_analisados": 6225,
+      "analise_completa": false
+    },
+    {
+      "id": 2,
+      "source": {
+        "metodo": "<de.ecspride.MyLocationListener: void onLocationChanged(android.location.Location)>",
+        "stmt": "$u-1#5 = virtualinvoke arg0.<android.location.Location: double getLatitude()>()",
+        "linha": 18
+      },
+      "sink": {
+        "metodo": "<de.ecspride.LocationLeak3: void onResume()>",
+        "stmt": "staticinvoke <android.util.Log: int d(java.lang.String,java.lang.String)>(\"Location\", $u1)",
+        "linha": 44
+      },
+      "caminho": [
+        "$u-1#5 = virtualinvoke arg0.<android.location.Location: double getLatitude()>()",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(double)>($u-1#5)",
+        "$u-1#16 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "interfaceinvoke $u0.<de.ecspride.IDataProvider: void setData(java.lang.String)>($u-1#16)",
+        "this.<de.ecspride.LocationLeak3: java.lang.String data> = data",
+        "return",
+        "$u0 = this.<de.ecspride.MyLocationListener: de.ecspride.IDataProvider dataProvider>",
+        "return",
+        "specialinvoke $r3.<de.ecspride.MyLocationListener: void <init>(de.ecspride.IDataProvider)>($r0)",
+        "this.<de.ecspride.MyLocationListener: de.ecspride.IDataProvider dataProvider> = provider",
+        "this := @this: de.ecspride.LocationLeak3",
+        "specialinvoke $r3.<de.ecspride.MyLocationListener: void <init>(de.ecspride.IDataProvider)>($r0)",
+        "return",
+        "specialinvoke $r3.<de.ecspride.MyLocationListener: void <init>(de.ecspride.IDataProvider)>($r0)",
+        "this := @this: de.ecspride.MyLocationListener",
+        "virtualinvoke $r0.<de.ecspride.LocationLeak3: void onResume()>()",
+        "return",
+        "specialinvoke $r3.<de.ecspride.MyLocationListener: void <init>(de.ecspride.IDataProvider)>($r0)",
+        "return",
+        "virtualinvoke $r0.<de.ecspride.LocationLeak3: void onResume()>()",
+        "$u1 = this.<de.ecspride.LocationLeak3: java.lang.String data>",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($u1)",
+        "$u1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "staticinvoke <android.util.Log: int d(java.lang.String,java.lang.String)>(\"Location\", $u1)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_LocationLeak3(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_2",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_LocationLeak3(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_3",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_LocationLeak3(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_4",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_LocationLeak3(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_5",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_LocationLeak3(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_6",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_LocationLeak3(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_7",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_LocationLeak3(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_8",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_LocationLeak3(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_9",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_LocationLeak3(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_10",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_LocationLeak3(android.content.Intent)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre setData e onLocationChanged não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onLocationChanged e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre <init> e onResume não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onResume e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre <init> e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre <init> e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onResume e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre <init> e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {
+        "escolha_do_android": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_10": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_2": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_3": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_4": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_5": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_6": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_7": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_8": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_9": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre setData e onLocationChanged não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onLocationChanged e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre <init> e onResume não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onResume e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre <init> e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre <init> e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onResume e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre <init> e dummyMainMethod_de_ecspride_LocationLeak3 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 825
+      },
+      "caminhos_de_dados": 315,
+      "caminhos_analisados": 6225,
+      "analise_completa": false
+    }
+  ],
+  "resumo": {
+    "total": 2,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 2
+  },
+  "tempos_ms": {
+    "flowdroid": 992,
+    "caminhos": 10563,
+    "z3": 2007,
+    "total": 13562
+  }
+}

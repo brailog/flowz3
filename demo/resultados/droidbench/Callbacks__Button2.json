@@ -1,0 +1,631 @@
+{
+  "apk": "Button2.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<de.ecspride.Button2: void clickOnButton3(android.view.View)>",
+        "stmt": "$u-1 = virtualinvoke telephonyManager#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 59
+      },
+      "sink": {
+        "metodo": "<de.ecspride.Button2$1: void onClick(android.view.View)>",
+        "stmt": "virtualinvoke sm.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, $u-1, null, null)",
+        "linha": 39
+      },
+      "caminho": [
+        "$u-1 = virtualinvoke telephonyManager#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "this.<de.ecspride.Button2: java.lang.String imei> = $u-1",
+        "return",
+        "specialinvoke $r3.<de.ecspride.Button2$2: void <init>(de.ecspride.Button2)>($r0)",
+        "return",
+        "specialinvoke $r4.<de.ecspride.Button2$1: void <init>(de.ecspride.Button2)>($r0)",
+        "this := @this: de.ecspride.Button2$1",
+        "specialinvoke $r3.<de.ecspride.Button2$2: void <init>(de.ecspride.Button2)>($r0)",
+        "this.<de.ecspride.Button2$2: de.ecspride.Button2 this$0> = this$0",
+        "return",
+        "virtualinvoke $r3.<de.ecspride.Button2$2: void onClick(android.view.View)>($r2)",
+        "$u0 = this.<de.ecspride.Button2$2: de.ecspride.Button2 this$0>",
+        "$u-1 = staticinvoke <de.ecspride.Button2: java.lang.String access$000(de.ecspride.Button2)>($u0)",
+        "return ret0",
+        "$u0 = this.<de.ecspride.Button2$1: de.ecspride.Button2 this$0>",
+        "return",
+        "virtualinvoke $r4.<de.ecspride.Button2$1: void onClick(android.view.View)>($r2)",
+        "$u0 = this.<de.ecspride.Button2$1: de.ecspride.Button2 this$0>",
+        "$u-1 = staticinvoke <de.ecspride.Button2: java.lang.String access$000(de.ecspride.Button2)>($u0)",
+        "ret0 = x0.<de.ecspride.Button2: java.lang.String imei>",
+        "return ret0",
+        "virtualinvoke sm.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, $u-1, null, null)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_2",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_3",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_4",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_5",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_6",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 4",
+          "ramo": "false",
+          "smt": "escolha_do_android_7",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_8",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_9",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_10",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_11",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_12",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_13",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 4",
+          "ramo": "false",
+          "smt": "escolha_do_android_14",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_15",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_16",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_17",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 4",
+          "ramo": "false",
+          "smt": "escolha_do_android_18",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 5",
+          "ramo": "false",
+          "smt": "escolha_do_android_19",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre clickOnButton3 e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre <init> e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre <init> e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre <init> e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onClick e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre access$000 e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onClick e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre access$000 e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {
+        "escolha_do_android": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_10": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_11": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_12": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_13": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_14": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 4)",
+        "escolha_do_android_15": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_16": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_17": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_18": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 4)",
+        "escolha_do_android_19": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 5)",
+        "escolha_do_android_2": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_3": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_4": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_5": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_6": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_7": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 4)",
+        "escolha_do_android_8": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_9": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre clickOnButton3 e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre <init> e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre <init> e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre <init> e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onClick e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre access$000 e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onClick e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre access$000 e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 3180
+      },
+      "caminhos_de_dados": 62,
+      "caminhos_analisados": 20640,
+      "analise_completa": false
+    },
+    {
+      "id": 2,
+      "source": {
+        "metodo": "<de.ecspride.Button2: void clickOnButton3(android.view.View)>",
+        "stmt": "$u-1 = virtualinvoke telephonyManager#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 59
+      },
+      "sink": {
+        "metodo": "<de.ecspride.Button2$1: void onClick(android.view.View)>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"TAG\", $u-1)",
+        "linha": 40
+      },
+      "caminho": [
+        "$u-1 = virtualinvoke telephonyManager#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "this.<de.ecspride.Button2: java.lang.String imei> = $u-1",
+        "return",
+        "specialinvoke $r3.<de.ecspride.Button2$2: void <init>(de.ecspride.Button2)>($r0)",
+        "return",
+        "specialinvoke $r4.<de.ecspride.Button2$1: void <init>(de.ecspride.Button2)>($r0)",
+        "this := @this: de.ecspride.Button2$1",
+        "specialinvoke $r3.<de.ecspride.Button2$2: void <init>(de.ecspride.Button2)>($r0)",
+        "this.<de.ecspride.Button2$2: de.ecspride.Button2 this$0> = this$0",
+        "return",
+        "virtualinvoke $r3.<de.ecspride.Button2$2: void onClick(android.view.View)>($r2)",
+        "$u0 = this.<de.ecspride.Button2$2: de.ecspride.Button2 this$0>",
+        "$u-1 = staticinvoke <de.ecspride.Button2: java.lang.String access$000(de.ecspride.Button2)>($u0)",
+        "ret0 = x0.<de.ecspride.Button2: java.lang.String imei>",
+        "return ret0",
+        "$u-1#8 = virtualinvoke $u-1#8.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($u-1)",
+        "$u-1 = virtualinvoke $u-1#8.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"TAG\", $u-1)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_2",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_3",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_4",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_5",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_6",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 4",
+          "ramo": "false",
+          "smt": "escolha_do_android_7",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_8",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_9",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_10",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_11",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_12",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_13",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 4",
+          "ramo": "false",
+          "smt": "escolha_do_android_14",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre clickOnButton3 e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre <init> e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre <init> e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre <init> e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onClick e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre access$000 e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {
+        "escolha_do_android": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_10": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_11": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_12": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_13": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_14": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 4)",
+        "escolha_do_android_2": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_3": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_4": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_5": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_6": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_7": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 4)",
+        "escolha_do_android_8": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_9": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre clickOnButton3 e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre <init> e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre <init> e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre <init> e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onClick e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre access$000 e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 1675
+      },
+      "caminhos_de_dados": 33,
+      "caminhos_analisados": 18640,
+      "analise_completa": false
+    },
+    {
+      "id": 3,
+      "source": {
+        "metodo": "<de.ecspride.Button2: void clickOnButton3(android.view.View)>",
+        "stmt": "$u-1 = virtualinvoke telephonyManager#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 59
+      },
+      "sink": {
+        "metodo": "<de.ecspride.Button2$2: void onClick(android.view.View)>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"TAG\", $u-1#8)",
+        "linha": 52
+      },
+      "caminho": [
+        "$u-1 = virtualinvoke telephonyManager#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "this.<de.ecspride.Button2: java.lang.String imei> = $u-1",
+        "return",
+        "specialinvoke $r3.<de.ecspride.Button2$2: void <init>(de.ecspride.Button2)>($r0)",
+        "this.<de.ecspride.Button2$2: de.ecspride.Button2 this$0> = this$0",
+        "return",
+        "virtualinvoke $r3.<de.ecspride.Button2$2: void onClick(android.view.View)>($r2)",
+        "$u0 = this.<de.ecspride.Button2$2: de.ecspride.Button2 this$0>",
+        "$u-1#8 = staticinvoke <de.ecspride.Button2: java.lang.String access$000(de.ecspride.Button2)>($u0)",
+        "ret0 = x0.<de.ecspride.Button2: java.lang.String imei>",
+        "return ret0",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($u-1#8)",
+        "$u-1#8 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"TAG\", $u-1#8)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_2",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_3",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_4",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_5",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_6",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 4",
+          "ramo": "false",
+          "smt": "escolha_do_android_7",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_Button2(android.content.Intent)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre clickOnButton3 e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre <init> e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onClick e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre access$000 e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {
+        "escolha_do_android": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_2": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_3": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_4": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_5": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_6": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_7": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 4)"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre clickOnButton3 e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre <init> e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onClick e dummyMainMethod_de_ecspride_Button2 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre access$000 e onClick não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 1208
+      },
+      "caminhos_de_dados": 26,
+      "caminhos_analisados": 10460,
+      "analise_completa": false
+    },
+    {
+      "id": 4,
+      "source": {
+        "metodo": "<de.ecspride.Button2: void clickOnButton3(android.view.View)>",
+        "stmt": "$u-1 = virtualinvoke telephonyManager#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 59
+      },
+      "sink": {
+        "metodo": "<de.ecspride.Button2: void clickOnButton3(android.view.View)>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"TAG\", $u-1)",
+        "linha": 60
+      },
+      "caminho": [
+        "$u-1 = virtualinvoke telephonyManager#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "this.<de.ecspride.Button2: java.lang.String imei> = $u-1",
+        "$u-1 = this.<de.ecspride.Button2: java.lang.String imei>",
+        "$u-1#9 = virtualinvoke $u-1#9.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($u-1)",
+        "$u-1 = virtualinvoke $u-1#9.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"TAG\", $u-1)"
+      ],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {},
+      "veredito": "SAT",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 0
+      },
+      "caminhos_de_dados": 121,
+      "caminhos_analisados": 42,
+      "analise_completa": false
+    }
+  ],
+  "resumo": {
+    "total": 4,
+    "sat": 1,
+    "unsat": 0,
+    "unknown": 3
+  },
+  "tempos_ms": {
+    "flowdroid": 987,
+    "caminhos": 49378,
+    "z3": 6063,
+    "total": 56428
+  }
+}

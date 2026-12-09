@@ -1,0 +1,94 @@
+{
+  "apk": "FactoryMethods1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<de.ecspride.FactoryMethods1: void onCreate(android.os.Bundle)>",
+        "stmt": "$u-1#16 = virtualinvoke data#11.<android.location.Location: double getLatitude()>()",
+        "linha": 37
+      },
+      "sink": {
+        "metodo": "<de.ecspride.FactoryMethods1: void onCreate(android.os.Bundle)>",
+        "stmt": "staticinvoke <android.util.Log: int d(java.lang.String,java.lang.String)>(\"Latitude\", data)",
+        "linha": 37
+      },
+      "caminho": [
+        "$u-1#16 = virtualinvoke data#11.<android.location.Location: double getLatitude()>()",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(double)>($u-1#16)",
+        "data = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "staticinvoke <android.util.Log: int d(java.lang.String,java.lang.String)>(\"Latitude\", data)"
+      ],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {},
+      "veredito": "SAT",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 3
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    },
+    {
+      "id": 2,
+      "source": {
+        "metodo": "<de.ecspride.FactoryMethods1: void onCreate(android.os.Bundle)>",
+        "stmt": "$u-1#16 = virtualinvoke data#11.<android.location.Location: double getLongitude()>()",
+        "linha": 38
+      },
+      "sink": {
+        "metodo": "<de.ecspride.FactoryMethods1: void onCreate(android.os.Bundle)>",
+        "stmt": "staticinvoke <android.util.Log: int d(java.lang.String,java.lang.String)>(\"Longtitude\", data)",
+        "linha": 38
+      },
+      "caminho": [
+        "$u-1#16 = virtualinvoke data#11.<android.location.Location: double getLongitude()>()",
+        "$u-1 = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.StringBuilder append(double)>($u-1#16)",
+        "data = virtualinvoke $u-1.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "staticinvoke <android.util.Log: int d(java.lang.String,java.lang.String)>(\"Longtitude\", data)"
+      ],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {},
+      "veredito": "SAT",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 0
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 2,
+    "sat": 2,
+    "unsat": 0,
+    "unknown": 0
+  },
+  "tempos_ms": {
+    "flowdroid": 796,
+    "caminhos": 148,
+    "z3": 3,
+    "total": 947
+  }
+}

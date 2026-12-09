@@ -1,0 +1,497 @@
+{
+  "apk": "PrivateDataLeak1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<de.ecspride.PrivateDateLeakage: void onRestart()>",
+        "stmt": "passwordText#7 = virtualinvoke this.<de.ecspride.PrivateDateLeakage: android.view.View findViewById(int)>(2130771970)",
+        "linha": 36
+      },
+      "sink": {
+        "metodo": "<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>",
+        "stmt": "virtualinvoke smsmanager.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, obfuscatedUsername, null, null)",
+        "linha": 54
+      },
+      "caminho": [
+        "passwordText#7 = virtualinvoke this.<de.ecspride.PrivateDateLeakage: android.view.View findViewById(int)>(2130771970)",
+        "passwordText = (android.widget.EditText) passwordText#7",
+        "pwd = virtualinvoke passwordText.<android.widget.EditText: android.text.Editable getText()>()",
+        "pwd#13 = virtualinvoke pwd.<java.lang.Object: java.lang.String toString()>()",
+        "specialinvoke $r0.<de.ecspride.data.User: void <init>(java.lang.String,java.lang.String)>(uname, pwd#13)",
+        "specialinvoke $r0.<de.ecspride.data.Password: void <init>(java.lang.String)>(password)",
+        "this.<de.ecspride.data.Password: java.lang.String password> = password",
+        "return",
+        "this.<de.ecspride.data.User: de.ecspride.data.Password pwd> = $r0",
+        "return",
+        "this.<de.ecspride.PrivateDateLeakage: de.ecspride.data.User user> = $r0",
+        "this := @this: de.ecspride.PrivateDateLeakage",
+        "virtualinvoke $r0.<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>($r2)",
+        "password#3 = specialinvoke this.<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>()",
+        "$u0 = this.<de.ecspride.PrivateDateLeakage: de.ecspride.data.User user>",
+        "$u-1 = virtualinvoke $u0.<de.ecspride.data.User: de.ecspride.data.Password getPwd()>()",
+        "ret0 = this.<de.ecspride.data.User: de.ecspride.data.Password pwd>",
+        "return ret0",
+        "$u-1#4 = virtualinvoke $u-1.<de.ecspride.data.Password: java.lang.String getPassword()>()",
+        "return ret0",
+        "$u-1 = virtualinvoke $u0.<de.ecspride.data.User: de.ecspride.data.Password getPwd()>()",
+        "ret0 = this.<de.ecspride.data.User: de.ecspride.data.Password pwd>",
+        "return ret0",
+        "$u0 = this.<de.ecspride.PrivateDateLeakage: de.ecspride.data.User user>",
+        "return $u-1#4",
+        "return",
+        "virtualinvoke $r0.<de.ecspride.PrivateDateLeakage: void onRestart()>()",
+        "return",
+        "virtualinvoke $r0.<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>($r2)",
+        "password#3 = specialinvoke this.<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>()",
+        "$u0 = this.<de.ecspride.PrivateDateLeakage: de.ecspride.data.User user>",
+        "$u-1 = virtualinvoke $u0.<de.ecspride.data.User: de.ecspride.data.Password getPwd()>()",
+        "ret0 = this.<de.ecspride.data.User: de.ecspride.data.Password pwd>",
+        "return ret0",
+        "$u-1#4 = virtualinvoke $u-1.<de.ecspride.data.Password: java.lang.String getPassword()>()",
+        "ret0 = this.<de.ecspride.data.Password: java.lang.String password>",
+        "return ret0",
+        "return $u-1#4",
+        "message = virtualinvoke password#3.<java.lang.String: char[] toCharArray()>()",
+        "c = message[$u4]",
+        "message#19 = virtualinvoke message#19.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(c)",
+        "message#19 = virtualinvoke message#19.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(\"_\")",
+        "obfuscatedUsername = virtualinvoke message#19.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "message#19 = virtualinvoke message#19.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(obfuscatedUsername)",
+        "obfuscatedUsername = virtualinvoke message#19.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "virtualinvoke smsmanager.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, obfuscatedUsername, null, null)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_PrivateDateLeakage(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_2",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_PrivateDateLeakage(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_3",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_PrivateDateLeakage(android.content.Intent)>"
+        },
+        {
+          "jimple": "if password == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha45",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 45,
+          "motivo": "comparação não modelada: password == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha59",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 59,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha59_2",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 59,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha59_3",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 59,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha59_4",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 59,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>"
+        },
+        {
+          "jimple": "if password == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha45_2",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 45,
+          "motivo": "comparação não modelada: password == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>"
+        },
+        {
+          "jimple": "if $u4 >= $u3",
+          "ramo": "false",
+          "smt": "(not (>= 0 v))",
+          "situacao": "APROXIMADA",
+          "linha": 48,
+          "motivo": "expressão não modelada: lengthof message",
+          "metodo": "<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>"
+        },
+        {
+          "jimple": "if $u4 >= $u3",
+          "ramo": "true",
+          "smt": "(>= 1 v)",
+          "situacao": "APROXIMADA",
+          "linha": 48,
+          "motivo": "expressão não modelada: lengthof message",
+          "metodo": "<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_4",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_PrivateDateLeakage(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_5",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_PrivateDateLeakage(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_6",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_PrivateDateLeakage(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 4",
+          "ramo": "false",
+          "smt": "escolha_do_android_7",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_PrivateDateLeakage(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 5",
+          "ramo": "false",
+          "smt": "escolha_do_android_8",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_PrivateDateLeakage(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 6",
+          "ramo": "false",
+          "smt": "escolha_do_android_9",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_PrivateDateLeakage(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 7",
+          "ramo": "false",
+          "smt": "escolha_do_android_10",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_PrivateDateLeakage(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_11",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_PrivateDateLeakage(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_12",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_PrivateDateLeakage(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_13",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_PrivateDateLeakage(android.content.Intent)>"
+        },
+        {
+          "jimple": "if password == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha45_3",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 45,
+          "motivo": "comparação não modelada: password == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha59_7",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 59,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha59_8",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 59,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha59_9",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 59,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>"
+        },
+        {
+          "jimple": "if password == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha45_4",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 45,
+          "motivo": "comparação não modelada: password == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>"
+        },
+        {
+          "jimple": "if $u4 >= $u3",
+          "ramo": "false",
+          "smt": "(not (>= 0 v_2))",
+          "situacao": "APROXIMADA",
+          "linha": 48,
+          "motivo": "expressão não modelada: lengthof message",
+          "metodo": "<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>"
+        },
+        {
+          "jimple": "if $u4 >= $u3",
+          "ramo": "true",
+          "smt": "(>= 1 v_2)",
+          "situacao": "APROXIMADA",
+          "linha": 48,
+          "motivo": "expressão não modelada: lengthof message",
+          "metodo": "<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [
+        {
+          "jimple": "if password == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha45",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 45,
+          "motivo": "comparação não modelada: password == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha59",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 59,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha59_2",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 59,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha59_3",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 59,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha59_4",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 59,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>"
+        },
+        {
+          "jimple": "if password == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha45_2",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 45,
+          "motivo": "comparação não modelada: password == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>"
+        },
+        {
+          "jimple": "if password == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha45_3",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 45,
+          "motivo": "comparação não modelada: password == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha59_7",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 59,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha59_8",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 59,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>"
+        },
+        {
+          "jimple": "if $u0 == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha59_9",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 59,
+          "motivo": "comparação não modelada: $u0 == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: java.lang.String getPassword()>"
+        },
+        {
+          "jimple": "if password == null",
+          "ramo": "false",
+          "smt": "nao_traduzida_linha45_4",
+          "situacao": "NAO_TRADUZIDA",
+          "linha": 45,
+          "motivo": "comparação não modelada: password == null",
+          "metodo": "<de.ecspride.PrivateDateLeakage: void sendMessage(android.view.View)>"
+        }
+      ],
+      "lacunas": [
+        "ligação entre <init> e <init> não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre <init> e onRestart não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onRestart e sendMessage não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre sendMessage e dummyMainMethod_de_ecspride_PrivateDateLeakage não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre getPwd e getPassword não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre getPassword e getPassword não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre getPwd e getPassword não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre getPassword e sendMessage não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre sendMessage e dummyMainMethod_de_ecspride_PrivateDateLeakage não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onRestart e dummyMainMethod_de_ecspride_PrivateDateLeakage não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre getPwd e getPassword não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre getPassword e getPassword não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre getPassword e sendMessage não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {
+        "escolha_do_android": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_10": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 7)",
+        "escolha_do_android_11": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_12": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_13": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_2": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_3": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_4": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_5": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_6": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_7": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 4)",
+        "escolha_do_android_8": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 5)",
+        "escolha_do_android_9": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 6)",
+        "nao_traduzida_linha45": "condição não traduzida: password == null",
+        "nao_traduzida_linha45_2": "condição não traduzida: password == null",
+        "nao_traduzida_linha45_3": "condição não traduzida: password == null",
+        "nao_traduzida_linha45_4": "condição não traduzida: password == null",
+        "nao_traduzida_linha59": "condição não traduzida: $u0 == null",
+        "nao_traduzida_linha59_2": "condição não traduzida: $u0 == null",
+        "nao_traduzida_linha59_3": "condição não traduzida: $u0 == null",
+        "nao_traduzida_linha59_4": "condição não traduzida: $u0 == null",
+        "nao_traduzida_linha59_7": "condição não traduzida: $u0 == null",
+        "nao_traduzida_linha59_8": "condição não traduzida: $u0 == null",
+        "nao_traduzida_linha59_9": "condição não traduzida: $u0 == null",
+        "v": "lengthof message",
+        "v_2": "lengthof message"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; 15 condição(ões) não exata(s): comparação não modelada: password == null; comparação não modelada: $u0 == null; comparação não modelada: $u0 == null; comparação não modelada: $u0 == null; comparação não modelada: $u0 == null; comparação não modelada: password == null; expressão não modelada: lengthof message; expressão não modelada: lengthof message; comparação não modelada: password == null; comparação não modelada: $u0 == null; comparação não modelada: $u0 == null; comparação não modelada: $u0 == null; comparação não modelada: password == null; expressão não modelada: lengthof message; expressão não modelada: lengthof message | podem faltar condições: ligação entre <init> e <init> não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre <init> e onRestart não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onRestart e sendMessage não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre sendMessage e dummyMainMethod_de_ecspride_PrivateDateLeakage não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre getPwd e getPassword não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre getPassword e getPassword não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre getPwd e getPassword não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre getPassword e sendMessage não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre sendMessage e dummyMainMethod_de_ecspride_PrivateDateLeakage não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onRestart e dummyMainMethod_de_ecspride_PrivateDateLeakage não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre getPwd e getPassword não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre getPassword e getPassword não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre getPassword e sendMessage não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 1824
+      },
+      "caminhos_de_dados": 45,
+      "caminhos_analisados": 8057,
+      "analise_completa": false
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 1
+  },
+  "tempos_ms": {
+    "flowdroid": 833,
+    "caminhos": 12657,
+    "z3": 1824,
+    "total": 15314
+  }
+}

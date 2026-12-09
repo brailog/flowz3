@@ -1,0 +1,15 @@
+# Sobe o visualizador do flowz3 em http://localhost:8765/ (modo demonstração, sem aparelho).
+#
+#   docker compose up        (ou: podman compose up)
+#
+# Troque SEU_USUARIO pelo usuário do Docker Hub que publica a imagem, ou defina FLOWZ3_IMAGEM.
+# Sem a imagem publicada, "docker compose up --build" constrói a partir deste repositório.
+services:
+  flowz3:
+    image: ${FLOWZ3_IMAGEM:-docker.io/SEU_USUARIO/flowz3:latest}
+    build: .
+    command: ["visualizar"]
+    ports:
+      # Só o seu computador acessa (não a rede local): o visualizador não tem login.
+      - "127.0.0.1:8765:8765"
+    restart: "no"

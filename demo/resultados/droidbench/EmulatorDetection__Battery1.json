@@ -1,0 +1,100 @@
+{
+  "apk": "Battery1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<com.example.newedtester.MainActivity$1: void onReceive(android.content.Context,android.content.Intent)>",
+        "stmt": "imei = virtualinvoke telephonyManager#17.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 40
+      },
+      "sink": {
+        "metodo": "<com.example.newedtester.MainActivity$1: void onReceive(android.content.Context,android.content.Intent)>",
+        "stmt": "virtualinvoke sm.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, imei, null, null)",
+        "linha": 44
+      },
+      "caminho": [
+        "imei = virtualinvoke telephonyManager#17.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "virtualinvoke sm.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, imei, null, null)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if rawlevel < 0",
+          "ramo": "false",
+          "smt": "(not (< rawlevel 0))",
+          "situacao": "APROXIMADA",
+          "linha": 31,
+          "motivo": "retorno de Intent.getIntExtra() não modelado",
+          "metodo": "<com.example.newedtester.MainActivity$1: void onReceive(android.content.Context,android.content.Intent)>"
+        },
+        {
+          "jimple": "if scale <= 0",
+          "ramo": "false",
+          "smt": "(not (<= scale 0))",
+          "situacao": "APROXIMADA",
+          "linha": 31,
+          "motivo": "retorno de Intent.getIntExtra() não modelado",
+          "metodo": "<com.example.newedtester.MainActivity$1: void onReceive(android.content.Context,android.content.Intent)>"
+        },
+        {
+          "jimple": "if level == 50",
+          "ramo": "false",
+          "smt": "(not (= level 50))",
+          "situacao": "APROXIMADA",
+          "linha": 34,
+          "motivo": "operação não modelada: rawlevel / scale; retorno de Intent.getIntExtra() não modelado",
+          "metodo": "<com.example.newedtester.MainActivity$1: void onReceive(android.content.Context,android.content.Intent)>"
+        },
+        {
+          "jimple": "if level != 0",
+          "ramo": "true",
+          "smt": "(not (= level 0))",
+          "situacao": "APROXIMADA",
+          "linha": 34,
+          "motivo": "operação não modelada: rawlevel / scale; retorno de Intent.getIntExtra() não modelado",
+          "metodo": "<com.example.newedtester.MainActivity$1: void onReceive(android.content.Context,android.content.Intent)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "level": "rawlevel / scale",
+        "rawlevel": "retorno de Intent.getIntExtra()",
+        "scale": "retorno de Intent.getIntExtra()"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; 4 condição(ões) não exata(s): retorno de Intent.getIntExtra() não modelado; retorno de Intent.getIntExtra() não modelado; operação não modelada: rawlevel / scale; retorno de Intent.getIntExtra() não modelado; operação não modelada: rawlevel / scale; retorno de Intent.getIntExtra() não modelado",
+      "tempo_ms": {
+        "z3": 3
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 3,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 1
+  },
+  "tempos_ms": {
+    "flowdroid": 1047,
+    "caminhos": 146,
+    "z3": 3,
+    "total": 1196
+  }
+}

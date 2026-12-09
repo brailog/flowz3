@@ -1,0 +1,112 @@
+{
+  "apk": "Loop2.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<de.ecspride.LoopExample2: void onCreate(android.os.Bundle)>",
+        "stmt": "imei = virtualinvoke telephonyManager#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 27
+      },
+      "sink": {
+        "metodo": "<de.ecspride.LoopExample2: void onCreate(android.os.Bundle)>",
+        "stmt": "virtualinvoke i.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, obfuscated, null, null)",
+        "linha": 37
+      },
+      "caminho": [
+        "imei = virtualinvoke telephonyManager#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "$u-1 = virtualinvoke imei.<java.lang.String: char[] toCharArray()>()",
+        "c = $u-1[$u6]",
+        "$u-1#17 = virtualinvoke $u-1#17.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(c)",
+        "$u-1#17 = virtualinvoke $u-1#17.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(\"_\")",
+        "obfuscated = virtualinvoke $u-1#17.<java.lang.StringBuilder: java.lang.String toString()>()",
+        "virtualinvoke i.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49 1234\", null, obfuscated, null, null)"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if i#8#2 >= 10",
+          "ramo": "false",
+          "smt": "(not (>= 0 10))",
+          "situacao": "EXATA",
+          "linha": 30,
+          "motivo": "",
+          "metodo": "<de.ecspride.LoopExample2: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if i#8#2 != 9",
+          "ramo": "false",
+          "smt": "(not (not (= 0 9)))",
+          "situacao": "EXATA",
+          "linha": 31,
+          "motivo": "",
+          "metodo": "<de.ecspride.LoopExample2: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u6 >= $u5",
+          "ramo": "false",
+          "smt": "(not (>= 0 v))",
+          "situacao": "APROXIMADA",
+          "linha": 32,
+          "motivo": "expressão não modelada: lengthof $u-1",
+          "metodo": "<de.ecspride.LoopExample2: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if $u6 >= $u5",
+          "ramo": "true",
+          "smt": "(>= 1 v)",
+          "situacao": "APROXIMADA",
+          "linha": 32,
+          "motivo": "expressão não modelada: lengthof $u-1",
+          "metodo": "<de.ecspride.LoopExample2: void onCreate(android.os.Bundle)>"
+        },
+        {
+          "jimple": "if i#8#2 >= 10",
+          "ramo": "true",
+          "smt": "(>= 1 10)",
+          "situacao": "EXATA",
+          "linha": 30,
+          "motivo": "",
+          "metodo": "<de.ecspride.LoopExample2: void onCreate(android.os.Bundle)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {
+        "v": "lengthof $u-1"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "todos os 1 caminhos analisados são impossíveis, mas caminhos de onCreate cortados (laços limitados a k = 1 voltas ou mais de 1000 caminhos)",
+      "tempo_ms": {
+        "z3": 3
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": false
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 1
+  },
+  "tempos_ms": {
+    "flowdroid": 748,
+    "caminhos": 146,
+    "z3": 3,
+    "total": 897
+  }
+}

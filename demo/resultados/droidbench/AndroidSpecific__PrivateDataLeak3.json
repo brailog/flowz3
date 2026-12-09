@@ -1,0 +1,60 @@
+{
+  "apk": "PrivateDataLeak3.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<de.ecspride.MainActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "imei = virtualinvoke telephonyManager#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 32
+      },
+      "sink": {
+        "metodo": "<de.ecspride.MainActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "virtualinvoke fos.<java.io.FileOutputStream: void write(byte[])>($u-1)",
+        "linha": 36
+      },
+      "caminho": [
+        "imei = virtualinvoke telephonyManager#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "$u-1 = virtualinvoke imei.<java.lang.String: byte[] getBytes()>()",
+        "virtualinvoke fos.<java.io.FileOutputStream: void write(byte[])>($u-1)"
+      ],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {},
+      "veredito": "SAT",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "",
+      "tempo_ms": {
+        "z3": 2
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 1,
+    "unsat": 0,
+    "unknown": 0
+  },
+  "tempos_ms": {
+    "flowdroid": 770,
+    "caminhos": 144,
+    "z3": 2,
+    "total": 916
+  }
+}

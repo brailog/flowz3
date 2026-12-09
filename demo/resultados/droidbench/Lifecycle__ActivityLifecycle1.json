@@ -1,0 +1,225 @@
+{
+  "apk": "ActivityLifecycle1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<de.ecspride.ActivityLifecycle1: void onCreate(android.os.Bundle)>",
+        "stmt": "imei = virtualinvoke telephonyManager#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 34
+      },
+      "sink": {
+        "metodo": "<de.ecspride.ActivityLifecycle1: void connect()>",
+        "stmt": "virtualinvoke conn#3.<java.net.HttpURLConnection: void connect()>()",
+        "linha": 54
+      },
+      "caminho": [
+        "imei = virtualinvoke telephonyManager#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "imei = virtualinvoke $u2.<java.lang.String: java.lang.String concat(java.lang.String)>(imei)",
+        "<de.ecspride.ActivityLifecycle1: java.lang.String URL> = imei",
+        "return",
+        "virtualinvoke $r0.<de.ecspride.ActivityLifecycle1: void onStart()>()",
+        "return",
+        "return $r0",
+        "staticinvoke <dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_ActivityLifecycle1(android.content.Intent)>(null)",
+        "virtualinvoke $r0.<de.ecspride.ActivityLifecycle1: void onCreate(android.os.Bundle)>(null)",
+        "$u2 = <de.ecspride.ActivityLifecycle1: java.lang.String URL>",
+        "imei = virtualinvoke $u2.<java.lang.String: java.lang.String concat(java.lang.String)>(imei)",
+        "<de.ecspride.ActivityLifecycle1: java.lang.String URL> = imei",
+        "return",
+        "virtualinvoke $r0.<de.ecspride.ActivityLifecycle1: void onStart()>()",
+        "specialinvoke this.<de.ecspride.ActivityLifecycle1: void connect()>()",
+        "conn#1 = <de.ecspride.ActivityLifecycle1: java.lang.String URL>",
+        "specialinvoke url.<java.net.URL: void <init>(java.lang.String)>(conn#1)",
+        "conn = virtualinvoke url.<java.net.URL: java.net.URLConnection openConnection()>()",
+        "conn#3 = (java.net.HttpURLConnection) conn",
+        "virtualinvoke conn#3.<java.net.HttpURLConnection: void connect()>()"
+      ],
+      "condicoes": [
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_ActivityLifecycle1(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_2",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_ActivityLifecycle1(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_3",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_ActivityLifecycle1(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_4",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_ActivityLifecycle1(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 4",
+          "ramo": "false",
+          "smt": "escolha_do_android_5",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_ActivityLifecycle1(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 5",
+          "ramo": "false",
+          "smt": "escolha_do_android_6",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_ActivityLifecycle1(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 2",
+          "ramo": "false",
+          "smt": "escolha_do_android_7",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_ActivityLifecycle1(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 3",
+          "ramo": "false",
+          "smt": "escolha_do_android_8",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_ActivityLifecycle1(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 4",
+          "ramo": "false",
+          "smt": "escolha_do_android_9",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_ActivityLifecycle1(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 5",
+          "ramo": "true",
+          "smt": "escolha_do_android_10",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_ActivityLifecycle1(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 6",
+          "ramo": "false",
+          "smt": "escolha_do_android_11",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_ActivityLifecycle1(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_12",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: void dummyMainMethod(java.lang.String[])>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_13",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_ActivityLifecycle1(android.content.Intent)>"
+        },
+        {
+          "jimple": "if $i0 == 0",
+          "ramo": "false",
+          "smt": "escolha_do_android_14",
+          "situacao": "EXATA",
+          "linha": -1,
+          "motivo": "",
+          "metodo": "<dummyMainClass: android.app.Activity dummyMainMethod_de_ecspride_ActivityLifecycle1(android.content.Intent)>"
+        }
+      ],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre onCreate e dummyMainMethod_de_ecspride_ActivityLifecycle1 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "o caminho passa por uma exceção na linha 42 (condição de exceção não modelada)",
+        "ligação entre onStart e dummyMainMethod_de_ecspride_ActivityLifecycle1 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre dummyMainMethod_de_ecspride_ActivityLifecycle1 e dummyMainMethod não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+        "ligação entre onCreate e dummyMainMethod_de_ecspride_ActivityLifecycle1 não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {
+        "escolha_do_android": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_10": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 5)",
+        "escolha_do_android_11": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 6)",
+        "escolha_do_android_12": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_13": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_14": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_2": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 0)",
+        "escolha_do_android_3": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_4": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_5": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 4)",
+        "escolha_do_android_6": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 5)",
+        "escolha_do_android_7": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 2)",
+        "escolha_do_android_8": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 3)",
+        "escolha_do_android_9": "escolha do ciclo de vida no main sintético do FlowDroid ($i0 == 4)"
+      },
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre onCreate e dummyMainMethod_de_ecspride_ActivityLifecycle1 não modelada (ex.: valor de retorno); parâmetros tratados como livres; o caminho passa por uma exceção na linha 42 (condição de exceção não modelada); ligação entre onStart e dummyMainMethod_de_ecspride_ActivityLifecycle1 não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre dummyMainMethod_de_ecspride_ActivityLifecycle1 e dummyMainMethod não modelada (ex.: valor de retorno); parâmetros tratados como livres; ligação entre onCreate e dummyMainMethod_de_ecspride_ActivityLifecycle1 não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 810
+      },
+      "caminhos_de_dados": 27,
+      "caminhos_analisados": 2146,
+      "analise_completa": false
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 1
+  },
+  "tempos_ms": {
+    "flowdroid": 731,
+    "caminhos": 2171,
+    "z3": 810,
+    "total": 3712
+  }
+}

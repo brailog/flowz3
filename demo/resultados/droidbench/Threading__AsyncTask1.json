@@ -1,0 +1,66 @@
+{
+  "apk": "AsyncTask1.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<de.ecspride.MainActivity: void onCreate(android.os.Bundle)>",
+        "stmt": "$u-1 = virtualinvoke telephonyManager#7.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 33
+      },
+      "sink": {
+        "metodo": "<de.ecspride.MainActivity$MyAsyncTask: java.lang.String doInBackground(java.lang.String[])>",
+        "stmt": "staticinvoke <android.util.Log: int d(java.lang.String,java.lang.String)>(\"DroidBench\", $u0)",
+        "linha": 40
+      },
+      "caminho": [
+        "$u-1 = virtualinvoke telephonyManager#7.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "$u2[0] = $u-1",
+        "virtualinvoke async#8.<de.ecspride.MainActivity$MyAsyncTask: android.os.AsyncTask execute(java.lang.Object[])>($u2)",
+        "$u1#2 = (java.lang.String[]) $u1",
+        "$u-1 = virtualinvoke this.<de.ecspride.MainActivity$MyAsyncTask: java.lang.String doInBackground(java.lang.String[])>($u1#2)",
+        "$u0 = params[0]",
+        "staticinvoke <android.util.Log: int d(java.lang.String,java.lang.String)>(\"DroidBench\", $u0)"
+      ],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [
+        "ligação entre onCreate e doInBackground não modelada (ex.: valor de retorno); parâmetros tratados como livres"
+      ],
+      "variaveis": {},
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "SAT só na versão aproximada; podem faltar condições: ligação entre onCreate e doInBackground não modelada (ex.: valor de retorno); parâmetros tratados como livres",
+      "tempo_ms": {
+        "z3": 2
+      },
+      "caminhos_de_dados": 1,
+      "caminhos_analisados": 1,
+      "analise_completa": true
+    }
+  ],
+  "resumo": {
+    "total": 1,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 1
+  },
+  "tempos_ms": {
+    "flowdroid": 780,
+    "caminhos": 147,
+    "z3": 2,
+    "total": 929
+  }
+}

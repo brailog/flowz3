@@ -1,0 +1,84 @@
+{
+  "apk": "Button3.apk",
+  "ferramentas": {
+    "flowz3": "0.1.0-SNAPSHOT",
+    "flowdroid": "2.15.1",
+    "z3": "5.3.3.0"
+  },
+  "configuracao": {
+    "k": 1,
+    "timeout_ms": 5000,
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
+  },
+  "fluxos": [
+    {
+      "id": 1,
+      "source": {
+        "metodo": "<de.ecspride.Button1Listener: void onClick(android.view.View)>",
+        "stmt": "$u-1 = virtualinvoke telephonyManager#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 21
+      },
+      "sink": {
+        "metodo": "<de.ecspride.Button2Listener: void onClick(android.view.View)>",
+        "stmt": "staticinvoke <android.util.Log: int i(java.lang.String,java.lang.String)>(\"TAG\", sms#10)",
+        "linha": 18
+      },
+      "caminho": [],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {},
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "nenhum caminho de execução encontrado, e caminhos de dummyMainMethod_de_ecspride_MainActivity cortados (laços limitados a k = 1 voltas ou mais de 1000 caminhos)",
+      "tempo_ms": {
+        "z3": 0
+      },
+      "caminhos_de_dados": 102,
+      "caminhos_analisados": 0,
+      "analise_completa": false
+    },
+    {
+      "id": 2,
+      "source": {
+        "metodo": "<de.ecspride.Button1Listener: void onClick(android.view.View)>",
+        "stmt": "$u-1 = virtualinvoke telephonyManager#5.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+        "linha": 21
+      },
+      "sink": {
+        "metodo": "<de.ecspride.Button2Listener: void onClick(android.view.View)>",
+        "stmt": "virtualinvoke sms#13.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"+49\", null, sms#10, null, null)",
+        "linha": 20
+      },
+      "caminho": [],
+      "condicoes": [],
+      "condicoes_nao_traduzidas": [],
+      "lacunas": [],
+      "variaveis": {},
+      "veredito": "UNKNOWN",
+      "modelo": {},
+      "condicoes_em_conflito": [],
+      "motivo": "nenhum caminho de execução encontrado, e caminhos de dummyMainMethod_de_ecspride_MainActivity cortados (laços limitados a k = 1 voltas ou mais de 1000 caminhos)",
+      "tempo_ms": {
+        "z3": 0
+      },
+      "caminhos_de_dados": 247,
+      "caminhos_analisados": 0,
+      "analise_completa": false
+    }
+  ],
+  "resumo": {
+    "total": 2,
+    "sat": 0,
+    "unsat": 0,
+    "unknown": 2
+  },
+  "tempos_ms": {
+    "flowdroid": 1055,
+    "caminhos": 400,
+    "z3": 0,
+    "total": 1455
+  }
+}
