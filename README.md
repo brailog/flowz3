@@ -81,11 +81,13 @@ Um item por fluxo encontrado pelo FlowDroid:
                   "stmt": "virtualinvoke $r5.<android.telephony.SmsManager: void sendTextMessage(...)>(...)" },
       "caminho": ["stmt 1", "stmt 2", "..."],
       "condicoes": [
-        { "jimple": "if $i0 > 10 goto label1", "ramo": "true", "smt": "(> nivel 10)" }
+        { "jimple": "if $i0 > 10 goto label1", "ramo": "true", "smt": "(> nivel 10)",
+          "metodo": "<...MainActivity: void onCreate(android.os.Bundle)>" }
       ],
       "condicoes_nao_traduzidas": [],
       "veredito": "SAT",
       "modelo": { "nivel": "11" },
+      "condicoes_em_conflito": [],
       "tempo_ms": { "z3": 4 }
     }
   ],
@@ -125,6 +127,16 @@ gabaritos, `-c` para recompilar tudo antes):
 Para ver os apps de teste rodando num emulador ou celular: `apps-teste/rodar-apps.sh --ajuda`; para
 provocar (ou não) cada vazamento à mão e vê-lo no monitor: `apps-teste/COMO-TESTAR.md`.
 
+Para ver tudo junto no navegador (tela do Android, código do app e fluxos do flowz3 lado a lado, com
+as condições em notação Java e a próxima ação que reproduz cada vazamento SAT):
+
+```bash
+apps-teste/rodar-apps.sh --emulador   # num terminal
+./flowz3.sh -v                        # noutro: abre http://localhost:8765/
+```
+
+Detalhes em `docs/VISUALIZADOR.md`.
+
 Para avaliar a ferramenta em todos os apps de teste de uma vez (F1.8):
 
 ```bash
@@ -132,7 +144,15 @@ python3 avaliacao/avaliar.py --platforms ~/Android/Sdk/platforms
 # gera saida/avaliacao/tabela.md e tabela.csv; código de saída 1 se algum alarme real for descartado
 ```
 
-A explicação detalhada de como o código funciona está em `docs/GUIA-DO-CODIGO.md`.
+Para medir no DroidBench (F1.9), com precisão e cobertura por categoria, FlowDroid contra flowz3:
+
+```bash
+./flowz3.sh -b ../DroidBench        # ou: python3 avaliacao/droidbench.py --droidbench ../DroidBench --platforms ...
+# gera saida/droidbench/tabela.md e tabela.csv; código de saída 1 se algum vazamento real for descartado
+```
+
+A explicação detalhada de como o código funciona está em `docs/GUIA-DO-CODIGO.md` (e a do
+visualizador em `docs/VISUALIZADOR.md`).
 
 ## Avaliação
 
@@ -160,7 +180,8 @@ A explicação detalhada de como o código funciona está em `docs/GUIA-DO-CODIG
 ├── config/              SourcesAndSinks.txt e configurações do FlowDroid
 ├── apps-teste/          apps Android próprios (Gradle, Java) com gabarito.json cada
 ├── apks/                APKs compilados (não versionados, ver apks/README.md)
-├── src/main/java/...    código
+├── src/main/java/...    código (o visualizador fica no pacote visual; a página em src/main/resources/visual)
+├── docs/                GUIA-DO-CODIGO.md e VISUALIZADOR.md
 ├── src/test/java/...    testes (JUnit 5)
 └── saida/               JSONs gerados (não versionados)
 ```

@@ -121,8 +121,40 @@ ou `cmdline-tools`). Um script `apps-teste/copiar-apks.sh` copia cada
 - [x] Tabela: app, fluxos, SAT, UNSAT, UNKNOWN, acertos, **alarmes reais descartados (meta 0)**, tempo
 
 ### F1.9 Validação externa (opcional)
-- [ ] Rodar em 2 ou 3 APKs do DroidBench (ex.: `GeneralJava/SourceCodeSpecific1`, pasta `EmulatorDetection`), conferindo o gabarito no código-fonte do DroidBench
+- [x] Rodar o DroidBench inteiro (180 APKs) com métrica contra o gabarito do código-fonte (`avaliacao/droidbench.py`, `./flowz3.sh -b`): por app (`@number_of_leaks`) e por sink (comentário `//sink, leak`)
+- [x] `if` do main sintético do FlowDroid vira escolha livre (antes: 2 vazamentos reais davam UNSAT)
+- [x] Taint wrapper padrão do FlowDroid (`EasyTaintWrapper`): cobertura no alcance de 0,41 para 0,86
+- [x] Descartar alarmes falsos de código inalcançável: retorno de métodos do app (`ResumidorDeMetodos`) e `Random.nextInt(n)` com faixa; UnreachableCode 4/4 descartados, precisão no alcance 0,85 → 0,88, 0 vazamentos reais descartados
 - [ ] Rodar em 1 app pequeno do F-Droid só para medir tempo e quantos UNKNOWN aparecem
+
+## Extra — Visualizador (`docs/VISUALIZADOR.md`)
+
+Página web local (`./flowz3.sh -v`) com a tela do aparelho, o código do app e o trabalho do flowz3
+lado a lado. Servidor em Java (JDK `httpserver`, sem dependência nova), página em HTML/JS puro.
+
+### V1 Tela do aparelho no navegador
+- [x] Servidor HTTP local (`ServidorVisual`, só 127.0.0.1) e comando `VisualizarMain` / `./flowz3.sh -v`
+- [x] Tela por capturas do adb (`screencap -p`, ~6–8 quadros/s, *long polling*), emulador ou celular
+- [x] Toque, arrastar, toque longo, rolar, texto, teclas (Voltar/Início/Recentes/Enter/Apagar), abrir e instalar o app
+
+### V2 Painéis de código e do flowz3
+- [x] Código do app com realce e linhas marcadas (source, condições, sinks pela cor do veredito)
+- [x] Cartões dos fluxos: condições em notação Java (`SmtLegivel`), variáveis, modelo, caminho Jimple, avisos
+- [x] Próxima ação a partir do modelo do Z3 (`SugestorDeAcoes`), com botão que digita o valor no aparelho
+- [x] Grafo dos fluxos (`GrafoDosFluxos` + SVG): contaminação, condições concorrentes e variáveis
+- [x] Grafo corta o caminho impossível (✕ e trecho inalcançável), a partir do núcleo do conflito do Z3 (`condicoes_em_conflito`)
+- [x] Campo `metodo` nas condições do `analise.json` (em qual arquivo está a linha)
+
+### V3 Execução ao vivo
+- [ ] Depurador JDI pelo adb: linha atual, valores reais das variáveis, IMEI em vermelho
+- [ ] Linha do tempo com os eventos de `Log.i` e de SMS (como o `rodar-apps.sh --monitorar`)
+
+### V4 Rastro simbólico × execução real
+- [ ] `--rastro` no JSON: passos da execução simbólica (Jimple, atribuições, condições)
+- [ ] Z3 avalia cada condição com os valores reais (✓/✗) e compara com o veredito
+
+### V5 Vídeo fluido
+- [ ] Servidor do scrcpy (h264) decodificado no navegador com WebCodecs, no lugar das capturas
 
 ## Etapa 2 — ARTEMIS (plus, só se a etapa 1 estiver pronta)
 

@@ -5,8 +5,9 @@ código faz, por que foi feito assim e onde mexer. Leia antes o `README.md` (obj
 o `REGRAS.md` (regras) e o `FEATURES.md` (roadmap).
 
 Estado descrito: etapa 1 completa até a **F1.8** (a F1.9, validação externa, é opcional e não foi
-feita). 41 testes JUnit; avaliação nos 8 apps de teste com 13/13 acertos e 0 alarmes reais
-descartados.
+feita). 106 testes JUnit (58 deles do visualizador); avaliação nos 8 apps de teste com 13/13
+acertos e 0 alarmes reais descartados. Extra: o **visualizador** (fases V1 e V2), descrito em
+[`VISUALIZADOR.md`](VISUALIZADOR.md).
 
 ---
 
@@ -58,12 +59,13 @@ descartados.
 
 | Pacote | Papel | Classes principais |
 |---|---|---|
-| `cli` | linha de comando (`java -jar target/flowz3.jar`) | `Main` |
+| `cli` | linha de comando (`java -jar target/flowz3.jar`) e o visualizador | `Main`, `VisualizarMain` |
 | `flowdroid` | roda o FlowDroid e devolve os fluxos com os caminhos de dados | `AnalisadorFlowDroid`, `FluxoTaint`, `PontoNoCodigo` |
 | `condicoes` | execução simbólica: caminhos de execução → condições → veredito por fluxo | `AnalisadorDeFluxo`, `EnumeradorDeCaminhos`, `ExecutorDeCaminho`, `AvaliadorDeExpressoes`, `ChamadasConhecidas` |
 | `z3` | conversa com o solver Z3 e aplica as regras do veredito | `VerificadorZ3`, `AvaliadorDeCaminho` |
 | `relatorio` | monta e grava o `analise.json` | `GeradorDeRelatorio`, `Relatorio`, `FluxoRelatorio`, `EscritorJson` |
-| `avaliacao/` (Python) | roda tudo nos apps de teste e compara com os gabaritos | `avaliar.py` |
+| `visual` | visualizador: página com a tela do aparelho, o código e o trabalho do flowz3 ([VISUALIZADOR.md](VISUALIZADOR.md)) | `ServidorVisual`, `AparelhoAdb`, `TelaAndroid`, `PainelDoApp`, `GrafoDosFluxos`, `SmtLegivel`, `SugestorDeAcoes` |
+| `avaliacao/` (Python) | roda tudo nos apps de teste e compara com os gabaritos; mede o DroidBench | `avaliar.py`, `droidbench.py` |
 
 **A ideia central em uma frase:** o FlowDroid diz *por onde o dado passa*; o flowz3 descobre
 *quais `if` precisam ser verdadeiros para a execução passar por ali* e pergunta ao Z3 se isso é
@@ -84,7 +86,7 @@ public void onClick(View v) {
         if (nivel < 5) {                                            // linha 46
             Log.i("FLOWZ3", id);                                    // linha 47: FLUXO A
         }
-        SmsManager.getDefault().sendTextMessage("5555", null, id, null, null); // linha 49: FLUXO B
+        SmsManager.getDefault().sendTextMessage("5554", null, id, null, null); // linha 49: FLUXO B
     }
 }
 ```
@@ -194,7 +196,7 @@ objetos do Soot (não só texto) porque a execução simbólica precisa deles.
 | Saída | `ResultadoDaAnalise(resultado, formula, caminhoDeDados, caminhosAnalisados, completo)`. |
 | Como funciona | Para cada caminho de dados: (1) `dividirEmQuadros`: trechos seguidos no mesmo método; um quadro é "chamado pelo anterior" se o último comando do anterior chama o método dele (mesmo nome e tipos de parâmetro). (2) Enumera os caminhos de execução de cada quadro. (3) Percorre todas as combinações (um caminho por quadro) como um odômetro; executa cada combinação com uma `TabelaDeVariaveis` nova; os argumentos da chamada viram os parâmetros do quadro seguinte. (4) O `Agregador` junta os vereditos. |
 | Decisões | Regra do veredito: SAT se alguma combinação é SAT (para no primeiro); UNSAT só se todas forem UNSAT **e** nada foi cortado; senão UNKNOWN. Limite de 1000 caminhos por método e 1000 combinações (proteção contra explosão; ultrapassar = incompleto). Quadros sem ligação de chamada (ex.: o dado volta de um método por `return`) são analisados com parâmetros livres e geram uma **lacuna**. Só as variáveis que aparecem nas condições vão para o Z3 e para o relatório. |
-| Testes | `AnalisadorDeFluxoTest` (12 cenários: if aninhado, `||`, laço com k, overflow, multiplicação, dois caminhos de dados, interprocedural, switch, strings, flag, double). |
+| Testes | `AnalisadorDeFluxoTest` (17 cenários: retorno de método do app, recursão, sorteio, if do main sintético do FlowDroid, if aninhado, `||`, laço com k, overflow, multiplicação, dois caminhos de dados, interprocedural, switch, strings, flag, double). |
 
 ### 3.4 `condicoes/EnumeradorDeCaminhos`
 
@@ -226,9 +228,18 @@ objetos do Soot (não só texto) porque a execução simbólica precisa deles.
 | Entrada | `Value` do Soot, `EstadoSimbolico`, nome sugerido (nome original do local que recebe o valor). |
 | Saída | `Valor`: `Inteiro`, `Booleano`, `Texto`, `Objeto`, `Comparacao` ou `Desconhecido`, sempre com o conjunto de **aproximações**. |
 | Como funciona | Constantes viram constantes do Z3. `+`, `-` e `*` por constante são **exatos**, com o overflow do Java: `ajustar` aplica `((v + 2^31) mod 2^32) - 2^31` (ou 64/16/8 bits conforme o tipo; `char` é sem sinal) e o `simplify` do Z3 reduz contas só com números. Conversões entre inteiros são exatas (com corte de bits). Campos: variável livre exata com o nome do campo, repetida enquanto não houver escrita/chamada desconhecida. Chamadas: ver abaixo. |
-| `ChamadasConhecidas` | `String`: `length`, `isEmpty`, `equals`/`contentEquals`, `startsWith`, `endsWith`, `contains`, `toString` → teoria de strings (exato). Tela: `campo.getText()` → objeto "da tela"; `.toString()` dele → **texto livre exato com o nome do campo** (ex.: `campoCupom`); `isChecked()`, `getProgress()` etc. sobre um campo → variável livre exata. `Integer.parseInt`/`Long.parseLong`... → inteiro livre exato com a origem do texto. Qualquer outro método → variável livre **aproximada** e apaga o cache de campos. |
+| `ChamadasConhecidas` | `String`: `length`, `isEmpty`, `equals`/`contentEquals`, `startsWith`, `endsWith`, `contains`, `toString` → teoria de strings (exato). Tela: `campo.getText()` → objeto "da tela"; `.toString()` dele → **texto livre exato com o nome do campo** (ex.: `campoCupom`); `isChecked()`, `getProgress()` etc. sobre um campo → variável livre exata. `Integer.parseInt`/`Long.parseLong`... → inteiro livre exato com a origem do texto. `Random.nextInt(n)` → inteiro livre **exato** com o fato `0 <= r < n` (via `TabelaDeVariaveis.restringir`); `nextInt()`, `nextLong()`, `nextBoolean()` → livre exato. **Método do próprio app** com um único alvo possível → o retorno calculado pelo `ResumidorDeMetodos` (ficha 3.6b). Qualquer outro método → variável livre **aproximada** e apaga o cache de campos. |
 | Decisões | Multiplicação entre variáveis, divisão, resto, bits e deslocamentos ficam **aproximados** (não lineares ou com semântica diferente da do Z3). Texto da tela leva o nome do **campo**: é o que a etapa 2 precisa ("digite X em campoCupom") e evita conflito com o número lido do mesmo texto (o dex costuma dar o mesmo nome aos dois registradores). |
-| Testes | `AnalisadorDeFluxoTest` (overflow exato, multiplicação aproximada, strings, booleanos, double). |
+| Testes | `AnalisadorDeFluxoTest` (overflow exato, multiplicação aproximada, strings, booleanos, double, sorteio). |
+
+### 3.6b `condicoes/ResumidorDeMetodos` (retorno de métodos do app)
+
+| Campo | Conteúdo |
+|---|---|
+| Responsabilidade | Calcular o valor que um método **do app** devolve, para `x = 80 + foo()` não virar "x qualquer". |
+| Como funciona | 1) Acha o único alvo da chamada: `staticinvoke`/`specialinvoke` → o próprio método; `virtualinvoke`/`interfaceinvoke` → `FastHierarchy.resolveAbstractDispatch` do Soot (implementações possíveis para o tipo da variável); mais de uma → desiste. 2) Enumera **todos** os caminhos do início do método até cada `return` (k voltas por laço, no máximo 32 caminhos). 3) Executa cada caminho com o `ExecutorDeCaminho`, com os argumentos nos parâmetros e os campos já conhecidos de quem chamou. 4) Junta num `ite` do Z3: `ite(cond1, ret1, ite(cond2, ret2, ret3))`. |
+| Soundness | Caminho cortado pelo k, caminhos demais, recursão, mais de 3 chamadas aninhadas, método sem código ou valor não representável (double, objeto) → `null`, e vale a variável livre aproximada de antes. Condições aproximadas ou lacunas dentro do método entram nas aproximações do resultado. Depois da chamada o cache de campos é apagado (o método pode tê-los mudado). |
+| Testes | `AnalisadorDeFluxoTest`: retorno constante (`80 + foo()` com `foo() = 42`), retorno com `if` dentro do método, recursão (fica UNKNOWN). |
 
 ### 3.7 `condicoes/Valor`, `EstadoSimbolico`, `TabelaDeVariaveis`
 
@@ -236,7 +247,7 @@ objetos do Soot (não só texto) porque a execução simbólica precisa deles.
 |---|---|
 | `Valor` | `sealed interface` com os records de valores simbólicos. Cada um carrega `aproximacoes()`: se uma condição usa um valor com aproximações, ela é `APROXIMADA`. |
 | `EstadoSimbolico` | Mapa local → valor e cache de campos. Uma escrita em `x.f` apaga todos os `f` guardados (aliasing); uma chamada desconhecida apaga todos os campos. Assim o estado nunca afirma uma igualdade que pode ser falsa. |
-| `TabelaDeVariaveis` | Cria as variáveis livres do Z3 de uma combinação: nome legível e único (`nivel`, `nivel_2`), origem (vai para o relatório) e faixa do tipo Java (`int` entre -2³¹ e 2³¹-1). |
+| `TabelaDeVariaveis` | Cria as variáveis livres do Z3 de uma combinação: nome legível e único (`nivel`, `nivel_2`), origem (vai para o relatório) e faixa do tipo Java (`int` entre -2³¹ e 2³¹-1). `restringir` acrescenta fatos (ex.: `0 <= sorteio < 10`). |
 
 ### 3.8 `condicoes/CondicaoDeControle`, `CondicaoTraduzida`, `FormulaDoCaminho`, `Situacao`
 
@@ -253,8 +264,9 @@ objetos do Soot (não só texto) porque a execução simbólica precisa deles.
 |---|---|
 | Responsabilidade | `VerificadorZ3`: dono do `Context` do Z3; verifica uma conjunção com timeout e lê o modelo. `AvaliadorDeCaminho`: transforma a resposta do Z3 no veredito de uma combinação. |
 | Regras do `AvaliadorDeCaminho` | Z3 UNSAT → **UNSAT** (variáveis livres nunca criam contradição). Z3 UNKNOWN (timeout) → **UNKNOWN**. Z3 SAT com alguma condição não exata **ou** alguma lacuna → **UNKNOWN** (o SAT da versão aproximada não prova nada: `q = n*n; if (q == -1)` daria SAT com `q` livre e é impossível em Java). Z3 SAT, tudo exato e sem lacunas → **SAT** com o modelo. |
+| Núcleo do conflito | As condições do caminho vão com `assertAndTrack` (cada uma com um "crachá" `rastro!i`) e as faixas de tipo vão fixas. No UNSAT, `getUnsatCore()` devolve os crachás das condições que se contradizem (com `core.minimize`), e o relatório grava as posições em `condicoes_em_conflito`. Em Python: `s.assert_and_track(c, 'rastro!0')` e `s.unsat_core()`. |
 | Decisões | `VerificadorZ3` é `AutoCloseable` (o `Context` usa memória nativa; o `try (...)` é o `with` do Python). Textos do modelo saem sem aspas (`getString()`). |
-| Testes | `Z3VivoTest` (Z3 carrega; UNSAT/SAT; timeout de 1 ms vira UNKNOWN), `AvaliadorDeCaminhoTest` (as 4 regras, lacunas). |
+| Testes | `Z3VivoTest` (Z3 carrega; UNSAT/SAT; timeout de 1 ms vira UNKNOWN; núcleo do conflito; crachás fora do modelo), `AvaliadorDeCaminhoTest` (as 4 regras, lacunas). |
 
 ### 3.10 `relatorio/*`
 
@@ -269,8 +281,8 @@ objetos do Soot (não só texto) porque a execução simbólica precisa deles.
 
 | Script | Para quê | Exemplos |
 |---|---|---|
-| `flowz3.sh` (raiz) | Roda o JAR em um ou mais APKs com parâmetros e mostra o resultado. Usa o `k` do gabarito de cada app se `-k` não for dado. `-d` imprime condições, variáveis, modelo e motivo a partir do JSON; `-g` chama o `avaliar.py`; `-c` recompila apps e ferramenta. | `./flowz3.sh -d 01`, `./flowz3.sh -k 3 app05`, `./flowz3.sh -g` |
-| `apps-teste/rodar-apps.sh` | Cria/inicia o emulador `flowz3-api28` (Android 9) **sem janela** (`-no-window -gpu host`, via `setsid`) ou usa o celular conectado; compila, instala (`adb install -r`, com `-g` no emulador) e abre os apps; mostra a tela com o **scrcpy**; `--logcat` mostra o log `FLOWZ3`; `--sms` lista os SMS enviados (lê o banco com `adb root`, só no emulador); `--monitorar` mostra ao vivo cada `Log.i FLOWZ3` e cada SMS, marcando VAZAMENTO quando contém o IMEI. Passo a passo por app em `apps-teste/COMO-TESTAR.md`. | `--criar-emulador`, `--emulador 01`, `--monitorar`, `--sms`, `--espelhar`, `--janela`, `--parar-emulador` |
+| `flowz3.sh` (raiz) | Roda o JAR em um ou mais APKs com parâmetros e mostra o resultado. Usa o `k` do gabarito de cada app se `-k` não for dado. `-d` imprime condições, variáveis, modelo e motivo a partir do JSON; `-g` chama o `avaliar.py`; `-c` recompila apps e ferramenta; `-v` sobe o visualizador (analisa antes os APKs sem JSON); `-b PASTA` chama o `droidbench.py`. | `./flowz3.sh -d 01`, `./flowz3.sh -k 3 app05`, `./flowz3.sh -g`, `./flowz3.sh -v`, `./flowz3.sh -b ../DroidBench` |
+| `apps-teste/rodar-apps.sh` | Cria/inicia o emulador `flowz3-api28` (Android 9) **sem janela** (`-no-window -gpu swangle_indirect`, via `setsid`; o `host` derrubava o emulador nesta máquina) ou usa o celular conectado; compila, instala (`adb install -r`, com `-g` no emulador) e abre os apps; mostra a tela com o **scrcpy**; `--logcat` mostra o log `FLOWZ3`; `--sms` lista os SMS enviados (lê o banco com `adb root`, só no emulador); `--monitorar` mostra ao vivo cada `Log.i FLOWZ3` e cada SMS, marcando VAZAMENTO quando contém o IMEI. Passo a passo por app em `apps-teste/COMO-TESTAR.md`. | `--criar-emulador`, `--emulador 01`, `--monitorar`, `--sms`, `--espelhar`, `--janela`, `--parar-emulador` |
 
 ### 3.12 `avaliacao/avaliar.py`
 
@@ -280,6 +292,27 @@ objetos do Soot (não só texto) porque a execução simbólica precisa deles.
 | Como funciona | Compila `apps-teste/` (`gradlew assembleDebug` + `copiar-apks.sh`), gera o JAR se faltar, roda o JAR em cada `apks/*.apk` com o `k` do gabarito, compara por `linha_sink`. |
 | Saída | Tabela na tela, `saida/avaliacao/tabela.md`, `tabela.csv` e um JSON por app. Código de saída 0 (tudo certo), 1 (**alarme real descartado**), 2 (outra divergência). |
 | Opções | `--platforms` (obrigatória), `--sem-compilar`, `--saida`. |
+
+### 3.12b `avaliacao/droidbench.py`
+
+| Campo | Conteúdo |
+|---|---|
+| Responsabilidade | Métrica no DroidBench (F1.9): FlowDroid sozinho contra flowz3. |
+| Gabarito | Do próprio DroidBench: `@number_of_leaks N` no Javadoc (por app) e o comentário em cada sink (`//sink, leak`, `//sink, no leak`, `// unreachable sink`). Um sink marcado só com `// sink` é decidido pelo N quando dá (N = 0 → não vaza; N igual ao número de sinks → todos vazam); senão fica "sem gabarito". |
+| Métrica por app | FlowDroid = todos os fluxos; flowz3 = fluxos SAT ou UNKNOWN. TP = min(achados, N), FP = sobra, FN = falta; daí precisão, cobertura e F1 por categoria. |
+| Métrica por sink | Cada sink em que **todos** os fluxos deram UNSAT é um descarte. O descarte é certo se o comentário diz "não vaza" e errado se diz "vaza" (vazamento real descartado: meta 0). O alarme casa com o comentário pela classe → arquivo e pela linha (até 2 linhas de distância); se não achar, pelo nome do método chamado (alguns APKs do DroidBench foram compilados de uma versão do fonte com as linhas deslocadas). |
+| Fora do alcance | ICC, entre apps, reflexão, nativo, carga dinâmica e fluxos implícitos aparecem na tabela, mas fora do "total no alcance". |
+| Saída | `saida/droidbench/` com um JSON por APK, `tabela.md` (com a lista de avisos) e `tabela.csv`. Código de saída 1 se algum vazamento real foi descartado. |
+| Opções | `--droidbench` e `--platforms` (obrigatórias), `--categoria` (repetível), `--reaproveitar`, `--k`, `--limite` (s por APK, padrão 300), `--saida`. |
+
+### 3.13 Visualizador (`cli/VisualizarMain` e pacote `visual`)
+
+Página web local (`./flowz3.sh -v` → `http://localhost:8765/`) com três colunas: a tela do aparelho
+(capturas via adb, com toque, arrastar, texto e teclas), o código do app com as linhas coloridas pelo
+veredito, e o grafo dos fluxos com os cartões do flowz3 (condições em notação Java, variáveis, modelo e próxima ação). Não
+usa dependência nova: o servidor é o `com.sun.net.httpserver` do JDK, e a página é HTML/JS/CSS puro
+em `src/main/resources/visual/`. As fichas de cada classe, a API e as próximas fases (V3 a V5) estão
+em [`VISUALIZADOR.md`](VISUALIZADOR.md).
 
 ---
 
@@ -309,7 +342,8 @@ condições exatas e nenhuma lacuna (`AvaliadorDeCaminho.depoisDeSat`).
 {
   "apk": "app01-inteiros.apk",
   "ferramentas": { "flowz3": "0.1.0-SNAPSHOT", "flowdroid": "2.15.1", "z3": "5.3.3.0" },
-  "configuracao": { "k": 1, "timeout_ms": 5000, "sources_sinks": "config/SourcesAndSinks.txt" },
+  "configuracao": { "k": 1, "timeout_ms": 5000, "sources_sinks": "config/SourcesAndSinks.txt",
+                    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)" },
   "fluxos": [
     {
       "id": 2,
@@ -317,14 +351,15 @@ condições exatas e nenhuma lacuna (`AvaliadorDeCaminho.depoisDeSat`).
       "sink":   { "metodo": "<...: void onClick(android.view.View)>", "stmt": "...sendTextMessage(...)", "linha": 49 },
       "caminho": [ "id = ...", "...sendTextMessage(...)" ],
       "condicoes": [ { "jimple": "if nivel <= 10", "ramo": "false", "smt": "(not (<= nivel 10))",
-                       "situacao": "EXATA", "linha": 45, "motivo": "" },
+                       "situacao": "EXATA", "linha": 45, "motivo": "", "metodo": "<...: void onClick(android.view.View)>" },
                      { "jimple": "if nivel >= 5", "ramo": "true", "smt": "(>= nivel 5)",
-                       "situacao": "EXATA", "linha": 46, "motivo": "" } ],
+                       "situacao": "EXATA", "linha": 46, "motivo": "", "metodo": "<...: void onClick(android.view.View)>" } ],
       "condicoes_nao_traduzidas": [],
       "lacunas": [],
       "variaveis": { "nivel": "Integer.parseInt(texto do campo campoNivel)" },
       "veredito": "SAT",
-      "modelo": { "nivel": "15" },
+      "modelo": { "nivel": "11" },
+      "condicoes_em_conflito": [],
       "motivo": "",
       "tempo_ms": { "z3": 5 },
       "caminhos_de_dados": 1,
@@ -340,8 +375,10 @@ condições exatas e nenhuma lacuna (`AvaliadorDeCaminho.depoisDeSat`).
 | Campo | Significado |
 |---|---|
 | `condicoes` | Condições do caminho que **decidiu** o veredito (o SAT, ou o primeiro UNKNOWN, ou o primeiro UNSAT). Lista todos os desvios do caminho, inclusive os que não importam para o sink. |
+| `condicoes[].metodo` | Método (assinatura Soot) que contém o `if`: diz em qual classe/arquivo está a `linha`. Usado pelo visualizador. |
 | `variaveis` | Variável do Z3 → origem. Para a etapa 2, "texto do campo X" diz onde digitar. |
-| `modelo` | Só em SAT. Valores como texto (`"15"`, `"VIPACB"`, `"true"`). |
+| `modelo` | Só em SAT. Valores como texto (`"11"`, `"VIPACB"`, `"true"`). |
+| `condicoes_em_conflito` | Só em UNSAT: posições em `condicoes` das condições que se contradizem (núcleo do Z3). No fluxo A do app01, `[0, 1]` (`nivel > 10` e `nivel < 5`). O visualizador usa isso para cortar o grafo no ponto impossível. |
 | `motivo` | Em UNKNOWN, por quê (condição aproximada, lacuna, corte por k, timeout). |
 | `analise_completa` | `false` se algo foi cortado (laço > k voltas, caminhos demais). |
 
@@ -353,14 +390,21 @@ condições exatas e nenhuma lacuna (`AvaliadorDeCaminho.depoisDeSat`).
 
 | Teste | Protege |
 |---|---|
-| `Z3VivoTest` (4) | Z3 e bibliotecas nativas carregam; SAT/UNSAT básicos; timeout vira UNKNOWN. |
+| `Z3VivoTest` (6) | Z3 e bibliotecas nativas carregam; SAT/UNSAT básicos; timeout vira UNKNOWN; núcleo do conflito. |
 | `AvaliadorDeCaminhoTest` (7) | As regras SAT/UNSAT/UNKNOWN com aproximação, não tradução e lacunas. |
 | `EnumeradorDeCaminhosTest` (3) | Contagem de caminhos, ordem dos alvos, corte por k. |
-| `AnalisadorDeFluxoTest` (12) | A execução simbólica inteira com Jimple montado à mão (sem APK). |
+| `AnalisadorDeFluxoTest` (17) | A execução simbólica inteira com Jimple montado à mão (sem APK). |
 | `AnalisadorFlowDroidTest` (2) | Erros claros para entradas ausentes. |
 | `FlowDroidIntegracaoTest` (8, um por app) | Ferramenta inteira contra cada `gabarito.json`: mesmos fluxos, veredito aceito, variáveis do modelo, `vereditos_por_k`, e mensagem própria para "vazamento real perdido". **Pulado** se faltar APK ou SDK. |
 | `RelatorioSnapshotTest` (2) | O JSON do app01 não muda sem querer (tempos ignorados). |
 | `MainTest` (3) | CLI. |
+| `SmtLegivelTest` (22) | SMT → notação Java, com todos os formatos que aparecem nos JSONs dos apps (let, booleanos do Jimple, strings, `ite` → `c ? a : b`). |
+| `SugestorDeAcoesTest` (6) | Modelo do Z3 → "Digite/Marque/Ajuste" a partir da origem das variáveis. |
+| `PainelECatalogoTest` (5) | Junção APK + código + JSON pelo nome; classe de cada linha; explicação do veredito. |
+| `GrafoDosFluxosTest` (7) | Grafo dos fluxos (nós fundidos entre fluxos, arestas de dado/controle/uso, corte no ponto impossível) e rótulos curtos de Jimple. |
+| `ServidorVisualTest` (6) | API HTTP de verdade com aparelho falso: página, quadros PNG, ações, pedidos ruins (400/404/415) e Host estranho (403). |
+| `ComandoExternoTest` (5) | Chamada de programas externos (adb): saída, entrada fechada, código de erro, tempo esgotado. |
+| `UtilitariosVisuaisTest` (7) | Texto para o `input text`, cabeçalho PNG, escolha do aparelho no `adb devices`, versões do build-tools. |
 
 `MetodoDeTeste` (só em testes) monta métodos Jimple à mão: `add`, `local`, `atribuir`, `se`,
 `irPara`, `lerCampo`, `chamarString`, `chamar`, `escolher`, `nop` (marcador), `retornar`.
@@ -407,7 +451,9 @@ Campos do `gabarito.json`: `nome`, `source`, `sink`, `linha_sink`, `veredito`; o
 | FlowDroid guardava só 1 caminho por par | um caminho impossível podia esconder um possível (app07) | `setPathAgnosticResults(false)` |
 | `app08` "passava" sem fonte | o compilador apagou a variável sobrescrita; FlowDroid: "No sources found" | app08 refeito: a fonte é lida e usada só numa condição |
 | Locais fora da lista do corpo (`$u-1#10`) | `ArrayIndexOutOfBounds` no `SimpleLocalDefs` (ou definições erradas em silêncio) | contornado na F1.5; a execução simbólica atual não usa `SimpleLocalDefs`, então o problema deixou de existir |
-| Concatenação `"x" + id` perdia o fluxo | FlowDroid sem *taint wrapper* (resumos de biblioteca) | **pendente** (ver limitações); app03 usa `id` direto |
+| Concatenação `"x" + id` perdia o fluxo | FlowDroid sem *taint wrapper* (resumos de biblioteca) | F1.9: `EasyTaintWrapper.getDefault()` (lista que vem no jar do FlowDroid, sem dependência nova) |
+| Alarmes falsos de código inalcançável ficavam UNKNOWN (DroidBench UnreachableCode) | `foo()` (sempre 42) e `Random.nextInt(10)` viravam variáveis livres | `ResumidorDeMetodos` (retorno de métodos do app) e faixa `0 <= r < n` no sorteio: os 4 viram UNSAT |
+| Vazamento real entre callbacks dava UNSAT (DroidBench `ActivityEventSequence1`, `ActivityLifecycle2`) | o main sintético do FlowDroid escreve `$i0 = 0; if $i0 == 0 ...` só para ter ramos; levar o `0` ao pé da letra tornava o outro ramo "impossível" | `if` da classe `dummyMainClass` vira booleana livre `escolha_do_android` (EXATA) |
 | `nivel_2` no modelo | texto e número com o mesmo nome no dex | texto da tela leva o nome do campo |
 | Variáveis inúteis no modelo (`i` de `Log.i`) | toda variável criada ia para o Z3 | só variáveis usadas nas condições vão para o Z3; `foo(x);` não cria variável |
 
@@ -422,11 +468,13 @@ conhecimento delas (strings, booleanos, tela, `parseInt`) foi para `AvaliadorDeE
 
 ## 9. Limitações conhecidas
 
-1. **Sem *taint wrapper* no FlowDroid.** Fluxos que passam por `StringBuilder`, coleções etc.
-   podem ser perdidos. Antes da F1.9 (apps reais), configurar os resumos do FlowDroid
-   (`soot-infoflow-summaries`) é provavelmente a melhoria mais importante.
-2. **Ligação de retorno não modelada.** Se o dado volta de um método por `return` (quadro
-   "não chamado pelo anterior"), os parâmetros ficam livres e o SAT vira UNKNOWN (lacuna).
+1. ***Taint wrapper* simples.** Usamos o `EasyTaintWrapper` (lista de regras "o retorno fica
+   contaminado se o objeto estiver"). Os resumos completos (`soot-infoflow-summaries`) são mais
+   precisos, mas são uma dependência nova (precisaria de justificativa).
+2. **Ligação de retorno não modelada no caminho de dados.** Se o *dado* volta de um método por
+   `return` (quadro "não chamado pelo anterior"), os parâmetros ficam livres e o SAT vira UNKNOWN
+   (lacuna). O *valor* de retorno de métodos do app usado em condições já é calculado
+   (`ResumidorDeMetodos`), mas só com um alvo possível, até 32 caminhos e sem recursão.
 3. **Explosão de caminhos.** Métodos grandes com muitos `if` podem passar de 1000 caminhos →
    UNKNOWN. A busca já poda o que não alcança o alvo.
 4. **Campos e objetos.** O cache de campos é conservador (qualquer chamada desconhecida o apaga).
@@ -460,7 +508,12 @@ na linha do sink, escreva o `gabarito.json` com as linhas reais. O teste de inte
 `avaliar.py` o encontram sozinhos.
 
 **Mudar o JSON:** mude os records em `relatorio/`, o `GeradorDeRelatorio`, e atualize o snapshot
-(seção 6). Avise quem mantém a etapa 2: é o contrato.
+(seção 6). Avise quem mantém a etapa 2: é o contrato. Confira também o `PainelDoApp` do
+visualizador, que lê o JSON.
+
+**Nova origem de variável de tela (para a "próxima ação" do visualizador):** se o extrator passar a
+escrever uma origem nova em `variaveis`, acrescente a regra em `SugestorDeAcoes` e um caso em
+`SugestorDeAcoesTest`. Nova função SMT a mostrar em Java: um `case` em `SmtLegivel.escrever`.
 
 ---
 
