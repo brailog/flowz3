@@ -2,6 +2,7 @@
 <!--
   Página do visualizador do flowz3 (servida por br.ufpe.cin.flowz3.visual.ServidorVisual).
   Três colunas: tela do aparelho | código do app | trabalho do flowz3 (grafo dos fluxos + cartões).
+  Com o DroidBench (--droidbench), as colunas 2 e 3 podem dar lugar ao painel da métrica.
   Sem bibliotecas: HTML + CSS + JavaScript puro (visual.js). Guia: docs/VISUALIZADOR.md.
 -->
 <html lang="pt-BR">
@@ -76,6 +77,9 @@
       </div>
       <div id="analise"><p class="vazio">Escolha um app no topo.</p></div>
     </section>
+
+    <!-- ===================== Métrica do DroidBench (no lugar das colunas 2 e 3) ===================== -->
+    <section id="painel-metrica" class="coluna painel-metrica" aria-label="Métrica do DroidBench" hidden></section>
   </main>
 
   <div id="aviso" class="aviso" role="status" hidden></div>

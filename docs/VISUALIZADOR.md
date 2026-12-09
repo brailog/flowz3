@@ -31,13 +31,15 @@ apps-teste/rodar-apps.sh --emulador
 # terminal 2: sobe o visualizador e abre o navegador em http://localhost:8765/
 ./flowz3.sh -v                 # analisa antes os APKs que ainda não têm JSON em saida/
 ./flowz3.sh -v --porta 9000    # outra porta
+./flowz3.sh -v -b ../DroidBench   # também os 180 apps e a métrica do DroidBench (seção 1.1)
 ```
 
 Sem o `flowz3.sh`:
 
 ```bash
 java -cp target/flowz3.jar br.ufpe.cin.flowz3.cli.VisualizarMain \
-     --apks apks --fontes apps-teste --analises saida [--porta 8765] [--serial emulator-5554] [--fps 8]
+     --apks apks --fontes apps-teste --analises saida [--porta 8765] [--serial emulator-5554] [--fps 8] \
+     [--droidbench ../DroidBench --analises-droidbench saida/droidbench]
 ```
 
 Para encerrar, use **Ctrl+C**. Se você mudou um app, gere o JSON de novo (`./flowz3.sh 01`) e clique
@@ -59,6 +61,24 @@ no cartão do fluxo SAT, clique em **Digitar 15**; clique em **Enviar** na tela 
 `--monitorar` estiver rodando noutro terminal, ele mostra o SMS com o IMEI marcado como VAZAMENTO.
 Esse caminho foi testado de ponta a ponta: a página leva o valor do modelo do Z3 até o app, e o
 SMS sai.
+
+### 1.1 DroidBench na página
+
+Com `--droidbench PASTA` (ou `./flowz3.sh -v -b PASTA`), o topo ganha as abas **Apps de teste |
+DroidBench**. A métrica vem do `saida/droidbench/metricas.json`, que o `./flowz3.sh -b PASTA` grava
+junto com a `tabela.md`. Sem ele, a página avisa como gerar.
+
+| Onde | O que mostra |
+|---|---|
+| **📊 Métrica** (endereço `#metrica`) | No lugar do código e do flowz3: dois cartões ("no alcance do FlowDroid" e "todas as categorias") com barras de precisão, cobertura e F1, **FlowDroid sozinho × flowz3**, os vereditos e os descartes (meta: 0 vazamentos reais descartados); a lista **"Onde o Z3 mudou o resultado"**; a tabela por categoria (`0,85 → 0,88` quando o flowz3 muda o número; `–` quando a conta é 0/0, ex.: categoria sem vazamento esperado). Clicar numa categoria lista os apps com a situação de cada ferramenta (acerto, alarme a mais, vazamento perdido). Clicar num app abre o app. |
+| Caixa de escolha | Os 180 apps agrupados por categoria. Marcas: ✓ acerto do flowz3, + alarme a mais, − vazamento perdido, ✕ alarme descartado pelo Z3. |
+| App do DroidBench | Igual a um app de teste (código, grafo, cartões, aparelho), mais o cartão **Gabarito do DroidBench** (vazamentos esperados, situação de cada ferramenta, descartes) e, no código, uma etiqueta tracejada **gabarito: vaza / não vaza** na linha de cada `//sink` comentado. |
+
+Os APKs do DroidBench são antigos (Android 4.x). No emulador do projeto eles instalam e abrem pelo
+**Instalar e abrir**. Se o aparelho recusar (ex.: Android 14 recusa `targetSdk` < 23), o erro do
+`adb` aparece no aviso do canto, e a página continua funcionando. **Atenção:** vários apps do
+DroidBench usam o mesmo pacote (ex.: `edu.wayne.cs`), então instalar um substitui o outro, e o
+"instalado" vale para o pacote, não para o app.
 
 ### Limitações atuais
 
@@ -177,13 +197,13 @@ Mesmo formato do [GUIA-DO-CODIGO.md](GUIA-DO-CODIGO.md#3-fichas-das-peças).
 | Como funciona | Espaço vira `%s`, e o texto vai entre aspas simples, com `'` escapado como `'\''`, porque o `adb shell` passa a linha a um shell dentro do aparelho (é o `shlex.quote` do Python). Só aceita ASCII imprimível. |
 | Testes | `UtilitariosVisuaisTest.textoParaOAdb*`. |
 
-### `CatalogoDeApps` e `AppVisual`
+### `Catalogo`, `CatalogoDeApps`, `CatalogoDroidBench`, `LeitorDePacote` e `AppVisual`
 
 | Campo | Conteúdo |
 |---|---|
-| Responsabilidade | Listar os apps: cada `X.apk` da pasta de APKs, com `X/src/main/java` (ou `X/`) e `X.json`, se existirem. |
-| Decisões | A lista é refeita a cada pedido (um JSON novo aparece sem reiniciar). O pacote vem de `aapt2 dump packagename`, guardado por caminho e data de modificação do APK. |
-| Testes | `PainelECatalogoTest` (pastas temporárias, um app inventado `demo`). |
+| Responsabilidade | `Catalogo` é a interface (`listar`, `buscar`); `Catalogo.juntar` mostra vários como um só. `CatalogoDeApps` lista cada `X.apk` da pasta de APKs, com `X/src/main/java` (ou `X/`) e `X.json`. `CatalogoDroidBench` lista `apk/Categoria/App.apk`, com o código em `projects/Categoria/App/app/src/main/java` (ou a primeira `src/main/java` fora de `build/`) e a análise em `Categoria__App.json`; também lê o `metricas.json`. `AppVisual.grupo` diz de onde o app veio (`apps` ou `droidbench`). |
+| Decisões | A lista é refeita a cada pedido (um JSON novo aparece sem reiniciar). O pacote vem de `aapt2 dump packagename` (`LeitorDePacote`), guardado por caminho e data de modificação do APK. No DroidBench, o pacote só é lido ao abrir o app: ler os 180 levaria ~10 s a cada atualização da lista. Nome `Categoria/App` porque há apps com o mesmo nome em categorias diferentes. |
+| Testes | `PainelECatalogoTest` (pastas temporárias, um app inventado `demo`); `CatalogoDroidBenchTest` (pasta falsa no formato do DroidBench, rota `/api/droidbench` e gabarito no painel). |
 
 ### `PainelDoApp`
 
@@ -225,10 +245,10 @@ Mesmo formato do [GUIA-DO-CODIGO.md](GUIA-DO-CODIGO.md#3-fichas-das-peças).
 | Campo | Conteúdo |
 |---|---|
 | Responsabilidade | O servidor HTTP: entrega os arquivos de `src/main/resources/visual/` e a API. |
-| API | `GET /api/apps`, `GET /api/app?nome=`, `GET /api/tela?depois=`, `POST /api/toque`, `/api/arrastar` (`ms` entre 50 e 3000), `/api/texto`, `/api/tecla`, `/api/abrir`, `/api/instalar`. Respostas `{"ok": true}` ou `{"erro": "..."}` com o código HTTP: 400 para pedido inválido, 404 para app ou rota desconhecida, 502 quando o adb falha e 503 quando não há tela. |
+| API | `GET /api/apps` (com `grupo` em cada app e `tem_droidbench`), `GET /api/app?nome=` (no DroidBench, com `gabarito`), `GET /api/droidbench` (o `metricas.json`; 404 sem DroidBench ou sem métrica), `GET /api/tela?depois=`, `POST /api/toque`, `/api/arrastar` (`ms` entre 50 e 3000), `/api/texto`, `/api/tecla`, `/api/abrir`, `/api/instalar`. Respostas `{"ok": true}` ou `{"erro": "..."}` com o código HTTP: 400 para pedido inválido, 404 para app ou rota desconhecida, 502 quando o adb falha e 503 quando não há tela. |
 | Cache | Os arquivos da página vão com `Cache-Control: no-cache`, então o navegador sempre confere a versão nova. |
 | Segurança | O servidor controla um aparelho, então tem três proteções. (1) Só escuta em `127.0.0.1`. (2) Recusa outro cabeçalho `Host` (403, contra *DNS rebinding*). (3) Exige `Content-Type: application/json` nos POST (415): um site de fora não consegue mandar isso sem *preflight* de CORS, que o servidor não responde. Arquivos estáticos só pelo nome, sem `/` nem `..`. |
-| Decisões | Um pool de 16 threads: cada aba deixa um pedido de quadro esperando até 2 s, e os toques não podem ficar na fila atrás dele. Um erro inesperado vira 500, com o registro no log. |
+| Decisões | O resumo (SAT/UNSAT/UNKNOWN) de cada JSON fica guardado pela data de modificação: a lista, com 188 apps, é pedida a cada 5 s. Um pool de 16 threads: cada aba deixa um pedido de quadro esperando até 2 s, e os toques não podem ficar na fila atrás dele. Um erro inesperado vira 500, com o registro no log. |
 | Testes | `ServidorVisualTest` (HTTP de verdade numa porta livre, com o `AparelhoFalso`): página, apps, quadro PNG, ações, pedidos inválidos e Host estranho. |
 
 ### A página (`src/main/resources/visual/`)
@@ -237,7 +257,7 @@ Mesmo formato do [GUIA-DO-CODIGO.md](GUIA-DO-CODIGO.md#3-fichas-das-peças).
 |---|---|
 | `index.html` | As três colunas e os controles. Sem bibliotecas. |
 | `visual.css` | Cores em variáveis CSS, com tema claro e escuro conforme o sistema. A regra `[hidden] { display: none !important }` garante que o atributo `hidden` vença o `display` das classes: sem ela, a camada de erro ficava sempre sobre a tela do aparelho e a escurecia. Numeração de linhas e etiquetas ficam fixas (`position: sticky`) ao rolar o código para o lado. |
-| `visual.js` | Cinco seções: (1) utilidades e `fetch`; (2) lista de apps; (3) laço de quadros e entrada (toque, arrastar, roda, teclado, que junta as letras por 250 ms porque cada `input text` custa ~0,1 s); (4) código (realce de sintaxe Java linha a linha e marcações de cada linha); (5) cartões do flowz3. Um erro de JavaScript aparece no aviso do canto da tela. |
+| `visual.js` | Seções: (1) utilidades e `fetch`; (2) lista de apps (abas de grupo e caixa de escolha do DroidBench); (2b) painel da métrica do DroidBench; (3) laço de quadros e entrada (toque, arrastar, roda, teclado, que junta as letras por 250 ms porque cada `input text` custa ~0,1 s); (4) código (realce de sintaxe Java linha a linha e marcações de cada linha); (5) cartões do flowz3. Um erro de JavaScript aparece no aviso do canto da tela. |
 
 Atenção: a pasta `visual/` fica **fora** do *resource filtering* do Maven (veja o `pom.xml`).
 Senão o Maven trocaria as `${...}` das template strings do JavaScript.
@@ -256,7 +276,7 @@ snapshot `src/test/resources/snapshots/app01-inteiros.json` foi atualizado.
 
 ## 5. Como testar o visualizador
 
-- **Automático:** `mvn -q test` roda os 58 testes do pacote `visual`, com aparelho falso e sem
+- **Automático:** `mvn -q test` roda os 63 testes do pacote `visual`, com aparelho falso e sem
   emulador.
 - **À mão, com o emulador:** `./flowz3.sh -v`, depois escolha o app01 e faça o exemplo da seção 1.
 - **Pela linha de comando** (útil para depurar a API):

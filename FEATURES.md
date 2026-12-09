@@ -125,6 +125,7 @@ ou `cmdline-tools`). Um script `apps-teste/copiar-apks.sh` copia cada
 - [x] `if` do main sintético do FlowDroid vira escolha livre (antes: 2 vazamentos reais davam UNSAT)
 - [x] Taint wrapper padrão do FlowDroid (`EasyTaintWrapper`): cobertura no alcance de 0,41 para 0,86
 - [x] Descartar alarmes falsos de código inalcançável: retorno de métodos do app (`ResumidorDeMetodos`) e `Random.nextInt(n)` com faixa; UnreachableCode 4/4 descartados, precisão no alcance 0,85 → 0,88, 0 vazamentos reais descartados
+- [x] Métrica do DroidBench no visualizador (`./flowz3.sh -v -b PASTA`): FlowDroid × flowz3 por categoria, apps por categoria com a situação de cada ferramenta, gabarito (`//sink`) marcado no código, instalar e abrir os APKs do DroidBench
 - [ ] Rodar em 1 app pequeno do F-Droid só para medir tempo e quantos UNKNOWN aparecem
 
 ## Extra — Visualizador (`docs/VISUALIZADOR.md`)

@@ -261,3 +261,54 @@ button.mini { font-size: 11px; padding: 0 7px; float: right; text-transform: non
   .colunas { grid-template-columns: 1fr; overflow: auto; }
   .coluna { min-height: 70vh; }
 }
+
+/* ------------------------------------------------------------ DroidBench: grupos e métrica */
+.grupos { display: inline-flex; border: 1px solid var(--borda); border-radius: 8px; overflow: hidden; margin-right: 6px; }
+.grupos .grupo { border: 0; border-radius: 0; padding: 3px 10px; }
+.grupos .grupo.ativo { background: var(--cond); color: #fff; }
+.escolha-db { font: inherit; color: var(--texto); background: var(--painel); border: 1px solid var(--borda); border-radius: 6px; padding: 3px 6px; max-width: 340px; }
+.resumo-db { color: var(--fraco); font-size: 12px; align-self: center; }
+.colunas.vista-metrica .coluna.codigo, .colunas.vista-metrica .coluna.flowz3 { display: none; }
+.painel-metrica { grid-column: 2 / 4; overflow: auto; }
+.metrica-totais { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 8px; }
+.cartao.total h3 { margin-bottom: 6px; }
+.par-barras { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 6px; margin: 3px 0; }
+.par-barras .rot { color: var(--fraco); font-size: 12px; }
+.barras { display: flex; flex-direction: column; gap: 2px; }
+.barra-linha { display: grid; grid-template-columns: 62px 1fr 36px; align-items: center; gap: 6px; font-size: 11.5px; }
+.barra-linha .quem { color: var(--fraco); }
+.barra { height: 9px; background: var(--codigo-fundo); border: 1px solid var(--borda); border-radius: 5px; overflow: hidden; }
+.enchimento { display: block; height: 100%; }
+.enchimento.fd { background: var(--fraco); }
+.enchimento.fz { background: var(--cond); }
+.barra-linha .valor { text-align: right; font-variant-numeric: tabular-nums; }
+.numeros { font-size: 12px; color: var(--fraco); margin-top: 4px; }
+.t-sat { color: var(--sat); } .t-unsat { color: var(--unsat); } .t-unknown { color: var(--unknown); }
+.legenda-metrica { font-size: 12px; color: var(--fraco); margin: 6px 0; }
+.filtro { font-size: 12px; color: var(--fraco); display: block; margin-bottom: 6px; }
+.tabela-metrica { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.tabela-metrica th { text-align: left; color: var(--fraco); font-weight: 500; border-bottom: 1px solid var(--borda); padding: 4px 6px; }
+.tabela-metrica td { padding: 4px 6px; border-bottom: 1px solid var(--borda); vertical-align: middle; }
+.tabela-metrica tr.categoria { cursor: pointer; }
+.tabela-metrica tr.categoria:hover, .tabela-apps tr.app:hover { background: var(--destaque-linha); }
+.tabela-metrica tr.aberta { background: var(--codigo-fundo); font-weight: 600; }
+.tabela-metrica tfoot td { font-weight: 600; border-top: 2px solid var(--borda); }
+.tabela-metrica .melhor { color: var(--unsat); } .tabela-metrica .pior { color: var(--sat); }
+.apps-da-categoria > td { padding: 0 0 6px 18px; background: var(--codigo-fundo); }
+.tabela-apps { width: 100%; border-collapse: collapse; }
+.tabela-apps tr.app { cursor: pointer; }
+.tabela-apps td { border-bottom: 1px dashed var(--borda); padding: 3px 6px; }
+.empilhada { display: inline-flex; width: 70px; height: 9px; border-radius: 5px; overflow: hidden; vertical-align: middle; }
+.empilhada .sat { background: var(--sat); } .empilhada .unsat { background: var(--unsat); } .empilhada .unknown { background: var(--unknown); }
+.mini { font-size: 11px; color: var(--fraco); margin-left: 4px; }
+.tag { font-size: 10.5px; border: 1px solid var(--borda); border-radius: 999px; padding: 0 6px; color: var(--fraco); font-weight: 400; }
+.tag.erro { color: var(--sat); border-color: var(--sat); }
+.situacao { font-size: 11.5px; border-radius: 999px; padding: 0 7px; border: 1px solid var(--borda); white-space: nowrap; }
+.situacao.ok { color: var(--unsat); border-color: var(--unsat); }
+.situacao.fp { color: var(--unknown); border-color: var(--unknown); }
+.situacao.fn { color: var(--sat); border-color: var(--sat); }
+.cartao.gabarito-db { border-left: 3px solid var(--kw); }
+.cartao.gabarito-db > div { margin: 2px 0; }
+.nota.gabarito { border-style: dashed; }
+.nota.gabarito.vaza { color: var(--sat); } .nota.gabarito.nao-vaza { color: var(--unsat); } .nota.gabarito.incerto { color: var(--fraco); }
+.aviso-gabarito { color: var(--unknown); font-size: 12.5px; }

@@ -21,9 +21,12 @@ import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -66,7 +69,13 @@ public final class ServidorVisual implements AutoCloseable {
     private final ExecutorService threads;
     private final Aparelho aparelho;
     private final TelaAndroid tela;
-    private final CatalogoDeApps catalogo;
+    private final Catalogo catalogo;
+    /** O DroidBench, se foi passado ({@code --droidbench}); {@code null} se não. */
+    private final CatalogoDroidBench droidbench;
+    /** Resumo (SAT/UNSAT/UNKNOWN) de cada JSON, pela data de modificação: a lista é pedida a cada 5 s. */
+    private final Map<Path, ResumoGuardado> resumos = new ConcurrentHashMap<>();
+
+    private record ResumoGuardado(long modificado, JsonElement resumo) { }
 
     /** Uma rota da API: recebe o pedido e escreve a resposta. */
     @FunctionalInterface
@@ -82,10 +91,21 @@ public final class ServidorVisual implements AutoCloseable {
      * @param tela     a captura contínua da tela desse aparelho
      * @param catalogo de onde vêm os apps
      */
-    public ServidorVisual(int porta, Aparelho aparelho, TelaAndroid tela, CatalogoDeApps catalogo) throws IOException {
+    public ServidorVisual(int porta, Aparelho aparelho, TelaAndroid tela, Catalogo catalogo) throws IOException {
+        this(porta, aparelho, tela, catalogo, null);
+    }
+
+    /**
+     * Cria o servidor mostrando também o DroidBench (apps e métrica).
+     *
+     * @param droidbench os apps e a métrica do DroidBench, ou {@code null}
+     */
+    public ServidorVisual(int porta, Aparelho aparelho, TelaAndroid tela, Catalogo catalogo,
+                          CatalogoDroidBench droidbench) throws IOException {
         this.aparelho = aparelho;
         this.tela = tela;
-        this.catalogo = catalogo;
+        this.droidbench = droidbench;
+        this.catalogo = droidbench == null ? catalogo : Catalogo.juntar(List.of(catalogo, droidbench));
         this.http = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), porta), 0);
         // Várias threads: cada aba fica até 2 s esperando um quadro, e os toques não podem esperar na fila.
         this.threads = Executors.newFixedThreadPool(16);
@@ -98,6 +118,7 @@ public final class ServidorVisual implements AutoCloseable {
         rotas.put("GET /api/apps", this::listarApps);
         rotas.put("GET /api/app", this::painelDoApp);
         rotas.put("GET /api/tela", this::quadroDaTela);
+        rotas.put("GET /api/droidbench", this::metricasDoDroidBench);
         rotas.put("POST /api/toque", t -> acao(t, c -> aparelho.tocar(inteiro(c, "x"), inteiro(c, "y"))));
         rotas.put("POST /api/arrastar", t -> acao(t, c -> aparelho.arrastar(inteiro(c, "x1"), inteiro(c, "y1"),
                 inteiro(c, "x2"), inteiro(c, "y2"), Math.max(50, Math.min(3000, inteiro(c, "ms"))))));
@@ -205,6 +226,7 @@ public final class ServidorVisual implements AutoCloseable {
             JsonObject a = new JsonObject();
             a.addProperty("nome", app.nome());
             a.addProperty("pacote", app.pacote());
+            a.addProperty("grupo", app.grupo());
             a.addProperty("tem_fontes", app.fontes() != null);
             a.addProperty("tem_analise", app.analise() != null);
             a.add("resumo", resumoDaAnalise(app));
@@ -212,16 +234,24 @@ public final class ServidorVisual implements AutoCloseable {
         }
         JsonObject resposta = new JsonObject();
         resposta.add("apps", lista);
+        resposta.addProperty("tem_droidbench", droidbench != null);
         resposta.addProperty("aparelho", identificacaoOuNull());
         responderJson(troca, 200, resposta);
     }
 
-    private static JsonElement resumoDaAnalise(AppVisual app) {
+    private JsonElement resumoDaAnalise(AppVisual app) {
         if (app.analise() == null) {
             return null;
         }
         try {
-            return JsonParser.parseString(Files.readString(app.analise())).getAsJsonObject().get("resumo");
+            long modificado = Files.getLastModifiedTime(app.analise()).toMillis();
+            ResumoGuardado guardado = resumos.get(app.analise());
+            if (guardado != null && guardado.modificado() == modificado) {
+                return guardado.resumo();
+            }
+            JsonElement resumo = JsonParser.parseString(Files.readString(app.analise())).getAsJsonObject().get("resumo");
+            resumos.put(app.analise(), new ResumoGuardado(modificado, resumo));
+            return resumo;
         } catch (IOException | JsonParseException | IllegalStateException e) {
             LOG.warn("JSON de análise ilegível: {} ({})", app.analise(), e.getMessage());
             return null;
@@ -237,7 +267,26 @@ public final class ServidorVisual implements AutoCloseable {
         }
         JsonObject painel = PainelDoApp.montar(app.get());
         painel.add("instalado", instaladoOuNull(app.get()));
+        painel.addProperty("grupo", app.get().grupo());
+        if (droidbench != null && AppVisual.DROIDBENCH.equals(app.get().grupo())) {
+            // Gabarito do DroidBench (sinks marcados no código) e o resultado deste app na métrica.
+            painel.add("gabarito", droidbench.resultadoDo(nome).orElse(null));
+        }
         responderJson(troca, 200, painel);
+    }
+
+    /** O {@code metricas.json} do DroidBench (404 se não houver DroidBench ou métrica). */
+    private void metricasDoDroidBench(HttpExchange troca) throws IOException {
+        if (droidbench == null) {
+            responderErro(troca, 404, "visualizador sem DroidBench (use --droidbench PASTA)");
+            return;
+        }
+        Optional<JsonObject> metricas = droidbench.metricas();
+        if (metricas.isEmpty()) {
+            responderErro(troca, 404, "metricas.json não encontrado: rode ./flowz3.sh -b PASTA_DO_DROIDBENCH");
+            return;
+        }
+        responderJson(troca, 200, metricas.get());
     }
 
     /** {@code true}/{@code false}, ou {@code null} quando não há aparelho para perguntar. */

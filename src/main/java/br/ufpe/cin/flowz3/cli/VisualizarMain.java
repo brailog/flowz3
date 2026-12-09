@@ -2,6 +2,7 @@ package br.ufpe.cin.flowz3.cli;
 
 import br.ufpe.cin.flowz3.visual.AparelhoAdb;
 import br.ufpe.cin.flowz3.visual.CatalogoDeApps;
+import br.ufpe.cin.flowz3.visual.CatalogoDroidBench;
 import br.ufpe.cin.flowz3.visual.FerramentasDoSdk;
 import br.ufpe.cin.flowz3.visual.ServidorVisual;
 import br.ufpe.cin.flowz3.visual.TelaAndroid;
@@ -48,6 +49,14 @@ public final class VisualizarMain implements Callable<Integer> {
             description = "Pasta com os JSONs do flowz3, NOME.json (padrão: ${DEFAULT-VALUE}).")
     Path analises;
 
+    @Option(names = "--droidbench",
+            description = "Pasta do DroidBench (com apk/ e projects/): mostra também os apps e a métrica dele.")
+    Path droidbench;
+
+    @Option(names = "--analises-droidbench", defaultValue = "saida/droidbench",
+            description = "Pasta com os JSONs e o metricas.json do DroidBench (padrão: ${DEFAULT-VALUE}).")
+    Path analisesDroidbench;
+
     @Option(names = "--porta", defaultValue = "8765",
             description = "Porta local do servidor (padrão: ${DEFAULT-VALUE}).")
     int porta;
@@ -76,9 +85,15 @@ public final class VisualizarMain implements Callable<Integer> {
         FerramentasDoSdk sdk = FerramentasDoSdk.localizar();
         AparelhoAdb aparelho = new AparelhoAdb(sdk.adb(), serial);
         CatalogoDeApps catalogo = new CatalogoDeApps(apks, fontes, analises, sdk.aapt2());
+        if (droidbench != null && !Files.isDirectory(droidbench.resolve("apk"))) {
+            err.println("Pasta do DroidBench sem apk/: " + droidbench);
+            return Main.ERRO_ARGUMENTOS;
+        }
+        CatalogoDroidBench db = droidbench == null ? null
+                : new CatalogoDroidBench(droidbench, analisesDroidbench, sdk.aapt2());
         ServidorVisual servidor;
         try {
-            servidor = new ServidorVisual(porta, aparelho, new TelaAndroid(aparelho, fps), catalogo);
+            servidor = new ServidorVisual(porta, aparelho, new TelaAndroid(aparelho, fps), catalogo, db);
         } catch (IOException e) {
             err.println("Não consegui abrir a porta " + porta + ": " + e.getMessage());
             return Main.ERRO_ARGUMENTOS;
@@ -86,6 +101,11 @@ public final class VisualizarMain implements Callable<Integer> {
         servidor.iniciar();
         out.printf("Visualizador em http://localhost:%d/  (Ctrl+C para sair)%n", servidor.porta());
         out.printf("  adb: %s | aapt2: %s%n", sdk.adb(), sdk.aapt2().map(Path::toString).orElse("não encontrado"));
+        if (db != null) {
+            out.printf("  DroidBench: %s | métrica: %s%n", droidbench,
+                    db.metricas().isPresent() ? analisesDroidbench.resolve("metricas.json")
+                            : "ainda não gerada (rode ./flowz3.sh -b " + droidbench + ")");
+        }
         out.flush();
         // Em Python seria um signal handler; em Java registramos uma thread que roda ao encerrar a JVM.
         CountDownLatch fim = new CountDownLatch(1);

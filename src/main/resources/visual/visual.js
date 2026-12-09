@@ -3,7 +3,8 @@
 
   Seções:
     1. utilidades e chamadas à API (fetch)
-    2. lista de apps (topo)
+    2. lista de apps (topo): apps de teste e DroidBench
+    2b. métrica do DroidBench (painel no lugar do código e do flowz3)
     3. tela do aparelho: laço de quadros e entrada (toque, arrastar, roda, teclado)
     4. painel de código (realce de sintaxe Java + marcações do flowz3)
     5. painel do flowz3 (fluxos, condições, modelo, próxima ação)
@@ -21,6 +22,12 @@ const estado = {
   arquivo: null,      // classe do arquivo aberto no painel de código
   fluxo: null,        // id do fluxo selecionado
   aparelho: null,     // serial do aparelho, ou null
+  grupo: "apps",      // lista no topo: "apps" (apps de teste) ou "droidbench"
+  temDroidbench: false,
+  metrica: null,      // resposta de /api/droidbench (metricas.json), ou null
+  vista: "app",       // "app" (código + flowz3) ou "metrica" (painel do DroidBench)
+  categoriaAberta: null, // categoria expandida na tabela da métrica
+  soDiferencas: false,   // filtro da tabela da métrica
 };
 
 const $ = (id) => document.getElementById(id);
@@ -83,6 +90,7 @@ async function carregarApps() {
   try {
     const r = await obterJson("/api/apps");
     estado.apps = r.apps;
+    estado.temDroidbench = !!r.tem_droidbench;
     mostrarAparelho(r.aparelho);
     desenharApps();
   } catch (e) {
@@ -98,26 +106,88 @@ function mostrarAparelho(serial) {
   atualizarBotoesDoApp();
 }
 
+let ultimaLista = "";
+/**
+ * Desenha o topo: as abas de grupo (se houver DroidBench) e a lista do grupo. A lista é pedida a
+ * cada 5 s; só redesenhamos se algo mudou (senão um <select> aberto fecharia sozinho).
+ */
 function desenharApps() {
+  const assinatura = JSON.stringify([estado.grupo, estado.app, estado.vista, estado.temDroidbench,
+    !!estado.metrica, estado.apps.map((a) => [a.nome, a.resumo])]);
+  if (assinatura === ultimaLista) return;
+  ultimaLista = assinatura;
   const nav = $("apps");
-  if (estado.apps.length === 0) {
-    nav.innerHTML = `<span class="vazio">Nenhum APK na pasta de APKs.</span>`;
-    return;
-  }
-  nav.innerHTML = estado.apps.map((a) => {
+  const abas = estado.temDroidbench
+    ? `<span class="grupos">${[["apps", "Apps de teste"], ["droidbench", "DroidBench"]].map(([g, rotulo]) =>
+        `<button class="grupo ${estado.grupo === g ? "ativo" : ""}" data-grupo="${g}">${rotulo}</button>`).join("")}</span>`
+    : "";
+  nav.innerHTML = abas + (estado.grupo === "droidbench" ? htmlListaDroidBench() : htmlAppsDeTeste());
+  nav.querySelectorAll("[data-grupo]").forEach((b) => b.addEventListener("click", () => trocarGrupo(b.dataset.grupo)));
+  nav.querySelectorAll("[data-app]").forEach((b) => b.addEventListener("click", () => escolherApp(b.dataset.app)));
+  $("ver-metrica")?.addEventListener("click", mostrarMetrica);
+  $("escolha-db")?.addEventListener("change", (ev) => { if (ev.target.value) escolherApp(ev.target.value); });
+}
+
+/** Botões dos apps de teste (um por APK), com bolinhas SAT/UNSAT/UNKNOWN. */
+function htmlAppsDeTeste() {
+  const apps = estado.apps.filter((a) => a.grupo !== "droidbench");
+  if (apps.length === 0) return `<span class="vazio">Nenhum APK na pasta de APKs.</span>`;
+  return apps.map((a) => {
     const r = a.resumo;
     const pontos = r
       ? ["sat", "unsat", "unknown"].map((v) => (r[v] ? `<span class="ponto ${v}" title="${r[v]} ${v.toUpperCase()}"></span>`.repeat(r[v]) : "")).join("")
       : `<span title="sem análise (rode ./flowz3.sh)">·</span>`;
-    return `<button class="app-chip ${a.nome === estado.app ? "ativo" : ""}" data-app="${esc(a.nome)}">
+    return `<button class="app-chip ${a.nome === estado.app && estado.vista === "app" ? "ativo" : ""}" data-app="${esc(a.nome)}">
               ${esc(a.nome)} <span class="contagem">${pontos}</span></button>`;
   }).join("");
-  nav.querySelectorAll("[data-app]").forEach((b) => b.addEventListener("click", () => escolherApp(b.dataset.app)));
+}
+
+/** Símbolo da situação de um app na métrica: ✓ acerto, + alarme a mais, − vazamento perdido. */
+const SIMBOLO = { "acerto": "✓", "alarme a mais": "+", "vazamento perdido": "−", "sem gabarito": "?" };
+
+/** DroidBench: botão da métrica, lista de 180 apps agrupada por categoria e o resumo da métrica. */
+function htmlListaDroidBench() {
+  const porCategoria = new Map();
+  for (const a of estado.apps.filter((x) => x.grupo === "droidbench")) {
+    const [categoria, nome] = a.nome.split("/");
+    if (!porCategoria.has(categoria)) porCategoria.set(categoria, []);
+    porCategoria.get(categoria).push([a.nome, nome]);
+  }
+  const resultado = (nome) => estado.metrica?.apps?.[nome];
+  const opcoes = [...porCategoria].map(([categoria, apps]) => `<optgroup label="${esc(categoria)}">${apps.map(([completo, nome]) => {
+    const r = resultado(completo);
+    const marca = r ? ` ${SIMBOLO[r.flowz3] || ""}${r.unsat ? " ✕" : ""}` : "";
+    return `<option value="${esc(completo)}" ${completo === estado.app && estado.vista === "app" ? "selected" : ""}>${esc(nome)}${marca}</option>`;
+  }).join("")}</optgroup>`).join("");
+  const t = estado.metrica?.totais?.no_alcance;
+  const resumo = t ? `<span class="resumo-db" title="Categorias ao alcance do FlowDroid; precisão / cobertura / F1">
+      no alcance · FlowDroid F1 ${fmt(t.fd.f1)} · <b>flowz3 F1 ${fmt(t.fz.f1)}</b></span>` : "";
+  return `<button id="ver-metrica" class="app-chip ${estado.vista === "metrica" ? "ativo" : ""}">📊 Métrica</button>
+    <select id="escolha-db" class="escolha-db" title="✓ acerto · + alarme a mais · − vazamento perdido · ✕ alarme descartado pelo Z3">
+      <option value="">Escolha um app (${porCategoria.size} categorias)…</option>${opcoes}</select>${resumo}`;
+}
+
+/** Número com 2 casas e vírgula (0.8796 → "0,88"). */
+function fmt(v) {
+  return v == null ? "–" : Number(v).toFixed(2).replace(".", ",");
+}
+
+async function trocarGrupo(grupo) {
+  estado.grupo = grupo;
+  if (grupo === "droidbench") {
+    await mostrarMetrica();
+    return;
+  }
+  const primeiro = estado.apps.find((a) => a.grupo !== "droidbench");
+  if (primeiro) escolherApp(primeiro.nome); else desenharApps();
 }
 
 async function escolherApp(nome) {
   estado.app = nome;
+  estado.grupo = estado.apps.find((a) => a.nome === nome)?.grupo === "droidbench" ? "droidbench" : "apps";
+  mostrarVista("app");
   history.replaceState(null, "", "#" + encodeURIComponent(nome));
+  if (estado.grupo === "droidbench" && !estado.metrica) await carregarMetrica();
   desenharApps();
   try {
     estado.painel = await obterJson("/api/app?nome=" + encodeURIComponent(nome));
@@ -142,6 +212,140 @@ function atualizarBotoesDoApp() {
   $("abrir-app").disabled = !pode || p.instalado === false;
   $("instalar-app").disabled = !pode;
   $("abrir-app").title = p && p.instalado === false ? "App não instalado: use Instalar e abrir" : "";
+}
+
+/* ================================================================ 2b. métrica do DroidBench */
+
+async function carregarMetrica() {
+  try {
+    estado.metrica = await obterJson("/api/droidbench");
+  } catch (e) {
+    estado.metrica = null;
+    estado.erroMetrica = e.message;
+  }
+}
+
+/** Troca o miolo da página: código + flowz3 ("app") ou o painel da métrica ("metrica"). */
+function mostrarVista(vista) {
+  estado.vista = vista;
+  document.querySelector(".colunas").classList.toggle("vista-metrica", vista === "metrica");
+  $("painel-metrica").hidden = vista !== "metrica";
+}
+
+async function mostrarMetrica() {
+  estado.grupo = "droidbench";
+  mostrarVista("metrica");
+  history.replaceState(null, "", "#metrica");
+  await carregarMetrica(); // sempre de novo: a métrica pode ter sido regerada (./flowz3.sh -b)
+  desenharApps();
+  desenharMetrica();
+}
+
+function desenharMetrica() {
+  const el = $("painel-metrica");
+  const m = estado.metrica;
+  if (!m) {
+    el.innerHTML = `<h2>DroidBench</h2><div class="cartao"><p>${esc(estado.erroMetrica || "Sem métrica.")}</p>
+      <p class="cru">Gere com <code>./flowz3.sh -b PASTA_DO_DROIDBENCH</code> e clique em 📊 Métrica de novo.</p></div>`;
+    return;
+  }
+  const destaques = Object.entries(m.apps).filter(([, a]) => a.descartes.length || a.flowz3 !== a.flowdroid);
+  el.innerHTML = `
+    <h2>DroidBench <span class="sub">· FlowDroid sozinho × flowz3 (FlowDroid + Z3) · gerado em ${esc(m.gerado_em)}</span></h2>
+    <div class="metrica-totais">
+      ${cartaoTotal(m.totais.no_alcance, "No alcance do FlowDroid", "Sem as categorias que o FlowDroid não cobre sem extensões")}
+      ${cartaoTotal(m.totais.geral, "Todas as categorias", "Inclui comunicação entre componentes, reflexão, código nativo...")}
+    </div>
+    <div class="cartao">
+      <h3>Onde o Z3 mudou o resultado <span class="sub">(${destaques.length} app${destaques.length === 1 ? "" : "s"})</span></h3>
+      ${destaques.length ? destaques.map(([nome, a]) => `<button class="app-chip" data-abrir="${esc(nome)}"
+          title="FlowDroid: ${esc(a.flowdroid)} → flowz3: ${esc(a.flowz3)}">${esc(nome)}
+          <span class="situacao ${classeSituacao(a.flowdroid)}">${esc(a.flowdroid)}</span> →
+          <span class="situacao ${classeSituacao(a.flowz3)}">${esc(a.flowz3)}</span></button>`).join(" ")
+        : `<p class="vazio">Nenhum: o flowz3 manteve todos os alarmes do FlowDroid.</p>`}
+    </div>
+    <p class="legenda-metrica">${esc(m.legenda)} Clique numa categoria para ver os apps; clique num app para abrir o código, o grafo e o aparelho.</p>
+    <label class="filtro"><input type="checkbox" id="so-diferencas" ${estado.soDiferencas ? "checked" : ""}>
+      nos apps das categorias, mostrar só os que não acertaram ou em que as duas ferramentas diferem</label>
+    <table class="tabela-metrica">
+      <thead><tr><th>categoria</th><th>apps</th><th title="@number_of_leaks somado">esperados</th><th>fluxos</th>
+        <th>vereditos</th><th>precisão</th><th>cobertura</th><th>F1</th><th title="certos / errados (meta 0)">descartes</th></tr></thead>
+      <tbody>${m.categorias.map((x) => linhaDaCategoria(x)).join("")}</tbody>
+      <tfoot>${[m.totais.no_alcance, m.totais.geral].map((t) => linhaDaCategoria(t, true)).join("")}</tfoot>
+    </table>
+    ${m.avisos.length ? `<details class="cartao"><summary>Avisos (${m.avisos.length})</summary><ul>${m.avisos.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></details>` : ""}`;
+  el.querySelectorAll("[data-categoria]").forEach((tr) => tr.addEventListener("click", () => {
+    estado.categoriaAberta = estado.categoriaAberta === tr.dataset.categoria ? null : tr.dataset.categoria;
+    desenharMetrica();
+  }));
+  el.querySelectorAll("[data-abrir]").forEach((b) => b.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    escolherApp(b.dataset.abrir);
+  }));
+  $("so-diferencas").addEventListener("change", (ev) => { estado.soDiferencas = ev.target.checked; desenharMetrica(); });
+}
+
+/** Cartão com precisão, cobertura e F1 das duas ferramentas, em barras. */
+function cartaoTotal(t, titulo, dica) {
+  const linha = (rotulo, chave) => `<div class="par-barras"><span class="rot">${rotulo}</span>
+      <span class="barras">${barra(t.fd[chave], "fd", "FlowDroid")}${barra(t.fz[chave], "fz", "flowz3")}</span></div>`;
+  return `<div class="cartao total" title="${esc(dica)}"><h3>${esc(titulo)}</h3>
+    ${linha("Precisão", "precisao")}${linha("Cobertura", "cobertura")}${linha("F1", "f1")}
+    <div class="numeros">${t.apps} apps · ${t.esperados} vazamentos esperados · ${t.fluxos} fluxos do FlowDroid:
+      <b class="t-sat">${t.sat} SAT</b>, <b class="t-unsat">${t.unsat} UNSAT</b>, <b class="t-unknown">${t.unknown} UNKNOWN</b></div>
+    <div class="numeros">Alarmes descartados pelo Z3: <b>${t.descartes_certos}</b> certos ·
+      <b class="${t.descartes_errados ? "t-sat" : ""}">${t.descartes_errados}</b> vazamentos reais (meta 0)</div></div>`;
+}
+
+function barra(valor, classe, quem) {
+  return `<span class="barra-linha"><span class="quem">${quem}</span><span class="barra">
+    <span class="enchimento ${classe}" style="width:${Math.round((valor || 0) * 100)}%"></span></span>
+    <span class="valor">${fmt(valor)}</span></span>`;
+}
+
+/** "0,85 → 0,88": FlowDroid → flowz3, com destaque se mudou. */
+function antesDepois(fd, fz) {
+  if (fd == null || fz == null) return fd === fz ? `<span class="vazio" title="indefinido (0/0)">–</span>` : `${fmt(fd)} → ${fmt(fz)}`;
+  const classe = fz > fd + 1e-9 ? "melhor" : fz < fd - 1e-9 ? "pior" : "";
+  return fd === fz ? fmt(fz) : `${fmt(fd)} → <b class="${classe}">${fmt(fz)}</b>`;
+}
+
+/** Barrinha empilhada com a proporção SAT / UNSAT / UNKNOWN. */
+function vereditos(x) {
+  const total = x.sat + x.unsat + x.unknown;
+  if (!total) return `<span class="vazio">–</span>`;
+  const pedaco = (n, c) => n ? `<span class="${c}" style="flex:${n}" title="${n} ${c.toUpperCase()}"></span>` : "";
+  return `<span class="empilhada">${pedaco(x.sat, "sat")}${pedaco(x.unsat, "unsat")}${pedaco(x.unknown, "unknown")}</span>
+    <span class="mini">${x.sat}/${x.unsat}/${x.unknown}</span>`;
+}
+
+function linhaDaCategoria(x, total = false) {
+  const fora = x.fora_do_alcance ? ` <span class="tag" title="${esc(x.motivo_fora)}">fora do alcance</span>` : "";
+  const aberta = !total && estado.categoriaAberta === x.nome;
+  const linha = `<tr class="${total ? "total" : "categoria"} ${aberta ? "aberta" : ""}" ${total ? "" : `data-categoria="${esc(x.nome)}"`}>
+    <td>${total ? "" : (aberta ? "▾ " : "▸ ")}${esc(x.nome)}${fora}</td><td>${x.apps}</td><td>${x.esperados}</td><td>${x.fluxos}</td>
+    <td>${vereditos(x)}</td><td>${antesDepois(x.fd.precisao, x.fz.precisao)}</td>
+    <td>${antesDepois(x.fd.cobertura, x.fz.cobertura)}</td><td>${antesDepois(x.fd.f1, x.fz.f1)}</td>
+    <td>${x.descartes_certos} ✓ / <span class="${x.descartes_errados ? "t-sat" : ""}">${x.descartes_errados} ✗</span></td></tr>`;
+  return aberta ? linha + linhaDosApps(x.nome) : linha;
+}
+
+function classeSituacao(s) {
+  return { "acerto": "ok", "alarme a mais": "fp", "vazamento perdido": "fn" }[s] || "";
+}
+
+/** Os apps de uma categoria (linha expandida da tabela). */
+function linhaDosApps(categoria) {
+  const apps = Object.entries(estado.metrica.apps).filter(([, a]) => a.categoria === categoria)
+    .filter(([, a]) => !estado.soDiferencas || a.flowz3 !== "acerto" || a.flowdroid !== a.flowz3);
+  const linhas = apps.map(([nome, a]) => `<tr class="app" data-abrir="${esc(nome)}" title="Abrir ${esc(nome)}">
+      <td>${esc(a.nome)}${a.erro ? ` <span class="tag erro" title="${esc(a.erro)}">erro</span>` : ""}</td>
+      <td></td><td>${a.esperados ?? "?"}</td><td>${a.fluxos}</td><td>${vereditos(a)}</td>
+      <td colspan="3">FlowDroid <span class="situacao ${classeSituacao(a.flowdroid)}">${esc(a.flowdroid)}</span>
+        · flowz3 <span class="situacao ${classeSituacao(a.flowz3)}">${esc(a.flowz3)}</span></td>
+      <td>${a.descartes.map((d) => `linha ${d.linha}: ${esc(d.rotulo)}`).join("; ") || ""}</td></tr>`).join("");
+  return `<tr class="apps-da-categoria"><td colspan="9"><table class="tabela-apps"><tbody>
+    ${linhas || `<tr><td class="vazio">Nenhum app com diferença nesta categoria.</td></tr>`}</tbody></table></td></tr>`;
 }
 
 /* ================================================================ 3. tela do aparelho */
@@ -371,6 +575,12 @@ function marcacoesDoArquivo(classe) {
     }
     if (f.sink.classe === classe) add(f.sink.linha, { tipo: f.veredito.toLowerCase(), fluxo: f.id, texto: `sink ${f.veredito}` });
   }
+  // DroidBench: os sinks marcados no código-fonte (//sink, leak ...) são o gabarito.
+  for (const s of estado.painel.gabarito?.sinks || []) {
+    if (s.arquivo.replace(/\.java$/, "").replaceAll("/", ".") !== classe) continue;
+    if (!porLinha.has(s.linha)) porLinha.set(s.linha, []);
+    porLinha.get(s.linha).push({ tipo: "gabarito", rotulo: s.rotulo, texto: `gabarito: ${s.rotulo}`, comentario: s.comentario, fluxos: [] });
+  }
   return porLinha;
 }
 
@@ -392,9 +602,10 @@ function desenharCodigo(rolar) {
     const r = realcar(texto, comentario);
     comentario = r.dentroDeComentario;
     const notas = marcas.get(n) || [];
+    const doFlowz3 = notas.filter((nota) => nota.tipo !== "gabarito");
     const classes = ["linha"];
-    for (const nota of notas) classes.push(nota.tipo === "source" || nota.tipo === "cond" ? nota.tipo : "sink-" + nota.tipo);
-    if (doFluxo.has(n)) classes.push("no-fluxo"); else if (notas.length) classes.push("fora-do-fluxo");
+    for (const nota of doFlowz3) classes.push(nota.tipo === "source" || nota.tipo === "cond" ? nota.tipo : "sink-" + nota.tipo);
+    if (doFluxo.has(n)) classes.push("no-fluxo"); else if (doFlowz3.length) classes.push("fora-do-fluxo");
     // As notas ficam numa coluna "grudada" à direita (CSS sticky), visível mesmo em linhas longas.
     const htmlNotas = `<span class="notas">${notas.map(htmlDaNota).join("")}</span>`;
     return `<div class="${classes.join(" ")}" id="linha-${n}"><span class="num">${n}</span><span class="faixa"></span>` +
@@ -409,6 +620,10 @@ function desenharCodigo(rolar) {
 }
 
 function htmlDaNota(nota) {
+  if (nota.tipo === "gabarito") {
+    const classe = { "vaza": "vaza", "não vaza": "nao-vaza" }[nota.rotulo] || "incerto";
+    return `<span class="nota gabarito ${classe}" title="Gabarito do DroidBench: ${esc(nota.comentario)}">${esc(nota.texto)}</span>`;
+  }
   const fluxos = nota.fluxos.map((id) => "fluxo " + id).join(", ");
   const alvo = nota.fluxos.includes(estado.fluxo) ? estado.fluxo : nota.fluxos[0];
   return `<span class="nota ${nota.tipo}" data-fluxo="${alvo}" title="${esc(fluxos)}">${esc(nota.texto)} · ${esc(nota.fluxos.join(","))}</span>`;
@@ -469,9 +684,11 @@ function desenharAnalise() {
   const el = $("analise");
   if (!p) return;
   desenharGrafo();
+  const gabarito = cartaoGabarito(p);
   if (!p.analise) {
-    el.innerHTML = `<div class="cartao"><p>Este APK ainda não foi analisado.</p>
-      <p class="cru">Rode <code>./flowz3.sh ${esc(p.nome)}</code> no terminal e escolha o app de novo.</p></div>`;
+    const comando = p.grupo === "droidbench" ? "./flowz3.sh -b PASTA_DO_DROIDBENCH" : `./flowz3.sh ${esc(p.nome)}`;
+    el.innerHTML = gabarito + `<div class="cartao"><p>Este APK ainda não foi analisado.</p>
+      <p class="cru">Rode <code>${comando}</code> no terminal e escolha o app de novo.</p></div>`;
     return;
   }
   const a = p.analise;
@@ -486,14 +703,34 @@ function desenharAnalise() {
   const fluxos = p.fluxos.length
     ? p.fluxos.map(htmlDoFluxo).join("")
     : `<div class="cartao"><p>O FlowDroid não encontrou nenhum fluxo source → sink neste app.</p></div>`;
-  el.innerHTML = resumo + fluxos;
+  el.innerHTML = gabarito + resumo + fluxos;
   el.querySelectorAll(".fluxo").forEach((c) => c.addEventListener("click", (ev) => {
     if (ev.target.closest("button, summary, details")) return; // botões e detalhes não trocam a seleção
     selecionarFluxo(Number(c.dataset.id));
   }));
   el.querySelectorAll("[data-digitar]").forEach((b) => b.addEventListener("click", () =>
     enviarComAviso("/api/texto", { texto: b.dataset.digitar }, `Digitado: ${b.dataset.digitar}`)));
+  $("voltar-metrica")?.addEventListener("click", mostrarMetrica);
   el.querySelector(".fluxo.selecionado")?.scrollIntoView({ block: "nearest" });
+}
+
+/** DroidBench: o que o gabarito espera e como cada ferramenta se saiu neste app. */
+function cartaoGabarito(p) {
+  const g = p.gabarito;
+  if (p.grupo !== "droidbench") return "";
+  if (!g) return `<div class="cartao gabarito-db"><p class="vazio">Sem gabarito: gere a métrica com ./flowz3.sh -b.</p></div>`;
+  const conta = (r) => g.sinks.filter((s) => s.rotulo === r).length;
+  return `<div class="cartao gabarito-db"><h3>Gabarito do DroidBench <button class="mini" id="voltar-metrica">📊 métrica</button></h3>
+    <div>Vazamentos esperados (<code>@number_of_leaks</code>): <b>${g.esperados ?? "?"}</b> ·
+      sinks marcados no código: ${conta("vaza")} vaza, ${conta("não vaza")} não vaza${conta("?") ? `, ${conta("?")} sem rótulo` : ""}</div>
+    <div>FlowDroid sozinho (${g.fluxos} alarme${g.fluxos === 1 ? "" : "s"}): <span class="situacao ${classeSituacao(g.flowdroid)}">${esc(g.flowdroid)}</span>
+      · flowz3 (${g.sat + g.unknown} mantido${g.sat + g.unknown === 1 ? "" : "s"}): <span class="situacao ${classeSituacao(g.flowz3)}">${esc(g.flowz3)}</span></div>
+    ${g.sinks.some((s) => s.rotulo === "não vaza" && /\bleak\b/i.test(s.comentario) && !/no leak/i.test(s.comentario))
+      ? `<div class="aviso-gabarito" title="A métrica por app usa o @number_of_leaks.">
+      Atenção: há sink comentado como <i>leak</i>, mas a descrição e o código deste app dizem que nada vaza
+      (<code>@number_of_leaks 0</code>). O comentário marca o sink que uma análise imprecisa acusaria; aqui ele conta como "não vaza".</div>` : ""}
+    ${g.descartes.length ? `<div>Descartados pelo Z3: ${g.descartes.map((d) => `sink da linha ${d.linha} (gabarito: <b>${esc(d.rotulo)}</b>)`).join("; ")}</div>` : ""}
+  </div>`;
 }
 
 function htmlDoFluxo(f) {
@@ -774,12 +1011,17 @@ async function iniciar() {
   prepararControles();
   await carregarApps();
   const doEndereco = decodeURIComponent(location.hash.slice(1));
-  const inicial = estado.apps.find((a) => a.nome === doEndereco) || estado.apps[0];
-  if (inicial) escolherApp(inicial.nome);
-  // Endereço com #nome-do-app (ex.: colado de outra aba) também troca o app.
+  if (doEndereco === "metrica" && estado.temDroidbench) {
+    mostrarMetrica();
+  } else {
+    const inicial = estado.apps.find((a) => a.nome === doEndereco) || estado.apps.find((a) => a.grupo !== "droidbench") || estado.apps[0];
+    if (inicial) escolherApp(inicial.nome);
+  }
+  // Endereço com #nome-do-app ou #metrica (ex.: colado de outra aba) também troca a vista.
   window.addEventListener("hashchange", () => {
     const nome = decodeURIComponent(location.hash.slice(1));
-    if (nome !== estado.app && estado.apps.some((a) => a.nome === nome)) escolherApp(nome);
+    if (nome === "metrica" && estado.temDroidbench && estado.vista !== "metrica") mostrarMetrica();
+    else if (nome !== estado.app && estado.apps.some((a) => a.nome === nome)) escolherApp(nome);
   });
   lacoDaTela();
   // A cada 5 s confere se o aparelho apareceu/sumiu e se há análises novas.
@@ -787,6 +1029,7 @@ async function iniciar() {
     try {
       const r = await obterJson("/api/apps");
       estado.apps = r.apps;
+      estado.temDroidbench = !!r.tem_droidbench;
       if (r.aparelho !== estado.aparelho) mostrarAparelho(r.aparelho);
       desenharApps();
     } catch (e) { /* servidor fora: o laço da tela já mostra o aviso */ }

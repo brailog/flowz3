@@ -133,6 +133,7 @@ as condições em notação Java e a próxima ação que reproduz cada vazamento
 ```bash
 apps-teste/rodar-apps.sh --emulador   # num terminal
 ./flowz3.sh -v                        # noutro: abre http://localhost:8765/
+./flowz3.sh -v -b ../DroidBench       # também os apps e a métrica do DroidBench
 ```
 
 Detalhes em `docs/VISUALIZADOR.md`.
@@ -147,8 +148,12 @@ python3 avaliacao/avaliar.py --platforms ~/Android/Sdk/platforms
 Para medir no DroidBench (F1.9), com precisão e cobertura por categoria, FlowDroid contra flowz3:
 
 ```bash
-./flowz3.sh -b ../DroidBench        # ou: python3 avaliacao/droidbench.py --droidbench ../DroidBench --platforms ...
-# gera saida/droidbench/tabela.md e tabela.csv; código de saída 1 se algum vazamento real for descartado
+./flowz3.sh -b ../DroidBench        # continua de onde parou (reaproveita os JSONs mais novos que o JAR)
+./flowz3.sh -b ../DroidBench --do-zero   # apaga os resultados antigos e roda os 180 de novo
+# ou: python3 avaliacao/droidbench.py --droidbench ../DroidBench --platforms ... [--reaproveitar | --limpar]
+# leva ~10 min do zero; o Callbacks/Button2 sozinho leva ~4 min (explosão de caminhos)
+# gera saida/droidbench/tabela.md, tabela.csv e metricas.json (lido pelo visualizador);
+# código de saída 1 se algum vazamento real for descartado
 ```
 
 A explicação detalhada de como o código funciona está em `docs/GUIA-DO-CODIGO.md` (e a do
