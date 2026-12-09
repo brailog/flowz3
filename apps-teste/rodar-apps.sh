@@ -53,10 +53,11 @@ Opções:
   --parar-emulador    desliga o emulador e sai
   --listar            lista os aparelhos conectados e sai
   --monitorar         mostra AO VIVO o que os apps fazem com o dado sensível: cada Log.i (tag
-                      FLOWZ3) e cada SMS enviado, com o app de origem; marca VAZAMENTO quando
+                      FLOWZ3), cada SMS enviado (com o app de origem) e cada SMS recebido; marca VAZAMENTO quando
                       o texto contém o IMEI do aparelho (Ctrl+C para sair)
   --sms               mostra os SMS enviados pelos apps no emulador e sai (o "vazamento" do
-                      sendTextMessage; o destino 5555 não existe, então o SMS só fica em "enviadas")
+                      sendTextMessage; o destino 5554 é o próprio emulador, então o SMS também
+                      chega na caixa de entrada e aparece como notificação do app Mensagens)
   -h, --ajuda         esta ajuda
 EOF
 }
@@ -193,7 +194,7 @@ instalar_e_abrir() {
     local eh_emulador=false
     [[ "$aparelho" == emulator-* ]] && eh_emulador=true
     if ! $eh_emulador; then
-        aviso "aparelho físico: os apps tentam ENVIAR SMS DE VERDADE para 5555 em alguns caminhos."
+        aviso "aparelho físico: os apps tentam ENVIAR SMS DE VERDADE para 5554 em alguns caminhos."
         aviso "Por isso a permissão SEND_SMS não é concedida aqui (o app fecha nesse ponto)."
         aviso "No Android 10 ou mais novo, getDeviceId() também faz o app fechar ao tocar em Enviar."
     fi
@@ -297,15 +298,21 @@ monitorar_vazamentos() {
                 | grep -o '_id=[0-9]*' | head -n 1 | cut -d= -f2 || true)"
             ultimo="${ultimo:-0}"
             while sleep 2; do
-                "$ADB" -s "$s" shell "content query --uri content://sms/sent --projection _id:address:body:creator --where '_id>$ultimo' --sort '_id ASC'" 2>/dev/null \
+                # type 2 = enviada (pelo app), type 1 = recebida (o destino 5554 é o próprio emulador).
+                "$ADB" -s "$s" shell "content query --uri content://sms --projection _id:type:address:body:creator --where '_id>$ultimo' --sort '_id ASC'" 2>/dev/null \
                     | grep '^Row' | while IFS= read -r linha; do
                         local_id="$(echo "$linha" | grep -o '_id=[0-9]*' | cut -d= -f2)"
                         corpo="$(echo "$linha" | sed -n 's/.*body=\(.*\), creator=.*/\1/p')"
                         app="$(echo "$linha" | sed -n 's/.*creator=br\.ufpe\.cin\.flowz3\.teste\.\(app[0-9]*\).*/\1/p')"
                         destino="$(echo "$linha" | sed -n 's/.*address=\([^,]*\),.*/\1/p')"
+                        tipo="$(echo "$linha" | grep -o 'type=[0-9]*' | cut -d= -f2)"
                         marca=""
                         [[ -n "$imei" && "$corpo" == *"$imei"* ]] && marca="   <== VAZAMENTO (IMEI)"
-                        echo "[$(date +%H:%M:%S)] ${app:-?}  SMS para $destino: \"$corpo\"$marca"
+                        if [[ "$tipo" == 1 ]]; then
+                            echo "[$(date +%H:%M:%S)] (aparelho) SMS recebido de $destino: \"$corpo\" (notificação no app Mensagens)"
+                        else
+                            echo "[$(date +%H:%M:%S)] ${app:-?}  SMS para $destino: \"$corpo\"$marca"
+                        fi
                         echo "$local_id" > "$PASTA/build/.ultimo_sms"
                     done || true  # sem SMS novo, o grep "falha"; com set -e isso encerraria a busca
                 [[ -f "$PASTA/build/.ultimo_sms" ]] && ultimo="$(cat "$PASTA/build/.ultimo_sms")"

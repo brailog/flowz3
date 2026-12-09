@@ -53,6 +53,14 @@ final class TabelaDeVariaveis {
         return var;
     }
 
+    /**
+     * Acrescenta um fato sobre uma variável inteira criada por esta tabela (ex.: {@code 0 <= r < 10}
+     * para o resultado de {@code nextInt(10)}). O fato vai para o Z3 junto com a faixa do tipo.
+     */
+    void restringir(IntExpr variavel, BoolExpr fato) {
+        restricoes.merge(variavel.toString(), fato, (faixa, novo) -> ctx.mkAnd(faixa, novo));
+    }
+
     /** Nova variável booleana ({@code Bool('vip')} em Python). */
     BoolExpr novaBooleana(String nomeBase, String origem) {
         return ctx.mkBoolConst(registrar(nomeBase, origem));

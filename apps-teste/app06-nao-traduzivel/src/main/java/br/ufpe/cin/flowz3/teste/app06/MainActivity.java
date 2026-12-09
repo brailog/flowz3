@@ -45,7 +45,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
         }
         int quadrado = nivel * nivel;
         if (quadrado < 0) {
-            SmsManager.getDefault().sendTextMessage("5555", null, id, null, null); // FLUXO B: esperado SAT, nunca UNSAT: com overflow, nivel = 46341 dá quadrado negativo
+            SmsManager.getDefault().sendTextMessage("5554", null, id, null, null); // FLUXO B: esperado SAT, nunca UNSAT: com overflow, nivel = 46341 dá quadrado negativo
         }
     }
 }

@@ -46,7 +46,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
             if (nivel < 5) {
                 Log.i("FLOWZ3", id); // FLUXO A: esperado UNSAT porque nivel > 10 e nivel < 5 nunca valem juntos
             }
-            SmsManager.getDefault().sendTextMessage("5555", null, id, null, null); // FLUXO B: esperado SAT com nivel = 11
+            SmsManager.getDefault().sendTextMessage("5554", null, id, null, null); // FLUXO B: esperado SAT com nivel = 11
         }
     }
 }

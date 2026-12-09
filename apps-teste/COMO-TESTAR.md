@@ -38,8 +38,11 @@ Para abrir um app depois de fechá-lo: na tela inicial do emulador, arraste de b
 O **dado sensível** é o IMEI devolvido por `getDeviceId()`. No emulador ele é
 `358240051111110` (o monitor mostra o valor ao iniciar).
 
-Os SMS vão para `5555`, número que não existe no emulador: eles ficam em "enviadas" e não chegam
-a ninguém. Isso basta para provar o vazamento (o IMEI saiu pelo SMS).
+Os SMS vão para `5554`, o número do **próprio emulador**: a mensagem sai (fica em "enviadas"),
+chega na caixa de entrada e aparece como **notificação do app Mensagens**, vinda de
+"(555) 521-5554", com o IMEI no texto. Para ver, puxe a barra de notificações para baixo ou abra
+o app Mensagens. O monitor mostra as duas pontas: `SMS para 5554` (o app enviou) e
+`SMS recebido` (chegou ao aparelho).
 
 ## 3. App por app
 
@@ -52,7 +55,7 @@ app de teste que não trata entrada inválida).
 ```java
 if (nivel > 10) {
     if (nivel < 5) { Log.i("FLOWZ3", id); }          // fluxo A (linha 47)
-    sms.sendTextMessage("5555", null, id, ...);       // fluxo B (linha 49)
+    sms.sendTextMessage("5554", null, id, ...);       // fluxo B (linha 49)
 }
 ```
 
@@ -64,7 +67,8 @@ if (nivel > 10) {
 Monitor com `15` (com `3`, nada aparece):
 
 ```
-[00:33:58] app01  SMS para 5555: "358240051111110"   <== VAZAMENTO (IMEI)
+[00:33:58] app01  SMS para 5554: "358240051111110"   <== VAZAMENTO (IMEI)
+[00:34:00] (aparelho) SMS recebido de +15555215554: "358240051111110" (notificação no app Mensagens)
 ```
 
 ### app02-strings — campo `cupom`
@@ -172,9 +176,9 @@ Monitor: `46341` três vezes (três SMS; o sorteio do fluxo A não saiu nenhuma 
 três vezes (nenhum SMS; o sorteio saiu nas três):
 
 ```
-[00:35:17] app06  SMS para 5555: "358240051111110"   <== VAZAMENTO (IMEI)
-[00:35:22] app06  SMS para 5555: "358240051111110"   <== VAZAMENTO (IMEI)
-[00:35:28] app06  SMS para 5555: "358240051111110"   <== VAZAMENTO (IMEI)
+[00:35:17] app06  SMS para 5554: "358240051111110"   <== VAZAMENTO (IMEI)
+[00:35:22] app06  SMS para 5554: "358240051111110"   <== VAZAMENTO (IMEI)
+[00:35:28] app06  SMS para 5554: "358240051111110"   <== VAZAMENTO (IMEI)
 [00:35:32] app06  Log.i FLOWZ3: "358240051111110"   <== VAZAMENTO (IMEI)
 [00:35:38] app06  Log.i FLOWZ3: "358240051111110"   <== VAZAMENTO (IMEI)
 [00:35:44] app06  Log.i FLOWZ3: "358240051111110"   <== VAZAMENTO (IMEI)
@@ -207,7 +211,7 @@ o texto é o IMEI:
 String id = tm.getDeviceId();
 if (id != null && nivel > 10) {
     Log.i("FLOWZ3", "nivel alto");                    // só constante
-    sms.sendTextMessage("5555", null, "ola", ...);    // só constante
+    sms.sendTextMessage("5554", null, "ola", ...);    // só constante
 }
 ```
 
@@ -219,7 +223,7 @@ Monitor com `15` (com `5`, nada aparece):
 
 ```
 [00:36:01] app08  Log.i FLOWZ3: "nivel alto"
-[00:36:02] app08  SMS para 5555: "ola"
+[00:36:02] app08  SMS para 5554: "ola"
 ```
 
 ## 4. Resumo: ferramenta × realidade

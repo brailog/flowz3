@@ -45,6 +45,16 @@ final class EstadoSimbolico {
         campos.put(nome, v);
     }
 
+    /**
+     * Estado novo, sem locais, com os campos já conhecidos: é o estado inicial de um método chamado
+     * (ele enxerga os mesmos campos, mas tem as suas próprias variáveis locais).
+     */
+    EstadoSimbolico copiaDosCampos() {
+        EstadoSimbolico novo = new EstadoSimbolico();
+        novo.campos.putAll(campos);
+        return novo;
+    }
+
     /** Uma chamada desconhecida pode ter mudado qualquer campo. */
     void esquecerCampos() {
         campos.clear();

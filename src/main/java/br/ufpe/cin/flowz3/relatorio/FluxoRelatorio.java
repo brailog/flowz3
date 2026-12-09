@@ -18,6 +18,9 @@ import java.util.Map;
  * @param variaveis               variável do Z3 → de onde ela vem no programa
  * @param veredito                SAT, UNSAT ou UNKNOWN
  * @param modelo                  para SAT, valores de entrada que percorrem o caminho
+ * @param condicoesEmConflito     para UNSAT, posições (0, 1, ...) em {@code condicoes} das condições
+ *                                que se contradizem (o "unsat core" do Z3); vazio nos outros casos.
+ *                                Ex.: {@code [0, 1]} quando {@code nivel > 10} e {@code nivel < 5}
  * @param motivo                  explicação para UNKNOWN (vazio nos outros casos)
  * @param tempoMs                 tempos deste fluxo, ex.: {@code {"z3": 4}}
  * @param caminhosDeDados         quantos caminhos de dados (source → sink) o FlowDroid encontrou
@@ -28,7 +31,7 @@ import java.util.Map;
 public record FluxoRelatorio(int id, Ponto source, Ponto sink, List<String> caminho,
                              List<CondicaoRelatorio> condicoes, List<CondicaoRelatorio> condicoesNaoTraduzidas,
                              List<String> lacunas, Map<String, String> variaveis, String veredito,
-                             Map<String, String> modelo, String motivo, Map<String, Long> tempoMs,
+                             Map<String, String> modelo, List<Integer> condicoesEmConflito, String motivo, Map<String, Long> tempoMs,
                              int caminhosDeDados, int caminhosAnalisados, boolean analiseCompleta) {
 
     /**
@@ -50,7 +53,9 @@ public record FluxoRelatorio(int id, Ponto source, Ponto sink, List<String> cami
      * @param situacao EXATA, APROXIMADA ou NAO_TRADUZIDA
      * @param linha    linha do código-fonte do {@code if}
      * @param motivo   explicação quando não é exata
+     * @param metodo   assinatura Soot do método que contém o {@code if} (diz em qual classe/arquivo
+     *                 está a {@code linha}, útil quando o caminho passa por vários métodos)
      */
     public record CondicaoRelatorio(String jimple, String ramo, String smt, String situacao, int linha,
-                                    String motivo) { }
+                                    String motivo, String metodo) { }
 }

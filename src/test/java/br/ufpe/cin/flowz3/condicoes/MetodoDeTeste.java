@@ -32,9 +32,24 @@ final class MetodoDeTeste {
     private final Jimple j = Jimple.v();
 
     MetodoDeTeste() {
+        this("Exemplo" + (contador++));
+    }
+
+    /** Método {@code m(int i0)} numa classe com o nome dado (ex.: a do main sintético do FlowDroid). */
+    MetodoDeTeste(String nomeDaClasse) {
+        this(nomeDaClasse, VoidType.v());
+    }
+
+    /** Método estático {@code static <retorno> m(int i0)}, para testar o retorno de métodos do app. */
+    static MetodoDeTeste funcao(soot.Type retorno) {
+        return new MetodoDeTeste("Funcao" + (contador++), retorno);
+    }
+
+    private MetodoDeTeste(String nomeDaClasse, soot.Type retorno) {
         // Classe e método fictícios; nada disso é carregado de um APK.
-        classe = new SootClass("Exemplo" + (contador++), Modifier.PUBLIC);
-        metodo = new SootMethod("m", List.of(IntType.v()), VoidType.v(), Modifier.PUBLIC);
+        classe = new SootClass(nomeDaClasse, Modifier.PUBLIC);
+        int modificadores = retorno instanceof VoidType ? Modifier.PUBLIC : Modifier.PUBLIC | Modifier.STATIC;
+        metodo = new SootMethod("m", List.of(IntType.v()), retorno, modificadores);
         classe.addMethod(metodo);
         corpo = j.newBody(metodo);
         metodo.setActiveBody(corpo);
@@ -90,6 +105,25 @@ final class MetodoDeTeste {
         soot.SootMethodRef ref = soot.Scene.v().makeMethodRef(destino.classe, destino.metodo.getName(),
                 destino.metodo.getParameterTypes(), VoidType.v(), true);
         return j.newInvokeStmt(j.newStaticInvokeExpr(ref, List.of(args)));
+    }
+
+    /** {@code staticinvoke <destino: T m(int)>(args)} usado como valor (ex.: {@code x = m(i0)}). */
+    soot.jimple.InvokeExpr chamarFuncao(MetodoDeTeste destino, soot.Value... args) {
+        soot.SootMethodRef ref = soot.Scene.v().makeMethodRef(destino.classe, destino.metodo.getName(),
+                destino.metodo.getParameterTypes(), destino.metodo.getReturnType(), true);
+        return j.newStaticInvokeExpr(ref, List.of(args));
+    }
+
+    /** {@code base.<java.util.Random: int nextInt(int)>(limite)}: sorteio de 0 a limite-1. */
+    soot.jimple.InvokeExpr sortear(Local base, int limite) {
+        soot.SootMethodRef ref = soot.Scene.v().makeMethodRef(new SootClass("java.util.Random"), "nextInt",
+                List.of(IntType.v()), IntType.v(), false);
+        return j.newVirtualInvokeExpr(base, ref, List.of(IntConstant.v(limite)));
+    }
+
+    /** {@code return valor}. */
+    Stmt devolver(soot.Value valor) {
+        return j.newReturnStmt(valor);
     }
 
     /** {@code lookupswitch(i0) { case v[0]: goto alvos[0]; ...; default: goto padrao }}. */

@@ -32,6 +32,42 @@ class Z3VivoTest {
         }
     }
 
+    /**
+     * Núcleo do conflito: de {@code y == 3}, {@code x > 10}, {@code x < 5}, só as duas últimas
+     * (posições 1 e 2) se contradizem; {@code y == 3} fica de fora. A faixa de x (fixa) não entra.
+     */
+    @Test
+    void unsatDizQuaisCondicoesSeContradizem() {
+        try (VerificadorZ3 verificador = new VerificadorZ3(5000)) {
+            Context ctx = verificador.contexto();
+            IntExpr x = ctx.mkIntConst("x");
+            IntExpr y = ctx.mkIntConst("y");
+            List<BoolExpr> caminho = List.of(ctx.mkEq(y, ctx.mkInt(3)), ctx.mkGt(x, ctx.mkInt(10)),
+                    ctx.mkLt(x, ctx.mkInt(5)));
+            List<BoolExpr> fixas = List.of(ctx.mkLe(x, ctx.mkInt(2147483647)));
+
+            ResultadoZ3 r = verificador.verificar(caminho, fixas);
+
+            assertEquals(Veredito.UNSAT, r.veredito());
+            assertEquals(List.of(1, 2), r.nucleo());
+        }
+    }
+
+    /** Num SAT, os "crachás" de rastreio não aparecem no modelo. */
+    @Test
+    void satRastreadoNaoMostraCrachas() {
+        try (VerificadorZ3 verificador = new VerificadorZ3(5000)) {
+            Context ctx = verificador.contexto();
+            IntExpr x = ctx.mkIntConst("x");
+
+            ResultadoZ3 r = verificador.verificar(List.of(ctx.mkGt(x, ctx.mkInt(10))), List.of());
+
+            assertEquals(Veredito.SAT, r.veredito());
+            assertEquals(java.util.Set.of("x"), r.modelo().keySet());
+            assertTrue(r.nucleo().isEmpty());
+        }
+    }
+
     @Test
     void condicaoPossivelEhSatComModelo() {
         try (VerificadorZ3 verificador = new VerificadorZ3(5000)) {

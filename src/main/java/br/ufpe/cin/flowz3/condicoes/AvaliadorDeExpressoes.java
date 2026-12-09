@@ -57,7 +57,8 @@ import java.util.Set;
  *       difícil para o Z3); {@code /}, {@code %}, deslocamentos e bits → aproximados;</li>
  *   <li>{@code (long) x}, {@code (byte) x} → conversões exatas, com o corte de bits do Java;</li>
  *   <li>{@code this.campo} → variável livre exata com o nome do campo;</li>
- *   <li>chamadas de métodos → {@link ChamadasConhecidas}.</li>
+ *   <li>chamadas de métodos → {@link ChamadasConhecidas} (biblioteca) ou {@link ResumidorDeMetodos}
+ *       (métodos do app).</li>
  * </ul>
  * {@code float}/{@code double} viram {@link Desconhecido}.
  */
@@ -67,10 +68,10 @@ final class AvaliadorDeExpressoes {
     private final TabelaDeVariaveis tabela;
     private final ChamadasConhecidas chamadas;
 
-    AvaliadorDeExpressoes(Context ctx, TabelaDeVariaveis tabela) {
+    AvaliadorDeExpressoes(Context ctx, TabelaDeVariaveis tabela, ResumidorDeMetodos resumidor) {
         this.ctx = ctx;
         this.tabela = tabela;
-        this.chamadas = new ChamadasConhecidas(ctx, tabela, this);
+        this.chamadas = new ChamadasConhecidas(ctx, tabela, this, resumidor);
     }
 
     /**

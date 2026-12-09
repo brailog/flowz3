@@ -43,7 +43,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
         int nivel = Integer.parseInt(campoNivel.getText().toString());
         if (id != null && nivel > 10) {
             Log.i("FLOWZ3", "nivel alto"); // SEM FLUXO: só uma constante chega ao sink
-            SmsManager.getDefault().sendTextMessage("5555", null, "ola", null, null); // SEM FLUXO: idem
+            SmsManager.getDefault().sendTextMessage("5554", null, "ola", null, null); // SEM FLUXO: idem
         }
     }
 }

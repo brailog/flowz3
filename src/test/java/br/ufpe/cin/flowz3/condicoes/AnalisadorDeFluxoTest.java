@@ -70,6 +70,127 @@ class AnalisadorDeFluxoTest {
         return m;
     }
 
+    /**
+     * Main sintético do FlowDroid: {@code c = 0; if c == 0 goto fim; sink}. Lido ao pé da letra, o
+     * sink seria inalcançável (UNSAT); mas o {@code if} é só uma escolha do Android, então o
+     * caminho tem de continuar possível.
+     */
+    @Test
+    void ifDoMainSinteticoEhEscolhaLivre() {
+        MetodoDeTeste m = new MetodoDeTeste(ExecutorDeCaminho.CLASSE_DO_MAIN_SINTETICO);
+        Stmt source = m.add(m.nop());
+        Local contador = m.local("$i9", IntType.v());
+        m.add(m.atribuir(contador, IntConstant.v(0)));
+        Stmt fim = m.retornar();
+        m.add(m.se(j.newEqExpr(contador, IntConstant.v(0)), fim));
+        Stmt sink = m.add(m.nop());
+        m.add(fim);
+
+        ResultadoDaAnalise r = analisar(m, source, sink, 1);
+        assertEquals(Veredito.SAT, r.resultado().veredito(), "o ramo 'c != 0' do main sintético não é impossível");
+        assertTrue(r.resultado().modelo().keySet().stream().anyMatch(n -> n.startsWith("escolha_do_android")),
+                "a escolha aparece como variável livre: " + r.resultado().modelo());
+    }
+
+    /**
+     * Item 5 (DroidBench SimpleUnreachable1): {@code x = 80 + foo(i0)}, com {@code foo} sempre
+     * devolvendo 42. {@code if (x < 10) SINK} é impossível; {@code if (x >= 10) SINK}, possível.
+     */
+    @Test
+    void retornoDeMetodoDoAppEntraNaConta() {
+        MetodoDeTeste foo = MetodoDeTeste.funcao(IntType.v());
+        foo.add(foo.devolver(IntConstant.v(42)));
+        assertEquals(Veredito.UNSAT, comRetorno(foo, true));
+        assertEquals(Veredito.SAT, comRetorno(foo, false));
+    }
+
+    /** Caminho {@code x = 80 + foo(i0); if (x < 10) SINK} (ou {@code x >= 10}, se {@code menor} for falso). */
+    private Veredito comRetorno(MetodoDeTeste foo, boolean menor) {
+        Stmt[] source = new Stmt[1];
+        MetodoDeTeste m = comSource(source);
+        Local r = m.local("$i5", IntType.v());
+        Local x = m.local("x", IntType.v());
+        m.add(m.atribuir(r, m.chamarFuncao(foo, m.i0)));
+        m.add(m.atribuir(x, j.newAddExpr(IntConstant.v(80), r)));
+        Stmt fim = m.retornar();
+        m.add(m.se(menor ? j.newGeExpr(x, IntConstant.v(10)) : j.newLtExpr(x, IntConstant.v(10)), fim));
+        Stmt sink = m.add(m.nop());
+        m.add(fim);
+        return analisar(m, source[0], sink, 1).resultado().veredito();
+    }
+
+    /**
+     * Retorno com dois caminhos: {@code foo(p) { if (p <= 5) return 0; return 1; }}. Chamado com
+     * {@code i0 > 5}, devolve 1, então {@code if (foo(i0) == 0) SINK} é impossível.
+     */
+    @Test
+    void retornoComCondicaoDentroDoMetodo() {
+        MetodoDeTeste foo = MetodoDeTeste.funcao(IntType.v());
+        Stmt zero = foo.devolver(IntConstant.v(0));
+        foo.add(foo.seMenorOuIgual(5, zero));
+        foo.add(foo.devolver(IntConstant.v(1)));
+        foo.add(zero);
+
+        assertEquals(Veredito.UNSAT, chamaComMaiorQue5(foo, true));
+        assertEquals(Veredito.SAT, chamaComMaiorQue5(foo, false), "sem o 'i0 > 5', foo pode devolver 0");
+    }
+
+    private Veredito chamaComMaiorQue5(MetodoDeTeste foo, boolean exigirMaiorQue5) {
+        Stmt[] source = new Stmt[1];
+        MetodoDeTeste m = comSource(source);
+        Stmt fim = m.retornar();
+        if (exigirMaiorQue5) {
+            m.add(m.seMenorOuIgual(5, fim));
+        }
+        Local r = m.local("r", IntType.v());
+        m.add(m.atribuir(r, m.chamarFuncao(foo, m.i0)));
+        m.add(m.se(j.newNeExpr(r, IntConstant.v(0)), fim));
+        Stmt sink = m.add(m.nop());
+        m.add(fim);
+        return analisar(m, source[0], sink, 1).resultado().veredito();
+    }
+
+    /** Recursão ({@code foo(p) = foo(p) + 1}) não é resumida: fica variável livre aproximada, nunca UNSAT. */
+    @Test
+    void recursaoNaoEhResumida() {
+        MetodoDeTeste foo = MetodoDeTeste.funcao(IntType.v());
+        Local interno = foo.local("$i1", IntType.v());
+        foo.add(foo.atribuir(interno, foo.chamarFuncao(foo, foo.i0)));
+        foo.add(foo.atribuir(interno, j.newAddExpr(interno, IntConstant.v(1))));
+        foo.add(foo.devolver(interno));
+
+        Stmt[] source = new Stmt[1];
+        MetodoDeTeste m = comSource(source);
+        Local r = m.local("r", IntType.v());
+        m.add(m.atribuir(r, m.chamarFuncao(foo, m.i0)));
+        Stmt fim = m.retornar();
+        m.add(m.se(j.newNeExpr(r, IntConstant.v(5)), fim));
+        Stmt sink = m.add(m.nop());
+        m.add(fim);
+        assertEquals(Veredito.UNKNOWN, analisar(m, source[0], sink, 1).resultado().veredito());
+    }
+
+    /** Item 5 (DroidBench UnreachableSink1): {@code switch (r.nextInt(10)) { case 21: SINK }} é impossível. */
+    @Test
+    void sorteioRespeitaALimite() {
+        assertEquals(Veredito.UNSAT, sorteioIgualA(21));
+        assertEquals(Veredito.SAT, sorteioIgualA(7));
+        assertEquals(Veredito.UNSAT, sorteioIgualA(-1), "nextInt nunca devolve negativo");
+    }
+
+    private Veredito sorteioIgualA(int valor) {
+        Stmt[] source = new Stmt[1];
+        MetodoDeTeste m = comSource(source);
+        Local aleatorio = m.local("aleatorio", RefType.v("java.util.Random"));
+        Local r = m.local("r", IntType.v());
+        m.add(m.atribuir(r, m.sortear(aleatorio, 10)));
+        Stmt fim = m.retornar();
+        m.add(m.se(j.newNeExpr(r, IntConstant.v(valor)), fim));
+        Stmt sink = m.add(m.nop());
+        m.add(fim);
+        return analisar(m, source[0], sink, 1).resultado().veredito();
+    }
+
     /** O formato do app01: A exige i0 > 10 e i0 < 5 (UNSAT); B só i0 > 10 (SAT). */
     @Test
     void ifsAninhados() {
@@ -85,6 +206,7 @@ class AnalisadorDeFluxoTest {
 
         ResultadoDaAnalise deA = analisar(m, source[0], a, 1);
         assertEquals(Veredito.UNSAT, deA.resultado().veredito());
+        assertEquals(List.of(0, 1), deA.resultado().conflito(), "as duas condições se contradizem");
         assertEquals(List.of("(not (<= i0 10))", "(not (>= i0 5))"),
                 deA.formula().condicoes().stream().map(CondicaoTraduzida::smt).toList());
 

@@ -87,13 +87,15 @@ public final class GeradorDeRelatorio {
         return new FluxoRelatorio(f.id(), ponto(f.source()), ponto(f.sink()), caminho, condicoes, naoTraduzidas,
                 formula == null ? List.of() : formula.lacunas(),
                 formula == null ? Map.of() : new TreeMap<>(formula.variaveis()), r.veredito().name(),
-                new TreeMap<>(r.modelo()), r.motivo(), Map.of("z3", r.tempoZ3Ms()),
+                new TreeMap<>(r.modelo()), r.conflito(), r.motivo(), Map.of("z3", r.tempoZ3Ms()),
                 f.caminhos().size(), analise.caminhosAnalisados(), analise.completo());
     }
 
     private static CondicaoRelatorio condicao(CondicaoTraduzida c) {
         return new CondicaoRelatorio(c.origem().jimpleCurto(), c.origem().ramo(), c.smt(), c.situacao().name(),
-                c.origem().linha(), c.motivo());
+                c.origem().linha(), c.motivo(),
+                // SootMethod.getSignature(): assinatura completa, ex.: "<pacote.Classe: void onClick(android.view.View)>"
+                c.origem().metodo().getSignature());
     }
 
     private static Ponto ponto(PontoNoCodigo p) {

@@ -25,8 +25,9 @@ public record Relatorio(String apk, Map<String, String> ferramentas, Configuraca
      * @param k            quantas vezes cada laço é desenrolado
      * @param timeoutMs    timeout de cada consulta ao Z3
      * @param sourcesSinks arquivo de sources e sinks usado
+     * @param taintWrapper resumo de bibliotecas usado pelo FlowDroid (muda quais fluxos ele acha)
      */
-    public record Configuracao(int k, int timeoutMs, String sourcesSinks) { }
+    public record Configuracao(int k, int timeoutMs, String sourcesSinks, String taintWrapper) { }
 
     /** Quantos fluxos deram cada veredito. */
     public record Resumo(int total, int sat, int unsat, int unknown) { }

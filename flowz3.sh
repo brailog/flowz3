@@ -10,6 +10,8 @@
 #   ./flowz3.sh caminho/qualquer.apk    # qualquer APK (sem gabarito)
 #   ./flowz3.sh -g                      # todos, comparando com os gabaritos (avaliacao/avaliar.py)
 #   ./flowz3.sh -c -d                   # recompila apps e ferramenta antes
+#   ./flowz3.sh -v                      # visualizador: tela do Android + código + flowz3 no navegador
+#   ./flowz3.sh -b ../DroidBench        # métricas no DroidBench (avaliacao/droidbench.py)
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "$0")" && pwd)"
@@ -22,10 +24,13 @@ saida="$RAIZ/saida"
 compilar=false
 detalhes=false
 gabarito=false
+visualizar=false
+droidbench=""
+porta=8765
 alvos=()
 
 ajuda() {
-    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
     cat <<EOF
 
 Opções:
@@ -36,6 +41,11 @@ Opções:
   -c, --compilar   recompila os apps de teste (gradle) e a ferramenta (mvn) antes
   -d, --detalhes   mostra condições, variáveis, modelo e motivo de cada fluxo
   -g, --gabarito   compara com os gabaritos e mostra a tabela de avaliação (F1.8)
+  -v, --visualizar abre o visualizador em http://localhost:PORTA/ (analisa antes os APKs sem JSON)
+  --porta N        porta do visualizador (padrão: $porta)
+  -b, --droidbench PASTA
+                   roda o DroidBench inteiro e mostra precisão/cobertura do FlowDroid e do
+                   flowz3 por categoria (F1.9); JSONs e tabela em saida/droidbench/
   -h, --ajuda      esta ajuda
 EOF
 }
@@ -51,6 +61,9 @@ while [[ $# -gt 0 ]]; do
         -c|--compilar) compilar=true ;;
         -d|--detalhes) detalhes=true ;;
         -g|--gabarito) gabarito=true ;;
+        -v|--visualizar) visualizar=true ;;
+        --porta) porta="${2:?--porta precisa de um número}"; shift ;;
+        -b|--droidbench) droidbench="${2:?-b precisa da pasta do DroidBench}"; shift ;;
         -h|--ajuda) ajuda; exit 0 ;;
         -*) erro "opção desconhecida: $1 (veja --ajuda)" ;;
         *) alvos+=("$1") ;;
@@ -77,6 +90,33 @@ if $compilar; then
     (cd "$RAIZ" && mvn -q package -DskipTests)
 fi
 [[ -f "$JAR" ]] || erro "$JAR não existe: rode 'mvn -q package' ou use -c"
+
+# ---------- visualizador: analisa o que falta e sobe o servidor ----------
+if $visualizar; then
+    faltam=()
+    for a in "$RAIZ"/apks/*.apk; do
+        [[ -f "$a" && ! -f "$saida/$(basename "$a" .apk).json" ]] && faltam+=("$a")
+    done
+    if [[ ${#faltam[@]} -gt 0 ]]; then
+        echo "Analisando antes os APKs que ainda não têm JSON em ${saida#"$RAIZ"/}/..."
+        "$0" -t "$timeout" -p "$plataformas" -o "$saida" "${faltam[@]}"
+    fi
+    adb="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}/platform-tools/adb"
+    if [[ -x "$adb" ]] && ! "$adb" devices | grep -q $'\tdevice$'; then
+        echo "Aviso: nenhum aparelho conectado. Ligue o emulador em outro terminal:"
+        echo "  apps-teste/rodar-apps.sh --emulador"
+    fi
+    (sleep 2; xdg-open "http://localhost:$porta/" >/dev/null 2>&1 || true) &
+    exec java -cp "$JAR" br.ufpe.cin.flowz3.cli.VisualizarMain --apks "$RAIZ/apks" \
+        --fontes "$RAIZ/apps-teste" --analises "$saida" --porta "$porta"
+fi
+
+# ---------- DroidBench: delega ao script da F1.9 ----------
+if [[ -n "$droidbench" ]]; then
+    [[ -d "$droidbench/apk" ]] || erro "não achei $droidbench/apk (a pasta do DroidBench tem apk/ e projects/)"
+    exec python3 "$RAIZ/avaliacao/droidbench.py" --droidbench "$droidbench" --platforms "$plataformas" \
+        --saida "$saida/droidbench"
+fi
 
 # ---------- comparação com gabaritos: delega ao script da F1.8 ----------
 if $gabarito; then

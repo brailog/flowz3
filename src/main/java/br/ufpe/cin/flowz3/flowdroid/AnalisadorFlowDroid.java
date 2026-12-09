@@ -15,6 +15,7 @@ import soot.jimple.infoflow.results.InfoflowResults;
 import soot.jimple.infoflow.results.ResultSinkInfo;
 import soot.jimple.infoflow.results.ResultSourceInfo;
 import soot.jimple.infoflow.solver.cfg.IInfoflowCFG;
+import soot.jimple.infoflow.taintWrappers.EasyTaintWrapper;
 import soot.options.Options;
 
 import java.io.IOException;
@@ -41,6 +42,9 @@ import java.util.Set;
 public final class AnalisadorFlowDroid {
 
     private static final Logger LOG = LoggerFactory.getLogger(AnalisadorFlowDroid.class);
+
+    /** Descrição do taint wrapper usado, gravada no JSON (ver {@link #analisar}). */
+    public static final String TAINT_WRAPPER = "EasyTaintWrapper (lista padrão do FlowDroid)";
 
     private final Path plataformas;
     private final Path sourcesSinks;
@@ -70,6 +74,13 @@ public final class AnalisadorFlowDroid {
 
         SetupApplication flowdroid = new SetupApplication(configurar(apk));
         flowdroid.setSootConfig(new ConfigSootComDepuracao());
+        // Taint wrapper: um "resumo" de bibliotecas que o FlowDroid não analisa por dentro (java.*,
+        // android.*). Sem ele, o dado sensível se perde em sb.append(id), lista.add(id),
+        // id.substring(...) etc., e o vazamento some. A lista padrão (EasyTaintWrapperSource.txt,
+        // dentro do jar do FlowDroid) diz, por exemplo, "o retorno de StringBuilder.toString() fica
+        // contaminado se o StringBuilder estiver". Em Python seria uma tabela
+        // {função: "contamina o retorno"} consultada em vez de entrar na função.
+        flowdroid.setTaintWrapper(EasyTaintWrapper.getDefault());
         List<FluxoTaint> fluxos = new ArrayList<>();
         // O FlowDroid avisa que terminou chamando este "handler" (um callback, como uma função
         // passada como argumento em Python). Ele recebe o ICFG, o grafo de fluxo de controle

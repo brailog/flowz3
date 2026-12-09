@@ -46,7 +46,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
 
     private void enviarSeNegativo(int valor, String dado) {
         if (valor < 0) {
-            SmsManager.getDefault().sendTextMessage("5555", null, dado, null, null); // FLUXO A: esperado UNSAT porque o chamador exige x > 0 e aqui valor (= x) < 0
+            SmsManager.getDefault().sendTextMessage("5554", null, dado, null, null); // FLUXO A: esperado UNSAT porque o chamador exige x > 0 e aqui valor (= x) < 0
         }
     }
 

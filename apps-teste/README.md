@@ -62,15 +62,19 @@ apps-teste/rodar-apps.sh --parar-emulador
 apps-teste/rodar-apps.sh --ajuda
 ```
 
-Como a tela aparece: o emulador roda **sem janela** (`-no-window -gpu host`) e o
+Como a tela aparece: o emulador roda **sem janela** (`-no-window -gpu swangle_indirect`) e o
 [scrcpy](https://github.com/Genymobile/scrcpy) mostra a tela, com mouse e teclado. A janela
 nativa do emulador travava nesta máquina (GPU híbrida + Wayland); se quiser tentá-la, use
 `--janela`. Evite `--gpu swiftshader_indirect` sem janela: o emulador 37.x dá falha de
 segmentação. O scrcpy precisa estar instalado (ex.: binário oficial em `~/.local/bin/scrcpy`).
 
-**SMS:** o app manda para `5555`, que não existe no emulador, então a mensagem fica só em
-"enviadas" (`--sms` mostra; o corpo é o IMEI do emulador, `358240051111110`). Para o emulador
-*receber*, o destino teria de ser o número dele próprio, `5554`.
+**No navegador, com o código e a análise ao lado:** `./flowz3.sh -v` (na raiz) abre o visualizador
+em `http://localhost:8765/`, com a tela do aparelho, o código do app e os fluxos do flowz3 lado a
+lado. Veja [`docs/VISUALIZADOR.md`](../docs/VISUALIZADOR.md).
+
+**SMS:** o app manda para `5554`, o número do próprio emulador. A mensagem fica em "enviadas",
+chega na caixa de entrada e aparece como notificação do app Mensagens (`--sms` lista as duas; o
+corpo é o IMEI do emulador, `358240051111110`).
 
 No app, digite um valor e toque em **Enviar**. O "vazamento" aparece no log com a tag `FLOWZ3`
 (`adb logcat -s FLOWZ3`): por exemplo, no app01 com `nivel = 15`, o fluxo B manda o ID por SMS
@@ -78,7 +82,7 @@ No app, digite um valor e toque em **Enviar**. O "vazamento" aparece no log com 
 
 - O emulador usa **Android 9 (API 28)** de propósito: do Android 10 em diante, `getDeviceId()`
   lança `SecurityException` e o app fecha ao tocar em Enviar.
-- Num **celular de verdade**, os apps tentariam enviar SMS reais para 5555; por isso o script não
+- Num **celular de verdade**, os apps tentariam enviar SMS reais para 5554; por isso o script não
   concede a permissão `SEND_SMS` (o app fecha nesse ponto). Prefira o emulador.
 
 ## Regras para os apps (resumo do REGRAS.md)

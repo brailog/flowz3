@@ -87,7 +87,8 @@ public final class Main implements Callable<Integer> {
             List<FluxoTaint> fluxos = new AnalisadorFlowDroid(platforms, sourcesSinks).analisar(apk);
             long tempoFlowdroidMs = (System.nanoTime() - inicio) / 1_000_000;
 
-            Relatorio.Configuracao config = new Relatorio.Configuracao(k, timeoutMs, sourcesSinks.toString());
+            Relatorio.Configuracao config = new Relatorio.Configuracao(k, timeoutMs, sourcesSinks.toString(),
+                    AnalisadorFlowDroid.TAINT_WRAPPER);
             Relatorio relatorio = new GeradorDeRelatorio(config).gerar(apk, fluxos, tempoFlowdroidMs);
             EscritorJson.gravar(relatorio, saida);
             imprimirResumo(out, relatorio);

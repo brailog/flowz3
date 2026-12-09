@@ -42,7 +42,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
             Log.i("FLOWZ3", id); // FLUXO A: esperado SAT, ex.: cupom = "VIP000"
         }
         if (cupom.equals("A") && cupom.length() == 3) {
-            SmsManager.getDefault().sendTextMessage("5555", null, id, null, null); // FLUXO B: esperado UNSAT porque "A" tem tamanho 1, nunca 3
+            SmsManager.getDefault().sendTextMessage("5554", null, id, null, null); // FLUXO B: esperado UNSAT porque "A" tem tamanho 1, nunca 3
         }
     }
 }

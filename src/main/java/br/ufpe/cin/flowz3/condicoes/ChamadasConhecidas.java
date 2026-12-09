@@ -8,10 +8,13 @@ import com.microsoft.z3.BoolExpr;
 import com.microsoft.z3.Context;
 import soot.SootMethodRef;
 import soot.Type;
+import soot.Value;
 import soot.VoidType;
 import soot.jimple.InstanceInvokeExpr;
 import soot.jimple.InvokeExpr;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -24,6 +27,10 @@ import java.util.Set;
  *       {@code caixa.isChecked()}, {@code barra.getProgress()}... → variável livre <b>exata</b>,
  *       com a origem "texto do campo X" (o usuário escolhe o valor);</li>
  *   <li><b>parseInt/parseLong</b> de um texto → variável inteira livre exata;</li>
+ *   <li><b>Random</b>: {@code nextInt(n)} → variável livre exata com {@code 0 <= r < n} (o "dado"
+ *       só sorteia nessa faixa); {@code nextInt()}, {@code nextLong()}, {@code nextBoolean()} → livre exata;</li>
+ *   <li><b>método do próprio app</b> com um único alvo possível → o retorno calculado pelo
+ *       {@link ResumidorDeMetodos} (ex.: {@code foo()} que sempre devolve 42 vale 42);</li>
  *   <li>qualquer outro método → variável livre <b>aproximada</b> (o resultado depende de coisas
  *       que não modelamos), e o cache de campos é apagado (o método pode tê-los mudado).</li>
  * </ul>
@@ -34,11 +41,14 @@ final class ChamadasConhecidas {
     private final Context ctx;
     private final TabelaDeVariaveis tabela;
     private final AvaliadorDeExpressoes avaliador;
+    private final ResumidorDeMetodos resumidor;
 
-    ChamadasConhecidas(Context ctx, TabelaDeVariaveis tabela, AvaliadorDeExpressoes avaliador) {
+    ChamadasConhecidas(Context ctx, TabelaDeVariaveis tabela, AvaliadorDeExpressoes avaliador,
+                       ResumidorDeMetodos resumidor) {
         this.ctx = ctx;
         this.tabela = tabela;
         this.avaliador = avaliador;
+        this.resumidor = resumidor;
     }
 
     /** Valor de retorno da chamada (para chamadas {@code void}, um objeto sem uso). */
@@ -66,7 +76,66 @@ final class ChamadasConhecidas {
             String metodo = ref.getDeclaringClass().getShortName() + "." + ref.getName();
             return avaliador.novo(ref.getReturnType(), nome, metodo + "(" + de + ")", Set.of());
         }
+        if (ehAleatorio(ref)) {
+            Valor r = sorteio(ref, inv, estado, nomeSugerido);
+            if (r != null) {
+                return r;
+            }
+        }
+        Valor resumido = resumidor.resumir(inv, argumentos(inv, estado), estado, ctx, tabela);
+        if (resumido != null) {
+            estado.esquecerCampos(); // o método pode ter mudado campos
+            return resumido;
+        }
         return desconhecido(ref, nomeSugerido, estado);
+    }
+
+    /** Valores dos argumentos de uma chamada. */
+    private List<Valor> argumentos(InvokeExpr inv, EstadoSimbolico estado) {
+        List<Valor> valores = new ArrayList<>();
+        for (Value arg : inv.getArgs()) {
+            valores.add(avaliador.avaliar(arg, estado, null));
+        }
+        return valores;
+    }
+
+    /** {@code java.util.Random} e subclasses usadas pelo nome (ex.: {@code SecureRandom}). */
+    private static boolean ehAleatorio(SootMethodRef ref) {
+        String classe = ref.getDeclaringClass().getName();
+        return classe.equals("java.util.Random") || classe.equals("java.security.SecureRandom");
+    }
+
+    /**
+     * Sorteios: o resultado é qualquer valor que o método pode devolver, e nada mais. Isso é
+     * <b>exato</b> (não é aproximação): o programa realmente pode receber qualquer um desses valores.
+     * {@code nextInt(n)} só devolve de 0 a n-1 (com {@code n <= 0} o Java lança exceção e o caminho
+     * nem continua, o que o fato {@code 0 <= r < n} também diz, pois fica impossível).
+     */
+    private Valor sorteio(SootMethodRef ref, InvokeExpr inv, EstadoSimbolico estado, String nomeSugerido) {
+        String origem = "sorteio de Random." + ref.getName() + "(" + (inv.getArgCount() == 1 ? inv.getArg(0) : "") + ")";
+        String nome = nomeOu(nomeSugerido, "sorteio");
+        Type retorno = ref.getReturnType();
+        switch (ref.getName()) {
+            case "nextInt" -> {
+                Valor r = avaliador.novo(retorno, nome, origem, Set.of());
+                if (inv.getArgCount() == 1 && r instanceof Inteiro sorteado) {
+                    BoolExpr naoNegativo = ctx.mkLe(ctx.mkInt(0), sorteado.expr());
+                    Valor limite = avaliador.avaliar(inv.getArg(0), estado, null);
+                    BoolExpr fato = limite instanceof Inteiro n
+                            ? ctx.mkAnd(naoNegativo, ctx.mkLt(sorteado.expr(), n.expr())) : naoNegativo;
+                    tabela.restringir(sorteado.expr(), fato);
+                    // O limite pode vir de um valor aproximado: aí o resultado também é.
+                    return limite instanceof Inteiro n ? new Inteiro(sorteado.expr(), retorno, n.aproximacoes()) : r;
+                }
+                return inv.getArgCount() == 0 ? r : null;
+            }
+            case "nextLong", "nextBoolean" -> {
+                return inv.getArgCount() == 0 ? avaliador.novo(retorno, nome, origem, Set.of()) : null;
+            }
+            default -> {
+                return null;
+            }
+        }
     }
 
     /** {@code s.length()}, {@code s.equals(t)}, ... ou {@code null} se não for um método modelado. */

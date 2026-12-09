@@ -130,7 +130,7 @@ public final class AnalisadorDeFluxo {
     /** Executa uma combinação (um caminho por quadro) e pergunta ao Z3. */
     private ResultadoDaCombinacao executar(List<Quadro> quadros, List<List<List<Unit>>> opcoes, int[] escolha) {
         TabelaDeVariaveis tabela = new TabelaDeVariaveis(z3.contexto());
-        ExecutorDeCaminho executor = new ExecutorDeCaminho(z3.contexto(), tabela);
+        ExecutorDeCaminho executor = new ExecutorDeCaminho(z3.contexto(), tabela, new ResumidorDeMetodos(k, this::grafo));
         List<CondicaoTraduzida> condicoes = new ArrayList<>();
         List<String> lacunas = new ArrayList<>();
         List<Valor> argumentos = null;
@@ -274,7 +274,8 @@ public final class AnalisadorDeFluxo {
 
         private ResultadoDaAnalise pronto(ResultadoDoFluxo r, FormulaDoCaminho f, List<PontoNoCodigo> caminho,
                                           boolean completo) {
-            ResultadoDoFluxo comTempoTotal = new ResultadoDoFluxo(r.veredito(), r.modelo(), r.motivo(), tempoZ3);
+            ResultadoDoFluxo comTempoTotal = new ResultadoDoFluxo(r.veredito(), r.modelo(), r.motivo(), tempoZ3,
+                    r.conflito());
             return new ResultadoDaAnalise(comTempoTotal, f, caminho, analisados, completo);
         }
     }

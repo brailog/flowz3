@@ -12,6 +12,7 @@ import com.microsoft.z3.Z3Exception;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -72,14 +73,32 @@ public final class VerificadorZ3 implements AutoCloseable {
      * @return veredito, modelo (se SAT) e motivo (se UNKNOWN)
      */
     public ResultadoZ3 verificar(List<BoolExpr> condicoes) {
+        return verificar(List.of(), condicoes);
+    }
+
+    /**
+     * Como {@link #verificar(List)}, mas, se der UNSAT, diz <b>quais</b> condições rastreadas se
+     * contradizem (o núcleo, em {@link ResultadoZ3#nucleo()}).
+     *
+     * <p>Cada condição rastreada vai com um "crachá" (uma booleana {@code rastro!i}). No UNSAT, o Z3
+     * devolve os crachás das condições que ele precisou usar para provar a contradição. Em Python:
+     * {@code s.assert_and_track(c, Bool('rastro!0'))} e depois {@code s.unsat_core()}.
+     *
+     * @param rastreadas condições cujo papel no conflito queremos saber (as do caminho)
+     * @param fixas      fatos que valem sempre e não interessam no núcleo (ex.: faixa de um {@code int})
+     */
+    public ResultadoZ3 verificar(List<BoolExpr> rastreadas, List<BoolExpr> fixas) {
         try {
             Solver solver = criarSolver();
             // solver.add(...) acumula as restrições, como s.add(...) no z3 do Python.
-            solver.add(condicoes.toArray(new BoolExpr[0]));
+            solver.add(fixas.toArray(new BoolExpr[0]));
+            for (int i = 0; i < rastreadas.size(); i++) {
+                solver.assertAndTrack(rastreadas.get(i), ctx.mkBoolConst(PREFIXO_DO_RASTRO + i));
+            }
             Status status = solver.check();
             return switch (status) {
-                case SATISFIABLE -> new ResultadoZ3(Veredito.SAT, lerModelo(solver.getModel()), "");
-                case UNSATISFIABLE -> new ResultadoZ3(Veredito.UNSAT, Map.of(), "");
+                case SATISFIABLE -> new ResultadoZ3(Veredito.SAT, semRastros(lerModelo(solver.getModel())), "");
+                case UNSATISFIABLE -> new ResultadoZ3(Veredito.UNSAT, Map.of(), "", lerNucleo(solver));
                 // getReasonUnknown() diz por que o Z3 desistiu: "timeout", "canceled", "incomplete"...
                 case UNKNOWN -> new ResultadoZ3(Veredito.UNKNOWN, Map.of(), solver.getReasonUnknown());
             };
@@ -89,11 +108,39 @@ public final class VerificadorZ3 implements AutoCloseable {
         }
     }
 
-    /** Cria um solver com o timeout configurado (parâmetro "timeout" do Z3, em ms). */
+    /** Nome dos "crachás" das condições rastreadas; o "!" não aparece em nomes de variáveis Java. */
+    private static final String PREFIXO_DO_RASTRO = "rastro!";
+
+    /**
+     * Posições das condições no núcleo, em ordem. {@code getUnsatCore()} devolve os crachás
+     * ({@code rastro!3}...); o número depois do "!" é a posição.
+     */
+    private static List<Integer> lerNucleo(Solver solver) {
+        List<Integer> posicoes = new ArrayList<>();
+        for (BoolExpr cracha : solver.getUnsatCore()) {
+            String nome = cracha.toString().replace("|", ""); // o Z3 escreve |rastro!3| (nome com símbolo)
+            posicoes.add(Integer.parseInt(nome.substring(PREFIXO_DO_RASTRO.length())));
+        }
+        posicoes.sort(null);
+        return posicoes;
+    }
+
+    /** O modelo sem os crachás (eles não são variáveis do programa). */
+    private static Map<String, String> semRastros(Map<String, String> modelo) {
+        Map<String, String> limpo = new TreeMap<>(modelo);
+        limpo.keySet().removeIf(n -> n.startsWith(PREFIXO_DO_RASTRO));
+        return limpo;
+    }
+
+    /**
+     * Cria um solver com o timeout configurado (parâmetro "timeout" do Z3, em ms) e pedindo núcleos
+     * mínimos ("core.minimize"): sem isso o Z3 pode citar condições que não fazem falta no conflito.
+     */
     private Solver criarSolver() {
         Solver solver = ctx.mkSolver();
         Params params = ctx.mkParams();
         params.add("timeout", timeoutMs);
+        params.add("core.minimize", true);
         solver.setParameters(params);
         return solver;
     }

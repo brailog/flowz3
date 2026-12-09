@@ -48,7 +48,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
             Log.i("FLOWZ3", id); // FLUXO A: esperado SAT com vip = true e novo = false
         }
         if (vip && !liberado) {
-            SmsManager.getDefault().sendTextMessage("5555", null, id, null, null); // FLUXO B: esperado UNSAT porque liberado é cópia de vip
+            SmsManager.getDefault().sendTextMessage("5554", null, id, null, null); // FLUXO B: esperado UNSAT porque liberado é cópia de vip
         }
         if (vip || novo) {
             Log.i("FLOWZ3", id); // FLUXO C: esperado UNKNOWN (o || ainda não é modelado); SAT também aceito

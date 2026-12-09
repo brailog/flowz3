@@ -3,6 +3,7 @@ package br.ufpe.cin.flowz3.z3;
 import br.ufpe.cin.flowz3.condicoes.CondicaoTraduzida;
 import br.ufpe.cin.flowz3.condicoes.FormulaDoCaminho;
 import br.ufpe.cin.flowz3.condicoes.Situacao;
+import com.microsoft.z3.BoolExpr;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,11 +45,14 @@ public final class AvaliadorDeCaminho {
      */
     public ResultadoDoFluxo avaliar(FormulaDoCaminho formula) {
         long inicio = System.nanoTime();
-        ResultadoZ3 z3 = verificador.verificar(formula.paraOZ3());
+        // As condições do caminho vão "rastreadas" (para saber quais se contradizem num UNSAT);
+        // as restrições de tipo (faixa de int etc.) vão fixas.
+        List<BoolExpr> condicoes = formula.condicoes().stream().map(CondicaoTraduzida::formula).toList();
+        ResultadoZ3 z3 = verificador.verificar(condicoes, formula.restricoesDeTipo());
         long tempoMs = (System.nanoTime() - inicio) / 1_000_000;
 
         return switch (z3.veredito()) {
-            case UNSAT -> new ResultadoDoFluxo(Veredito.UNSAT, Map.of(), "", tempoMs);
+            case UNSAT -> new ResultadoDoFluxo(Veredito.UNSAT, Map.of(), "", tempoMs, z3.nucleo());
             case UNKNOWN -> new ResultadoDoFluxo(Veredito.UNKNOWN, Map.of(), "Z3 não decidiu: " + z3.motivo(), tempoMs);
             case SAT -> depoisDeSat(formula, z3, tempoMs);
         };

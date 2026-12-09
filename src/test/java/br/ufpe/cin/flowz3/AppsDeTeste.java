@@ -55,7 +55,8 @@ public final class AppsDeTeste {
         long inicio = System.nanoTime();
         List<FluxoTaint> fluxos = new AnalisadorFlowDroid(plataformas, SOURCES_SINKS).analisar(apk);
         long tempo = (System.nanoTime() - inicio) / 1_000_000;
-        Relatorio.Configuracao config = new Relatorio.Configuracao(k, 5000, SOURCES_SINKS.toString());
+        Relatorio.Configuracao config = new Relatorio.Configuracao(k, 5000, SOURCES_SINKS.toString(),
+                AnalisadorFlowDroid.TAINT_WRAPPER);
         return new GeradorDeRelatorio(config).gerar(apk, fluxos, tempo);
     }
 

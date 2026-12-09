@@ -26,6 +26,7 @@ import soot.jimple.LookupSwitchStmt;
 import soot.jimple.LtExpr;
 import soot.jimple.NeExpr;
 import soot.jimple.ParameterRef;
+import soot.jimple.ReturnStmt;
 import soot.jimple.Stmt;
 import soot.jimple.SwitchStmt;
 import soot.jimple.TableSwitchStmt;
@@ -54,6 +55,14 @@ import java.util.Set;
  */
 final class ExecutorDeCaminho {
 
+    /**
+     * Nome da classe que o FlowDroid gera para simular o Android ({@code BaseEntryPointCreator}, o
+     * "main sintético"). Ela não existe no APK: é um método {@code dummyMainMethod} que chama os
+     * callbacks (onCreate, onResume, onClick...) em várias ordens. Cada {@code if} dela é uma
+     * escolha do Android, e não uma condição do programa (ver {@link #escolhaDoMainSintetico}).
+     */
+    static final String CLASSE_DO_MAIN_SINTETICO = "dummyMainClass";
+
     private final Context ctx;
     private final TabelaDeVariaveis tabela;
     private final AvaliadorDeExpressoes avaliador;
@@ -65,13 +74,19 @@ final class ExecutorDeCaminho {
      * @param lacunas    motivos pelos quais o caminho pode exigir mais do que as condições dizem
      * @param argumentos se o último comando é uma chamada, os valores dos argumentos (para ligar aos
      *                   parâmetros do método chamado); senão, {@code null}
+     * @param retorno    se o último comando é {@code return x}, o valor de {@code x}; senão, {@code null}
      */
-    record Resultado(List<CondicaoTraduzida> condicoes, List<String> lacunas, List<Valor> argumentos) { }
+    record Resultado(List<CondicaoTraduzida> condicoes, List<String> lacunas, List<Valor> argumentos,
+                     Valor retorno) { }
 
-    ExecutorDeCaminho(Context ctx, TabelaDeVariaveis tabela) {
+    /**
+     * @param resumidor calcula o retorno de métodos do app chamados no caminho (ver
+     *                  {@link ResumidorDeMetodos})
+     */
+    ExecutorDeCaminho(Context ctx, TabelaDeVariaveis tabela, ResumidorDeMetodos resumidor) {
         this.ctx = ctx;
         this.tabela = tabela;
-        this.avaliador = new AvaliadorDeExpressoes(ctx, tabela);
+        this.avaliador = new AvaliadorDeExpressoes(ctx, tabela, resumidor);
     }
 
     /**
@@ -83,7 +98,12 @@ final class ExecutorDeCaminho {
      * @param argumentos valores dos parâmetros (vindos do chamador) ou {@code null} se livres
      */
     Resultado executar(SootMethod metodo, UnitGraph grafo, List<Unit> caminho, List<Valor> argumentos) {
-        EstadoSimbolico estado = new EstadoSimbolico();
+        return executar(metodo, grafo, caminho, argumentos, new EstadoSimbolico());
+    }
+
+    /** Como o outro {@code executar}, partindo de um estado dado (ex.: com os campos de quem chamou). */
+    Resultado executar(SootMethod metodo, UnitGraph grafo, List<Unit> caminho, List<Valor> argumentos,
+                       EstadoSimbolico estado) {
         List<CondicaoTraduzida> condicoes = new ArrayList<>();
         List<String> lacunas = new ArrayList<>();
         for (int i = 0; i < caminho.size() - 1; i++) {
@@ -95,7 +115,9 @@ final class ExecutorDeCaminho {
             }
             executar(metodo, (Stmt) atual, proximo, estado, argumentos, condicoes);
         }
-        return new Resultado(condicoes, lacunas, argumentosDaChamada(caminho.get(caminho.size() - 1), estado));
+        Unit ultimo = caminho.get(caminho.size() - 1);
+        Valor retorno = ultimo instanceof ReturnStmt ret ? avaliador.avaliar(ret.getOp(), estado, null) : null;
+        return new Resultado(condicoes, lacunas, argumentosDaChamada(ultimo, estado), retorno);
     }
 
     /** Um passo da execução. */
@@ -109,7 +131,8 @@ final class ExecutorDeCaminho {
             avaliador.executarChamada(inv.getInvokeExpr(), estado); // efeitos: pode apagar o cache de campos
         } else if (s instanceof IfStmt desvio && !ramosIguais(metodo, desvio)) {
             String ramo = proximo == desvio.getTarget() ? "true" : "false";
-            condicoes.add(condicaoDoIf(metodo, desvio, ramo, estado));
+            condicoes.add(ehDoMainSintetico(metodo) ? escolhaDoMainSintetico(metodo, desvio, ramo)
+                    : condicaoDoIf(metodo, desvio, ramo, estado));
         } else if (s instanceof SwitchStmt sw) {
             condicoes.add(condicaoDoSwitch(metodo, sw, proximo, estado));
         }
@@ -140,6 +163,28 @@ final class ExecutorDeCaminho {
             return new Objeto("this", null, false, Set.of());
         }
         return new Objeto(direita.toString(), null, false, Set.of()); // ex.: @caughtexception
+    }
+
+    /** O método pertence ao main sintético que o FlowDroid gera? */
+    static boolean ehDoMainSintetico(SootMethod metodo) {
+        return metodo.getDeclaringClass().getName().equals(CLASSE_DO_MAIN_SINTETICO);
+    }
+
+    /**
+     * Um {@code if} do main sintético vira uma booleana livre, e a condição continua EXATA.
+     *
+     * <p>Por quê: o FlowDroid escreve {@code $i0 = 0; if $i0 == 0 goto ...; if $i0 == 1 goto ...}
+     * só para ter vários ramos. A intenção é "o Android pode seguir qualquer um" (o próprio
+     * FlowDroid nunca avalia esse {@code $i0}). Se levássemos o {@code 0} ao pé da letra, o ramo
+     * {@code $i0 != 0} seria "impossível" e um vazamento real entre dois callbacks (ex.: source no
+     * onStart, sink no onResume) viraria UNSAT, ou seja, um alarme real descartado. A variável livre é
+     * exatamente o significado que o FlowDroid dá a esse desvio, por isso a condição é EXATA.
+     */
+    private CondicaoTraduzida escolhaDoMainSintetico(SootMethod metodo, IfStmt desvio, String ramo) {
+        CondicaoDeControle origem = new CondicaoDeControle(metodo, desvio, ramo);
+        BoolExpr escolha = tabela.novaBooleana("escolha_do_android",
+                "escolha do ciclo de vida no main sintético do FlowDroid (" + desvio.getCondition() + ")");
+        return new CondicaoTraduzida(origem, escolha, Situacao.EXATA, "");
     }
 
     /** A condição de um {@code if}, já ajustada ao ramo, ou uma variável livre se não der para traduzir. */

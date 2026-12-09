@@ -8,7 +8,8 @@
   "configuracao": {
     "k": 1,
     "timeout_ms": 5000,
-    "sources_sinks": "config/SourcesAndSinks.txt"
+    "sources_sinks": "config/SourcesAndSinks.txt",
+    "taint_wrapper": "EasyTaintWrapper (lista padrão do FlowDroid)"
   },
   "fluxos": [
     {
@@ -34,7 +35,8 @@
           "smt": "(not (<= nivel 10))",
           "situacao": "EXATA",
           "linha": 45,
-          "motivo": ""
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app01.MainActivity: void onClick(android.view.View)>"
         },
         {
           "jimple": "if nivel >= 5",
@@ -42,7 +44,8 @@
           "smt": "(not (>= nivel 5))",
           "situacao": "EXATA",
           "linha": 46,
-          "motivo": ""
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app01.MainActivity: void onClick(android.view.View)>"
         }
       ],
       "condicoes_nao_traduzidas": [],
@@ -52,6 +55,10 @@
       },
       "veredito": "UNSAT",
       "modelo": {},
+      "condicoes_em_conflito": [
+        0,
+        1
+      ],
       "motivo": "",
       "caminhos_de_dados": 1,
       "caminhos_analisados": 1,
@@ -66,12 +73,12 @@
       },
       "sink": {
         "metodo": "<br.ufpe.cin.flowz3.teste.app01.MainActivity: void onClick(android.view.View)>",
-        "stmt": "virtualinvoke $u-1#15.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"5555\", null, id, null, null)",
+        "stmt": "virtualinvoke $u-1#15.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"5554\", null, id, null, null)",
         "linha": 49
       },
       "caminho": [
         "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
-        "virtualinvoke $u-1#15.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"5555\", null, id, null, null)"
+        "virtualinvoke $u-1#15.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>(\"5554\", null, id, null, null)"
       ],
       "condicoes": [
         {
@@ -80,7 +87,8 @@
           "smt": "(not (<= nivel 10))",
           "situacao": "EXATA",
           "linha": 45,
-          "motivo": ""
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app01.MainActivity: void onClick(android.view.View)>"
         },
         {
           "jimple": "if nivel >= 5",
@@ -88,7 +96,8 @@
           "smt": "(>= nivel 5)",
           "situacao": "EXATA",
           "linha": 46,
-          "motivo": ""
+          "motivo": "",
+          "metodo": "<br.ufpe.cin.flowz3.teste.app01.MainActivity: void onClick(android.view.View)>"
         }
       ],
       "condicoes_nao_traduzidas": [],
@@ -98,8 +107,9 @@
       },
       "veredito": "SAT",
       "modelo": {
-        "nivel": "15"
+        "nivel": "11"
       },
+      "condicoes_em_conflito": [],
       "motivo": "",
       "caminhos_de_dados": 1,
       "caminhos_analisados": 2,
