@@ -311,7 +311,8 @@ Página web local (`./flowz3.sh -v` → `http://localhost:8765/`) com três colu
 (capturas via adb, com toque, arrastar, texto e teclas), o código do app com as linhas coloridas pelo
 veredito, e o grafo dos fluxos com os cartões do flowz3 (condições em notação Java, variáveis, modelo e próxima ação). Não
 usa dependência nova: o servidor é o `com.sun.net.httpserver` do JDK, e a página é HTML/JS/CSS puro
-em `src/main/resources/visual/`. As fichas de cada classe, a API e as próximas fases (V3 a V5) estão
+em `src/main/resources/visual/` (módulos ES; a tela vem como vídeo h264 do scrcpy, com capturas PNG de
+reserva). As fichas de cada classe, a API e as próximas fases (V3 e V4) estão
 em [`VISUALIZADOR.md`](VISUALIZADOR.md).
 
 ---

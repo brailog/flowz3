@@ -155,7 +155,9 @@ lado a lado. Servidor em Java (JDK `httpserver`, sem dependência nova), página
 - [ ] Z3 avalia cada condição com os valores reais (✓/✗) e compara com o veredito
 
 ### V5 Vídeo fluido
-- [ ] Servidor do scrcpy (h264) decodificado no navegador com WebCodecs, no lugar das capturas
+- [x] Servidor do scrcpy (h264) decodificado no navegador com WebCodecs, no lugar das capturas
+- [x] Capturas PNG como reserva automática (sem scrcpy, sem WebCodecs ou se o vídeo falhar)
+- [x] Interface nova: janelas com barra de título, tema escuro/claro (tokens Monokai), página em módulos ES
 
 ## Etapa 2 — ARTEMIS (plus, só se a etapa 1 estiver pronta)
 
