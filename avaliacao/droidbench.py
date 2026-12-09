@@ -9,7 +9,8 @@ próprio DroidBench diz que deveria acontecer. São duas comparações:
    - FlowDroid: todos os fluxos do JSON (é o que ele alarmaria sozinho);
    - flowz3: só os fluxos SAT ou UNKNOWN (os UNSAT ele descarta).
    Por app: TP = min(achados, N), FP = achados - N (se sobrar), FN = N - achados (se faltar).
-   Daí saem precisão, cobertura (recall) e F1.
+   Daí saem precisão, cobertura (recall) e F-measure (a média harmônica das duas, também chamada F1;
+   é o nome usado por Pauck et al., FSE 2018, que comparam ferramentas no DroidBench).
 
 2. **Por sink (linha do código)**: os fontes marcam cada sink com um comentário
    (``//sink, leak``, ``//sink, no leak``, ``// unreachable sink``...). Isso permite saber,
@@ -413,7 +414,7 @@ def resumo_do_app(caso: Caso, relatorio: dict | None, erro: str, tempo_ms: int, 
 # ---------- tabela ----------
 
 def prf(tp: int, fp: int, fn: int) -> tuple[float, float, float]:
-    """Precisão, cobertura e F1 (0 quando não há base para a conta)."""
+    """Precisão, cobertura e F-measure (0 quando não há base para a conta)."""
     p = tp / (tp + fp) if tp + fp else 0.0
     c = tp / (tp + fn) if tp + fn else 0.0
     return p, c, (2 * p * c / (p + c) if p + c else 0.0)
@@ -429,7 +430,7 @@ def celulas(x: Linha) -> list[str]:
 
 
 CABECALHO = ["categoria", "apps", "erros", "vazamentos esperados", "fluxos FlowDroid", "SAT", "UNSAT",
-             "UNKNOWN", "FlowDroid P / C / F1", "flowz3 P / C / F1",
+             "UNKNOWN", "FlowDroid P / C / F", "flowz3 P / C / F",
              "descartes certos / errados / sem gabarito", "tempo (s)"]
 
 
@@ -507,7 +508,7 @@ def avaliar(args: argparse.Namespace) -> tuple[list[Linha], list[str], dict[str,
 
 
 def medidas(tp: int, fp: int, fn: int) -> dict:
-    """Precisão, cobertura e F1; ``None`` quando a conta é 0/0 (ex.: categoria sem vazamento esperado).
+    """Precisão, cobertura e F-measure (campo f1); ``None`` quando a conta é 0/0 (ex.: categoria sem vazamento esperado).
 
     >>> medidas(3, 1, 0)
     {'precisao': 0.75, 'cobertura': 1.0, 'f1': 0.8571}
@@ -523,7 +524,7 @@ def medidas(tp: int, fp: int, fn: int) -> dict:
 
 
 def linha_para_json(x: Linha) -> dict:
-    """Uma linha da tabela com precisão, cobertura e F1 já calculados (``None`` = indefinido, 0/0)."""
+    """Uma linha da tabela com precisão, cobertura e F-measure já calculados (``None`` = indefinido, 0/0)."""
     d = dict(vars(x))
     for prefixo in ("fd", "fz"):
         d[prefixo] = medidas(d[prefixo + "_tp"], d[prefixo + "_fp"], d[prefixo + "_fn"])
@@ -596,7 +597,7 @@ def main() -> int:
         if x.nome not in FORA_DO_ALCANCE:
             no_alcance.somar(x)
     tabela = tabela_markdown(linhas, no_alcance, geral)
-    legenda = ("P / C / F1 = precisão / cobertura / F1, contando vazamentos por app (@number_of_leaks). "
+    legenda = ("P / C / F = precisão / cobertura / F-measure, contando vazamentos por app (@number_of_leaks). "
                "flowz3 = só fluxos SAT ou UNKNOWN. Descartes = sinks em que todos os fluxos deram UNSAT, "
                "conferidos com o comentário do sink no código.")
     print("\n" + tabela + "\n\n" + legenda + "\n")
