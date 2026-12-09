@@ -1,9 +1,5 @@
 # flowz3 — triagem de alarmes do FlowDroid com Z3
 
-> Ferramenta open source, criada na disciplina **Tópicos Avançados em Programação 3
-> (Análise de Programas)** do mestrado, e aberta para alunos de semestres futuros evoluírem.
-> Nome do repositório é provisório.
-
 ## Objetivo
 
 O FlowDroid encontra fluxos de dados sensíveis (*source → sink*) em apps Android, mas
