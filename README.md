@@ -191,10 +191,3 @@ pela medição no DroidBench com a meta de nenhum vazamento real descartado.
 **Configuração para quem contribui.** As regras ficam no arquivo neutro `REGRAS.md`. Cada pessoa
 cria localmente o arquivo que o seu assistente lê, apontando para ele; esses arquivos estão no
 `.gitignore` e não são versionados.
-
-| Assistente | Arquivo local | Conteúdo mínimo |
-|---|---|---|
-| Claude Code | `CLAUDE.md` | `@REGRAS.md` |
-| Codex e outros que leem `AGENTS.md` | `AGENTS.md` | `Siga as regras de REGRAS.md.` |
-| Cursor | `.cursor/rules/regras.mdc` ou `.cursorrules` | `Siga as regras de REGRAS.md.` |
-| Gemini CLI | `GEMINI.md` | `Siga as regras de REGRAS.md.` |
