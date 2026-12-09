@@ -27,7 +27,8 @@ Uso (da raiz do repositório):
     python3 avaliacao/droidbench.py ... --reaproveitar          # não roda de novo o que já tem JSON
     python3 avaliacao/droidbench.py ... --categoria Lifecycle   # só uma categoria (pode repetir)
 
-Saída: ``saida/droidbench/`` com um JSON por APK, ``tabela.md`` e ``tabela.csv``.
+Saída: ``saida/droidbench/`` com um JSON por APK, ``tabela.md``, ``tabela.csv`` e ``metricas.json``
+(tudo isso por categoria e por app, lido pelo visualizador: ``./flowz3.sh -v --droidbench PASTA``).
 Código de saída: 0 se nenhum vazamento real foi descartado; 1 caso contrário.
 
 Só usa a biblioteca padrão do Python.
@@ -39,8 +40,10 @@ import argparse
 import csv
 import json
 import re
+import shutil
 import subprocess
 import sys
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -170,21 +173,29 @@ def ler_caso(droidbench: Path, apk: Path) -> Caso:
 
 
 def resolver_incertos(caso: Caso) -> None:
-    """Decide os sinks marcados só com "// sink" quando o @number_of_leaks permite.
+    """Decide os rótulos dos sinks com a ajuda do @number_of_leaks.
 
-    App sem vazamento (N = 0): todos os sinks são "não vaza". App sem nenhum rótulo explícito e
-    com exatamente N sinks: todos vazam. Nos outros casos o sink continua incerto.
+    App sem vazamento (N = 0): **todos** os sinks são "não vaza", mesmo os comentados como
+    ``//sink, leak``. Em apps como Aliasing/FlowSensitivity1 e GeneralJava/Exceptions3, a descrição
+    e o código dizem que nada vaza; o comentário marca o sink que uma análise imprecisa acusaria.
+    Sem esta regra, um descarte certo do Z3 nesses sinks seria contado como vazamento real descartado.
+    App sem nenhum rótulo explícito e com exatamente N sinks: todos vazam. Nos outros casos, o sink
+    continua incerto.
+
+    >>> sink = Sink("a/M.java", 9, VAZA, "//sink, leak", 'sms.sendTextMessage(n, null, x, null, null);')
+    >>> caso = Caso("C", "A", Path("A.apk"), 0, [sink])
+    >>> resolver_incertos(caso); caso.sinks[0].rotulo
+    'não vaza'
     """
+    if caso.vazamentos == 0:
+        for s in caso.sinks:
+            s.rotulo = NAO_VAZA
+        return
     incertos = [s for s in caso.sinks if s.rotulo == INCERTO]
     explicitos = [s for s in caso.sinks if s.rotulo != INCERTO]
-    if caso.vazamentos == 0:
-        novo = NAO_VAZA
-    elif not explicitos and len(incertos) == caso.vazamentos:
-        novo = VAZA
-    else:
-        return
-    for s in incertos:
-        s.rotulo = novo
+    if not explicitos and len(incertos) == caso.vazamentos:
+        for s in incertos:
+            s.rotulo = VAZA
 
 
 # ---------- resultado: o que a ferramenta disse ----------
@@ -240,6 +251,84 @@ def rodar(apk: Path, plataformas: Path, saida: Path, k: int, limite_s: int) -> t
     return json.loads(saida.read_text(encoding="utf-8")), tempo_ms, ""
 
 
+# ---------- "carregando..." no terminal ----------
+
+QUADROS_DO_SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+
+
+def barra_de_progresso(feitos: int, total: int, largura: int = 20) -> str:
+    """Barra de texto com a fração pronta.
+
+    >>> barra_de_progresso(5, 20, largura=10)
+    '██▌░░░░░░░  25%'
+    >>> barra_de_progresso(20, 20, largura=4)
+    '████ 100%'
+    """
+    fracao = feitos / total if total else 1.0
+    oitavos = int(fracao * largura * 2)  # meio bloco de precisão: "▌"
+    cheios, meio = divmod(oitavos, 2)
+    barra = "█" * cheios + ("▌" if meio else "")
+    return barra.ljust(largura, "░") + f" {fracao * 100:3.0f}%"
+
+
+class Carregando:
+    """Animação "carregando..." na linha atual do terminal enquanto um APK roda.
+
+    Uma thread redesenha a linha 10 vezes por segundo (``\r`` volta ao começo da linha sem pular,
+    ``\033[K`` apaga o resto). Em Python, ``with Carregando(...):`` liga a animação e a desliga no
+    fim, mesmo com erro ou Ctrl+C. Fora de um terminal (log, pipe) não desenha nada.
+    """
+
+    def __init__(self, feitos: int, total: int, nome: str, inicio_geral: float):
+        self.feitos, self.total, self.nome, self.inicio_geral = feitos, total, nome, inicio_geral
+        self.ativo = sys.stdout.isatty()
+        self.parar = threading.Event()
+        self.thread = threading.Thread(target=self._animar, daemon=True)
+
+    def __enter__(self) -> "Carregando":
+        if self.ativo:
+            self.thread.start()
+        return self
+
+    def __exit__(self, *erro) -> None:
+        if self.ativo:
+            self.parar.set()
+            self.thread.join()
+            sys.stdout.write("\r\033[K")  # apaga a linha animada; quem chamou escreve a definitiva
+            sys.stdout.flush()
+
+    def _animar(self) -> None:
+        inicio = time.monotonic()
+        quadro = 0
+        while not self.parar.is_set():
+            agora = time.monotonic()
+            texto = (f"{barra_de_progresso(self.feitos, self.total)} {QUADROS_DO_SPINNER[quadro % len(QUADROS_DO_SPINNER)]} "
+                     f"[{self.feitos + 1}/{self.total}] {self.nome} · {agora - inicio:5.1f} s "
+                     f"(total {formatar_duracao(agora - self.inicio_geral)})")
+            largura = shutil.get_terminal_size().columns - 1  # sem quebrar a linha, senão o \r não volta
+            sys.stdout.write("\r\033[K" + texto[:largura])
+            sys.stdout.flush()
+            quadro += 1
+            self.parar.wait(0.1)
+
+
+def formatar_duracao(segundos: float) -> str:
+    """``75`` → ``'1:15'``; ``3725`` → ``'1:02:05'``.
+
+    >>> formatar_duracao(75), formatar_duracao(3725)
+    ('1:15', '1:02:05')
+    """
+    minutos, seg = divmod(int(segundos), 60)
+    horas, minutos = divmod(minutos, 60)
+    return f"{horas}:{minutos:02d}:{seg:02d}" if horas else f"{minutos}:{seg:02d}"
+
+
+def colorir(texto: str, cor: str) -> str:
+    """Cor ANSI (verde/vermelho/cinza) só se a saída for um terminal."""
+    codigos = {"verde": "32", "vermelho": "31", "cinza": "90"}
+    return f"\033[{codigos[cor]}m{texto}\033[0m" if sys.stdout.isatty() else texto
+
+
 # ---------- comparação ----------
 
 def contar_por_app(linha: Linha, esperados: int, fluxos: int, mantidos: int) -> None:
@@ -262,8 +351,21 @@ def descartes(caso: Caso, relatorio: dict) -> list[tuple[str, dict]]:
     return resultado
 
 
-def comparar(caso: Caso, relatorio: dict, linha: Linha, avisos: list[str]) -> None:
-    """Soma na linha da categoria o resultado de um app."""
+def situacao(achados: int, esperados: int | None) -> str:
+    """Resultado de um app na contagem (comparação 1).
+
+    >>> situacao(1, 1), situacao(2, 1), situacao(0, 1), situacao(1, None)
+    ('acerto', 'alarme a mais', 'vazamento perdido', 'sem gabarito')
+    """
+    if esperados is None:
+        return "sem gabarito"
+    if achados == esperados:
+        return "acerto"
+    return "alarme a mais" if achados > esperados else "vazamento perdido"
+
+
+def comparar(caso: Caso, relatorio: dict, linha: Linha, avisos: list[str]) -> list[dict]:
+    """Soma na linha da categoria o resultado de um app; devolve os descartes do app."""
     r = relatorio["resumo"]
     linha.fluxos += r["total"]
     linha.sat += r["sat"]
@@ -271,10 +373,12 @@ def comparar(caso: Caso, relatorio: dict, linha: Linha, avisos: list[str]) -> No
     linha.unknown += r["unknown"]
     if caso.vazamentos is None:
         avisos.append(f"{caso.categoria}/{caso.nome}: sem @number_of_leaks (fora da contagem)")
-        return
+        return []
     linha.esperados += caso.vazamentos
     contar_por_app(linha, caso.vazamentos, r["total"], r["sat"] + r["unknown"])
+    lista = []
     for rotulo, fluxo in descartes(caso, relatorio):
+        lista.append({"fluxo": fluxo["id"], "linha": fluxo["sink"]["linha"], "rotulo": rotulo})
         onde = f"{caso.categoria}/{caso.nome} linha {fluxo['sink']['linha']}"
         if rotulo == NAO_VAZA:
             linha.descartes_certos += 1
@@ -284,6 +388,26 @@ def comparar(caso: Caso, relatorio: dict, linha: Linha, avisos: list[str]) -> No
         else:
             linha.descartes_incertos += 1
             avisos.append(f"descarte sem gabarito por sink: {onde} (rótulo: {rotulo})")
+    return lista
+
+
+def resumo_do_app(caso: Caso, relatorio: dict | None, erro: str, tempo_ms: int, descartes_do_app: list[dict]) -> dict:
+    """O que a página mostra de um app: gabarito, contagens e situação das duas ferramentas."""
+    r = relatorio["resumo"] if relatorio else {"total": 0, "sat": 0, "unsat": 0, "unknown": 0}
+    return {
+        "categoria": caso.categoria,
+        "nome": caso.nome,
+        "fora_do_alcance": caso.categoria in FORA_DO_ALCANCE,
+        "esperados": caso.vazamentos,
+        "fluxos": r["total"], "sat": r["sat"], "unsat": r["unsat"], "unknown": r["unknown"],
+        "flowdroid": situacao(r["total"], caso.vazamentos),
+        "flowz3": situacao(r["sat"] + r["unknown"], caso.vazamentos),
+        "descartes": descartes_do_app,
+        "sinks": [{"arquivo": s.arquivo, "linha": s.linha, "rotulo": s.rotulo, "comentario": s.comentario}
+                  for s in caso.sinks],
+        "erro": erro,
+        "tempo_ms": tempo_ms,
+    }
 
 
 # ---------- tabela ----------
@@ -334,27 +458,39 @@ def gravar_csv(linhas: list[Linha], arquivo: Path) -> None:
 
 # ---------- programa ----------
 
-def avaliar(args: argparse.Namespace) -> tuple[list[Linha], list[str]]:
-    """Roda (ou reaproveita) cada APK e monta uma linha por categoria."""
+def avaliar(args: argparse.Namespace) -> tuple[list[Linha], list[str], dict[str, dict]]:
+    """Roda (ou reaproveita) cada APK e monta uma linha por categoria e um resumo por app."""
     apks = sorted((args.droidbench / "apk").glob("*/*.apk"))
     if args.categoria:
         apks = [a for a in apks if a.parent.name in args.categoria]
     if not apks:
         sys.exit(f"nenhum APK em {args.droidbench / 'apk'}/<Categoria>/")
     por_categoria: dict[str, Linha] = {}
+    por_app: dict[str, dict] = {}
     avisos: list[str] = []
+    inicio_geral = time.monotonic()
     for i, apk in enumerate(apks, start=1):
         caso = ler_caso(args.droidbench, apk)
         linha = por_categoria.setdefault(caso.categoria, Linha(caso.categoria))
         linha.apps += 1
         destino = args.saida / f"{caso.categoria}__{caso.nome}.json"
+        nome = f"{caso.categoria}/{caso.nome}"
         if args.reaproveitar and destino.exists() and destino.stat().st_mtime > JAR.stat().st_mtime:
-            relatorio, tempo_ms, erro = json.loads(destino.read_text(encoding="utf-8")), 0, ""
-            tempo_ms = sum(relatorio.get("tempos_ms", {}).values())
+            relatorio, erro = json.loads(destino.read_text(encoding="utf-8")), ""
+            tempo_ms = relatorio.get("tempos_ms", {}).get("total", 0)
+            nota = colorir("reaproveitado", "cinza")
         else:
-            relatorio, tempo_ms, erro = rodar(apk, args.platforms, destino, args.k, args.limite)
-        print(f"[{i}/{len(apks)}] {caso.categoria}/{caso.nome}: "
-              + (f"ERRO {erro}" if erro else f"{relatorio['resumo']['total']} fluxo(s)"), flush=True)
+            # No terminal, a linha anima (barra, spinner e tempo) enquanto o APK roda; num log,
+            # o nome sai antes, para um app lento (ex.: minutos) não parecer travado.
+            if not sys.stdout.isatty():
+                print(f"[{i}/{len(apks)}] {nome}: ", end="", flush=True)
+            with Carregando(i - 1, len(apks), nome, inicio_geral):
+                relatorio, tempo_ms, erro = rodar(apk, args.platforms, destino, args.k, args.limite)
+            nota = f"{tempo_ms / 1000:.1f} s"
+        if sys.stdout.isatty():
+            print(f"{colorir('✗', 'vermelho') if erro else colorir('✓', 'verde')} [{i}/{len(apks)}] {nome}: ", end="")
+        print(colorir(f"ERRO {erro}", "vermelho") if erro else f"{relatorio['resumo']['total']} fluxo(s) ({nota})",
+              flush=True)
         linha.tempo_ms += tempo_ms
         if erro:
             linha.erros += 1
@@ -363,9 +499,66 @@ def avaliar(args: argparse.Namespace) -> tuple[list[Linha], list[str]]:
             if caso.vazamentos:
                 linha.esperados += caso.vazamentos
                 contar_por_app(linha, caso.vazamentos, 0, 0)
+            por_app[f"{caso.categoria}/{caso.nome}"] = resumo_do_app(caso, None, erro, tempo_ms, [])
             continue
-        comparar(caso, relatorio, linha, avisos)
-    return [por_categoria[c] for c in sorted(por_categoria)], avisos
+        descartes_do_app = comparar(caso, relatorio, linha, avisos)
+        por_app[f"{caso.categoria}/{caso.nome}"] = resumo_do_app(caso, relatorio, "", tempo_ms, descartes_do_app)
+    return [por_categoria[c] for c in sorted(por_categoria)], avisos, por_app
+
+
+def medidas(tp: int, fp: int, fn: int) -> dict:
+    """Precisão, cobertura e F1; ``None`` quando a conta é 0/0 (ex.: categoria sem vazamento esperado).
+
+    >>> medidas(3, 1, 0)
+    {'precisao': 0.75, 'cobertura': 1.0, 'f1': 0.8571}
+    >>> medidas(0, 0, 0)
+    {'precisao': None, 'cobertura': None, 'f1': None}
+    >>> medidas(0, 4, 0)["precisao"], medidas(0, 4, 0)["cobertura"]
+    (0.0, None)
+    """
+    p, c, f1 = prf(tp, fp, fn)
+    return {"precisao": round(p, 4) if tp + fp else None,
+            "cobertura": round(c, 4) if tp + fn else None,
+            "f1": round(f1, 4) if tp + fp and tp + fn else None}
+
+
+def linha_para_json(x: Linha) -> dict:
+    """Uma linha da tabela com precisão, cobertura e F1 já calculados (``None`` = indefinido, 0/0)."""
+    d = dict(vars(x))
+    for prefixo in ("fd", "fz"):
+        d[prefixo] = medidas(d[prefixo + "_tp"], d[prefixo + "_fp"], d[prefixo + "_fn"])
+    d["fora_do_alcance"] = x.nome in FORA_DO_ALCANCE
+    d["motivo_fora"] = FORA_DO_ALCANCE.get(x.nome, "")
+    return d
+
+
+def gravar_metricas(arquivo: Path, linhas: list[Linha], no_alcance: Linha, geral: Linha,
+                    por_app: dict[str, dict], avisos: list[str], legenda: str) -> None:
+    """``metricas.json``: a mesma tabela, mais o resultado de cada app (para o visualizador)."""
+    dados = {
+        "gerado_em": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "legenda": legenda,
+        "categorias": [linha_para_json(x) for x in linhas],
+        "totais": {"no_alcance": linha_para_json(no_alcance), "geral": linha_para_json(geral)},
+        "apps": por_app,
+        "avisos": avisos,
+    }
+    arquivo.write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def limpar(saida: Path) -> int:
+    """Apaga os resultados de uma rodada anterior (JSONs por APK, tabelas e métrica); devolve quantos.
+
+    Só apaga o que este script gera: ``Categoria__App.json``, ``tabela.md``, ``tabela.csv`` e
+    ``metricas.json``. Qualquer outro arquivo da pasta fica.
+    """
+    alvos = [*saida.glob("*__*.json"), *(saida / n for n in ("tabela.md", "tabela.csv", "metricas.json"))]
+    apagados = 0
+    for arquivo in alvos:
+        if arquivo.is_file():
+            arquivo.unlink()
+            apagados += 1
+    return apagados
 
 
 def main() -> int:
@@ -378,14 +571,24 @@ def main() -> int:
                         help="pasta para os JSONs e a tabela (padrão: saida/droidbench)")
     parser.add_argument("--categoria", action="append", help="só esta categoria (pode repetir)")
     parser.add_argument("--reaproveitar", action="store_true",
-                        help="não roda de novo um APK cujo JSON é mais novo que o JAR")
+                        help="não roda de novo um APK cujo JSON é mais novo que o JAR (continua uma rodada interrompida)")
+    parser.add_argument("--limpar", action="store_true",
+                        help="apaga os resultados anteriores da pasta de saída antes de rodar (começa do zero)")
     parser.add_argument("--k", type=int, default=1, help="desenrolamento de laços (padrão 1)")
     parser.add_argument("--limite", type=int, default=300, help="tempo máximo por APK, em s (padrão 300)")
     args = parser.parse_args()
 
     garantir_jar()
     args.saida.mkdir(parents=True, exist_ok=True)
-    linhas, avisos = avaliar(args)
+    if args.limpar:
+        print(f"Do zero: {limpar(args.saida)} arquivo(s) antigos apagados de {args.saida}")
+    try:
+        linhas, avisos, por_app = avaliar(args)
+    except KeyboardInterrupt:
+        # O subprocess.run já matou o java do APK em andamento; os JSONs prontos ficam na pasta.
+        print(f"\n\nInterrompido. Os APKs já analisados estão em {args.saida}; rode de novo para continuar "
+              "de onde parou (os prontos são reaproveitados) ou com --limpar para começar do zero.")
+        return 130
 
     no_alcance, geral = Linha("total no alcance"), Linha("total geral")
     for x in linhas:
@@ -402,7 +605,8 @@ def main() -> int:
     (args.saida / "tabela.md").write_text(tabela + "\n\n" + legenda + "\n\n"
                                           + "\n".join("- " + a for a in avisos) + "\n", encoding="utf-8")
     gravar_csv(linhas, args.saida / "tabela.csv")
-    print(f"\nTabela gravada em {args.saida / 'tabela.md'} e {args.saida / 'tabela.csv'}")
+    gravar_metricas(args.saida / "metricas.json", linhas, no_alcance, geral, por_app, avisos, legenda)
+    print(f"\nTabela gravada em {args.saida / 'tabela.md'}, {args.saida / 'tabela.csv'} e {args.saida / 'metricas.json'}")
     return 1 if geral.descartes_errados else 0
 
 

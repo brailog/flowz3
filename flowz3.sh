@@ -11,7 +11,9 @@
 #   ./flowz3.sh -g                      # todos, comparando com os gabaritos (avaliacao/avaliar.py)
 #   ./flowz3.sh -c -d                   # recompila apps e ferramenta antes
 #   ./flowz3.sh -v                      # visualizador: tela do Android + código + flowz3 no navegador
-#   ./flowz3.sh -b ../DroidBench        # métricas no DroidBench (avaliacao/droidbench.py)
+#   ./flowz3.sh -b ../DroidBench        # métricas no DroidBench (continua de onde parou)
+#   ./flowz3.sh -b ../DroidBench --do-zero   # apaga os resultados antigos e roda tudo de novo
+#   ./flowz3.sh -v -b ../DroidBench     # visualizador com os apps e a métrica do DroidBench
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "$0")" && pwd)"
@@ -26,11 +28,12 @@ detalhes=false
 gabarito=false
 visualizar=false
 droidbench=""
+do_zero=false
 porta=8765
 alvos=()
 
 ajuda() {
-    sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
     cat <<EOF
 
 Opções:
@@ -45,7 +48,10 @@ Opções:
   --porta N        porta do visualizador (padrão: $porta)
   -b, --droidbench PASTA
                    roda o DroidBench inteiro e mostra precisão/cobertura do FlowDroid e do
-                   flowz3 por categoria (F1.9); JSONs e tabela em saida/droidbench/
+                   flowz3 por categoria (F1.9); JSONs e tabela em saida/droidbench/.
+                   Reaproveita os JSONs mais novos que o JAR (continua uma rodada interrompida).
+                   Com -v, mostra no visualizador os apps e a métrica do DroidBench
+  --do-zero        com -b: apaga os resultados antigos do DroidBench antes de rodar
   -h, --ajuda      esta ajuda
 EOF
 }
@@ -64,6 +70,7 @@ while [[ $# -gt 0 ]]; do
         -v|--visualizar) visualizar=true ;;
         --porta) porta="${2:?--porta precisa de um número}"; shift ;;
         -b|--droidbench) droidbench="${2:?-b precisa da pasta do DroidBench}"; shift ;;
+        --do-zero) do_zero=true ;;
         -h|--ajuda) ajuda; exit 0 ;;
         -*) erro "opção desconhecida: $1 (veja --ajuda)" ;;
         *) alvos+=("$1") ;;
@@ -106,16 +113,26 @@ if $visualizar; then
         echo "Aviso: nenhum aparelho conectado. Ligue o emulador em outro terminal:"
         echo "  apps-teste/rodar-apps.sh --emulador"
     fi
+    extras=()
+    if [[ -n "$droidbench" ]]; then
+        [[ -d "$droidbench/apk" ]] || erro "não achei $droidbench/apk (a pasta do DroidBench tem apk/ e projects/)"
+        if [[ ! -f "$saida/droidbench/metricas.json" ]]; then
+            echo "Aviso: sem métrica do DroidBench ainda; gere com: ./flowz3.sh -b $droidbench"
+        fi
+        extras=(--droidbench "$droidbench" --analises-droidbench "$saida/droidbench")
+    fi
     (sleep 2; xdg-open "http://localhost:$porta/" >/dev/null 2>&1 || true) &
     exec java -cp "$JAR" br.ufpe.cin.flowz3.cli.VisualizarMain --apks "$RAIZ/apks" \
-        --fontes "$RAIZ/apps-teste" --analises "$saida" --porta "$porta"
+        --fontes "$RAIZ/apps-teste" --analises "$saida" --porta "$porta" "${extras[@]}"
 fi
 
 # ---------- DroidBench: delega ao script da F1.9 ----------
 if [[ -n "$droidbench" ]]; then
     [[ -d "$droidbench/apk" ]] || erro "não achei $droidbench/apk (a pasta do DroidBench tem apk/ e projects/)"
+    modo=(--reaproveitar)
+    $do_zero && modo=(--limpar)
     exec python3 "$RAIZ/avaliacao/droidbench.py" --droidbench "$droidbench" --platforms "$plataformas" \
-        --saida "$saida/droidbench"
+        --saida "$saida/droidbench" "${modo[@]}"
 fi
 
 # ---------- comparação com gabaritos: delega ao script da F1.8 ----------
