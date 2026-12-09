@@ -1,0 +1,97 @@
+/*
+  Tokens do visualizador do flowz3: cores, espaço, cantos e tipografia, em variáveis CSS (como
+  constantes num módulo Python). Base: o design system Monokai que o projeto recebeu (temas
+  "terminal" e "dia"), adaptado ao flowz3. Regra de ouro: cor é significado, nunca decoração.
+
+  Significados do flowz3 (os mesmos em toda a página: código, grafo, cartões e métrica):
+    --source    laranja  de onde sai o dado sensível (ex.: getDeviceId)
+    --cond      ciano    condição (if) do caminho
+    --var       roxo     variável do Z3 e de onde ela vem
+    --gabarito  rosa     o que o gabarito (DroidBench) diz
+    --sat       vermelho SAT: vazamento possível          → sempre com "✗ vaza"
+    --unsat     verde    UNSAT: alarme falso descartado   → sempre com "✓ descartado"
+    --unknown   amarelo  UNKNOWN: não deu para decidir    → sempre com "● incerto"
+  Status nunca é só cor: vem com glifo e palavra (verde e vermelho têm luminância parecida).
+
+  Tema: <html data-theme="terminal"> (escuro, o padrão) ou data-theme="dia" (claro).
+  Fontes: só as do sistema (sem pedidos para fora); Geist e JetBrains Mono se estiverem instaladas.
+*/
+:root, [data-theme="terminal"] {
+  --surface-000: #1e1f1c;  /* página (o "desktop") */
+  --surface-100: #272822;  /* janelas e cartões */
+  --surface-200: #31322c;  /* barra de título das janelas, campos, hover */
+  --line: #3e3d32;         /* fio de 1px entre seções */
+  --line-strong: #858470;  /* borda de controles (botões, campos) */
+  --ink: #f8f8f2;          /* texto principal */
+  --ink-muted: #a8a794;    /* texto secundário (passa contraste 4.5:1) */
+  --comment: #75715e;      /* só comentários de código e glifos decorativos */
+  --brand: #e6db74;        /* ação primária, foco, seleção, cursor */
+  --on-brand: #1e1f1c;
+  --front-dev: #66d9ef;
+  --front-infra: #fd971f;
+  --front-uiux: #ae81ff;
+  --front-qa: #ff6699;
+  --success: #a6e22e;
+  --danger: #ff6b63;
+  --warning: var(--brand);
+  --focus: var(--brand);
+  --shadow-window: 0 12px 32px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.04);
+  --linha-destacada: rgba(230, 219, 116, 0.10); /* linhas do fluxo selecionado no código */
+  --tela-borda: #0d0d0b;   /* moldura do aparelho */
+  color-scheme: dark;
+}
+[data-theme="dia"] {
+  --surface-000: #f6f5f0;
+  --surface-100: #ffffff;
+  --surface-200: #eeede6;
+  --line: #dad8ce;
+  --line-strong: #85837a;
+  --ink: #23241f;
+  --ink-muted: #5f5e52;
+  --comment: #7a7663;
+  --brand: #716400;
+  --on-brand: #ffffff;
+  --front-dev: #0b6e86;
+  --front-infra: #a54a00;
+  --front-uiux: #6a3fd1;
+  --front-qa: #c0134c;
+  --success: #3f6b07;
+  --danger: #c42b22;
+  --warning: var(--brand);
+  --focus: var(--brand);
+  --shadow-window: 0 12px 32px rgba(35,36,31,0.10), 0 1px 2px rgba(35,36,31,0.08);
+  --linha-destacada: rgba(113, 100, 0, 0.09);
+  --tela-borda: #23241f;
+  color-scheme: light;
+}
+:root {
+  /* significados do flowz3, a partir dos tokens acima */
+  --source: var(--front-infra);
+  --cond: var(--front-dev);
+  --var: var(--front-uiux);
+  --gabarito: var(--front-qa);
+  --sat: var(--danger);
+  --unsat: var(--success);
+  --unknown: var(--warning);
+
+  /* espaço (grade de 4px), cantos e fontes */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font-sans: "Geist", "Cantarell", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Geist Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+  --text-title: 600 20px/26px var(--font-sans);
+  --text-heading: 600 15px/22px var(--font-sans);
+  --text-body: 400 14px/21px var(--font-sans);
+  --text-small: 400 12.5px/18px var(--font-sans);
+  --text-code: 400 12.5px/19px var(--font-mono);
+  --text-figure: 500 14px/20px var(--font-mono);
+  --text-label: 500 10.5px/14px var(--font-mono);
+  --movimento: 120ms ease-out;
+}

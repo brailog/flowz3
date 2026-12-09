@@ -1,88 +1,118 @@
 <!DOCTYPE html>
 <!--
   Página do visualizador do flowz3 (servida por br.ufpe.cin.flowz3.visual.ServidorVisual).
-  Três colunas: tela do aparelho | código do app | trabalho do flowz3 (grafo dos fluxos + cartões).
-  Com o DroidBench (--droidbench), as colunas 2 e 3 podem dar lugar ao painel da métrica.
-  Sem bibliotecas: HTML + CSS + JavaScript puro (visual.js). Guia: docs/VISUALIZADOR.md.
+  "Tudo é uma janela": cada painel tem uma barra de título e fica sobre o fundo da página.
+    Aparelho (vídeo do scrcpy ou capturas) | Código do app | Grafo + Fluxos do flowz3
+  Com o DroidBench (--droidbench), a janela "Métrica" pode ocupar o lugar de Código e Fluxos.
+  Sem bibliotecas: HTML + CSS + módulos JavaScript (principal.js importa os outros). Guia: docs/VISUALIZADOR.md.
 -->
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="terminal">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>flowz3 · visualizador</title>
-  <link rel="stylesheet" href="visual.css">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="estilo.css">
+  <script>
+    // Antes de desenhar: aplica o tema salvo (evita piscar o tema errado ao abrir).
+    document.documentElement.dataset.theme = localStorage.getItem("flowz3-tema") || "terminal";
+  </script>
 </head>
 <body>
   <header class="topo">
-    <div class="marca">flowz3 <span>visualizador</span></div>
+    <div class="marca" aria-label="flowz3">flowz3<span class="cursor" aria-hidden="true"></span><span class="marca-sub">visualizador</span></div>
     <nav id="apps" class="apps" aria-label="Apps"></nav>
-    <div id="estado-aparelho" class="estado-aparelho">procurando aparelho…</div>
+    <div id="estado-aparelho" class="estado-aparelho">● procurando aparelho</div>
+    <button id="trocar-tema" class="botao fantasma" title="Trocar tema (terminal escuro / dia claro)">◐ tema</button>
   </header>
 
-  <main class="colunas">
-    <!-- ===================== Coluna 1: aparelho ===================== -->
-    <section class="coluna aparelho" aria-label="Aparelho">
-      <h2>Aparelho</h2>
-      <div class="moldura">
-        <div id="tela-area" class="tela-area" tabindex="0"
-             title="Clique = toque · arraste = deslizar · segure = toque longo · roda = rolar · com foco aqui, o teclado digita no aparelho">
-          <img id="tela" alt="Tela do aparelho" draggable="false">
-          <div id="tela-erro" class="tela-erro" hidden></div>
+  <main class="area">
+    <!-- ===================== Janela: aparelho ===================== -->
+    <section class="janela aparelho" data-janela="aparelho" aria-label="Aparelho">
+      <header class="barra">
+        <h2>Aparelho</h2>
+        <span id="modo-tela" class="selo-modo" title="Como a tela chega ao navegador">● conectando</span>
+      </header>
+      <div class="corpo corpo-aparelho">
+        <div class="moldura">
+          <div id="tela-area" class="tela-area" tabindex="0"
+               title="Clique = toque · arraste = deslizar · segure = toque longo · roda = rolar · com foco aqui, o teclado digita no aparelho">
+            <canvas id="tela-video" hidden></canvas>
+            <img id="tela-img" alt="Tela do aparelho" draggable="false" hidden>
+            <div id="tela-erro" class="tela-erro" hidden></div>
+          </div>
+        </div>
+        <!-- Ações compactas: barra de ícones (teclas do sistema), texto e a lista de ações do app. -->
+        <div class="acoes-aparelho">
+          <div class="barra-de-icones" role="toolbar" aria-label="Botões do sistema">
+            <button class="icone" data-tecla="4" title="Voltar (Esc)" aria-label="Voltar">◀</button>
+            <button class="icone" data-tecla="3" title="Tela inicial" aria-label="Início">●</button>
+            <button class="icone" data-tecla="187" title="Apps recentes" aria-label="Recentes">▢</button>
+            <span class="separador" aria-hidden="true"></span>
+            <button class="icone" data-tecla="67" title="Apagar um caractere" aria-label="Apagar">⌫</button>
+            <button class="icone" data-tecla="66" title="Enter" aria-label="Enter">⏎</button>
+          </div>
+          <form id="form-texto" class="form-texto">
+            <input id="texto" class="campo" type="text" placeholder="texto para o campo em foco" autocomplete="off">
+            <button class="icone" type="submit" title="Digitar no aparelho" aria-label="Digitar">↵</button>
+          </form>
+          <ul class="lista-de-acoes" aria-label="Ações do app">
+            <li><button id="abrir-app" class="item-acao" disabled><span class="glifo">▸</span> Abrir app</button></li>
+            <li><button id="instalar-app" class="item-acao destaque" disabled><span class="glifo">⤓</span> Instalar e abrir</button></li>
+          </ul>
+          <p id="status-tela" class="status"></p>
         </div>
       </div>
-      <div class="botoes-sistema">
-        <button data-tecla="4" title="Voltar (Esc)">◀ Voltar</button>
-        <button data-tecla="3" title="Tela inicial">● Início</button>
-        <button data-tecla="187" title="Apps recentes">▢ Recentes</button>
-        <button data-tecla="67" title="Apagar um caractere">⌫</button>
-        <button data-tecla="66" title="Enter">⏎</button>
-      </div>
-      <form id="form-texto" class="form-texto">
-        <input id="texto" type="text" placeholder="texto para o campo em foco" autocomplete="off">
-        <button type="submit">Digitar</button>
-      </form>
-      <div class="botoes-app">
-        <button id="abrir-app" disabled>Abrir app</button>
-        <button id="instalar-app" disabled>Instalar e abrir</button>
-      </div>
-      <p id="status-tela" class="status"></p>
     </section>
 
-    <!-- ===================== Coluna 2: código ===================== -->
-    <section class="coluna codigo" aria-label="Código do app">
-      <h2>Código do app <span id="titulo-codigo" class="sub"></span></h2>
-      <div id="abas-arquivos" class="abas"></div>
+    <!-- ===================== Janela: código ===================== -->
+    <section class="janela codigo" data-janela="codigo" aria-label="Código do app">
+      <header class="barra">
+        <h2>Código</h2>
+        <span id="titulo-codigo" class="sub"></span>
+        <div id="abas-arquivos" class="abas"></div>
+      </header>
       <div class="legenda">
         <span class="m m-source">source</span>
         <span class="m m-cond">condição</span>
-        <span class="m m-sat">sink SAT</span>
-        <span class="m m-unsat">sink UNSAT</span>
-        <span class="m m-unknown">sink UNKNOWN</span>
+        <span class="m m-sat">✗ sink SAT</span>
+        <span class="m m-unsat">✓ sink UNSAT</span>
+        <span class="m m-unknown">● sink UNKNOWN</span>
       </div>
-      <div id="codigo" class="codigo-corpo"><p class="vazio">Escolha um app no topo.</p></div>
+      <div id="codigo" class="corpo codigo-corpo"><p class="vazio">Escolha um app no topo.</p></div>
     </section>
 
-    <!-- ===================== Coluna 3: flowz3 ===================== -->
-    <section class="coluna flowz3" aria-label="Análise do flowz3">
-      <h2>flowz3 <span class="sub">FlowDroid + Z3</span>
-        <button id="ampliar-grafo" class="mini" title="Aumentar/diminuir o grafo">⤢ grafo</button></h2>
-      <!-- Grafo dos fluxos: source → condições → sink (controle), source → passos → sink (dado),
-           variável → condição (uso). Desenhado em SVG por visual.js (seção 6). -->
-      <div id="grafo-area" class="grafo-area"><p class="vazio">Escolha um app no topo.</p></div>
-      <div class="legenda legenda-grafo">
-        <span class="g g-dado">dado (contaminação)</span>
-        <span class="g g-controle">controle (if)</span>
-        <span class="g g-uso">uso de variável</span>
-        <span class="g g-impossivel">✕ impossível (Z3), cinza = nunca acontece</span>
-      </div>
-      <div id="analise"><p class="vazio">Escolha um app no topo.</p></div>
-    </section>
+    <!-- ===================== Coluna: grafo + fluxos ===================== -->
+    <div class="coluna-flowz3">
+      <section class="janela grafo" data-janela="grafo" aria-label="Grafo dos fluxos">
+        <header class="barra">
+          <h2>Grafo</h2>
+          <span class="sub">source → condições → sink</span>
+          <button id="ampliar-grafo" class="botao fantasma mini" title="Aumentar ou diminuir o grafo">⤢</button>
+        </header>
+        <!-- Desenhado em SVG por grafo.js: dado (contaminação), controle (if) e uso de variável. -->
+        <div id="grafo-area" class="corpo grafo-area"><p class="vazio">Escolha um app no topo.</p></div>
+        <div class="legenda legenda-grafo">
+          <span class="g g-dado">dado</span>
+          <span class="g g-controle">controle (if)</span>
+          <span class="g g-uso">uso de variável</span>
+          <span class="g g-impossivel">✕ impossível (Z3)</span>
+        </div>
+      </section>
+      <section class="janela fluxos" data-janela="fluxos" aria-label="Fluxos do flowz3">
+        <header class="barra">
+          <h2>Fluxos</h2>
+          <span class="sub">FlowDroid + Z3</span>
+        </header>
+        <div id="analise" class="corpo"><p class="vazio">Escolha um app no topo.</p></div>
+      </section>
+    </div>
 
-    <!-- ===================== Métrica do DroidBench (no lugar das colunas 2 e 3) ===================== -->
-    <section id="painel-metrica" class="coluna painel-metrica" aria-label="Métrica do DroidBench" hidden></section>
+    <!-- ===================== Janela: métrica do DroidBench (no lugar de código e fluxos) ===================== -->
+    <section id="painel-metrica" class="janela metrica" data-janela="metrica" aria-label="Métrica do DroidBench" hidden></section>
   </main>
 
   <div id="aviso" class="aviso" role="status" hidden></div>
-  <script src="visual.js"></script>
+  <script type="module" src="principal.js"></script>
 </body>
 </html>

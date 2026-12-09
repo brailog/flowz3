@@ -89,9 +89,14 @@ class ServidorVisualTest {
         HttpResponse<String> r = get("/");
         assertEquals(200, r.statusCode());
         assertTrue(r.headers().firstValue("Content-Type").orElse("").startsWith("text/html"));
-        assertTrue(r.body().contains("visual.js"));
+        assertTrue(r.body().contains("principal.js"));
         assertEquals("no-cache", r.headers().firstValue("Cache-Control").orElse(""), "página nova sem precisar limpar o cache");
-        assertEquals(200, get("/visual.js").statusCode());
+        for (String arquivo : List.of("principal.js", "util.js", "estado.js", "apps.js", "tela.js", "codigo.js",
+                "grafo.js", "fluxos.js", "metrica.js", "janelas.js", "tokens.css", "estilo.css")) {
+            assertEquals(200, get("/" + arquivo).statusCode(), arquivo);
+        }
+        assertTrue(get("/principal.js").headers().firstValue("Content-Type").orElse("").startsWith("text/javascript"),
+                "módulo JavaScript precisa do tipo certo, senão o navegador recusa");
         assertEquals(404, get("/../pom.xml").statusCode());
     }
 
