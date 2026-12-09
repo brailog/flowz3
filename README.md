@@ -4,38 +4,29 @@
 > (Análise de Programas)** do mestrado, e aberta para alunos de semestres futuros evoluírem.
 > Nome do repositório é provisório.
 
-> [!WARNING]
-> **Cuidado com assistentes de IA rodando git neste repositório.** Agentes como Claude Code,
-> Cursor ou Codex conseguem executar `git commit` e `git push` sozinhos, principalmente em
-> modo automático. A regra do projeto (ver `REGRAS.md`) é que **só pessoas fazem commit e push**,
-> depois de revisar o código. O arquivo `.claude/settings.json` já bloqueia esses comandos no
-> Claude Code; se você usa outra ferramenta, configure o bloqueio equivalente nela.
-
-## Objetivo final
+## Objetivo
 
 O FlowDroid encontra fluxos de dados sensíveis (*source → sink*) em apps Android, mas
 **ignora as condições dos `if`**. Por isso ele aponta vazamentos em caminhos que nunca
 executam, e quando o vazamento é real ele não diz **qual entrada** o reproduz.
 
-Este repositório resolve isso em duas etapas:
+O projeto resolve isso em duas etapas:
 
-1. **Etapa 1 (obrigatória): FlowDroid + Z3 → lista de análise.**
-   Para cada fluxo que o FlowDroid encontra, o programa reconstrói o caminho em Jimple,
-   extrai as condições (`if`) que precisam ser verdadeiras para o caminho acontecer,
-   pergunta ao Z3 se essas condições são satisfazíveis e grava tudo num JSON:
-   - `UNSAT` → o caminho é impossível, o alarme é **provavelmente falso**;
+1. **Etapa 1: FlowDroid + Z3 → relatório de análise.**
+   Para cada fluxo que o FlowDroid encontra, o flowz3 reconstrói o caminho em Jimple,
+   extrai as condições (`if`, `switch`) que precisam valer para o caminho acontecer,
+   pergunta ao Z3 se elas são satisfazíveis e grava tudo num JSON:
+   - `UNSAT` → o caminho é impossível: o alarme é **falso** e é descartado;
    - `SAT` → o caminho é possível, e o **modelo do Z3** dá valores de entrada que o percorrem;
-   - `UNKNOWN` → o Z3 não decidiu (timeout, teoria não suportada) ou o extrator não conseguiu
-     traduzir alguma condição.
+   - `UNKNOWN` → o Z3 não decidiu (timeout) ou alguma condição não foi traduzida com exatidão;
+     o alarme é mantido.
 
-2. **Etapa 2 (plus, se der tempo): ARTEMIS.**
-   Um gerador lê o JSON da etapa 1 e transforma cada fluxo `SAT` numa meta em linguagem
-   natural ("abra a tela X, digite `VIP000` no campo cupom, toque em Enviar"). O agente
-   ARTEMIS executa a meta no emulador e um oráculo por valor-canário (Frida/logcat)
-   confirma se o dado da fonte chegou ao sorvedouro.
+2. **Etapa 2 (planejada): ARTEMIS.**
+   Cada fluxo `SAT` vira um caso de teste (passos + meta em linguagem natural, como "digite 11
+   no campo nivel e toque em Enviar"); o agente ARTEMIS o executa no emulador e um oráculo
+   confirma se o dado da fonte chegou ao sink. Análise em `docs/INTEGRACAO-ARTEMIS.md`.
 
-A etapa 1 é um produto completo por si só. A etapa 2 apenas **consome** o JSON da etapa 1,
-sem mudar o código Java.
+A etapa 1 é um produto completo por si só. A etapa 2 apenas **consome** o JSON da etapa 1.
 
 ## Pipeline
 
@@ -43,13 +34,13 @@ sem mudar o código Java.
 APK ──► FlowDroid ──► caminhos source→sink (Jimple)
                           │
                           ▼
-                 Extrator de condições  (IfStmt no caminho → fórmula)
+                 Extrator de condições  (execução simbólica do caminho → fórmulas)
                           │
                           ▼
-                         Z3  ──► SAT + modelo | UNSAT | UNKNOWN
+                         Z3  ──► SAT + modelo | UNSAT + condições em conflito | UNKNOWN
                           │
                           ▼
-                    analise.json  ──►  (Etapa 2) gerador de metas ──► ARTEMIS + oráculo
+                 saida/<app>.json  ──►  visualizador · avaliação · (Etapa 2) casos de teste
 ```
 
 ## Decisões de projeto
@@ -58,172 +49,156 @@ APK ──► FlowDroid ──► caminhos source→sink (Jimple)
 |---|---|---|
 | Linguagem | Java 17 | FlowDroid, Soot e a API Java do Z3 rodam no mesmo processo |
 | Build | Maven | `pom.xml` declarativo, fácil de ler |
-| Taint | FlowDroid como biblioteca (`soot-infoflow-android`) | dá acesso aos caminhos e ao Jimple |
+| Taint | FlowDroid 2.15.1 como biblioteca (`soot-infoflow-android`) | dá acesso aos caminhos e ao Jimple |
 | Caminhos | `PathReconstructionMode.Precise` | precisa do caminho completo para extrair condições |
 | Condições | Extrator **próprio** sobre Soot/Jimple | COVA não é usado (código parado desde 2019) |
 | Solver | Z3 via `tools.aqua:z3-turnkey` | traz as bibliotecas nativas, sem instalar Z3 à parte |
-| Saída | JSON (Jackson ou Gson) | fácil de ler em Python na etapa 2 |
+| Saída | JSON com Gson | um jar só, serializa `record`; fácil de ler em Python |
+| CLI | picocli | gera o `--help` e valida as opções |
+| Soundiness | condição não traduzida vira variável livre; laços cortados em *k* voltas; timeout → `UNKNOWN` | o Z3 nunca descarta um alarme real por limitação do extrator |
 
-## Formato da saída (`analise.json`)
+## Formato da saída (`saida/<app>.json`)
 
-Um item por fluxo encontrado pelo FlowDroid:
+Um JSON por APK, com um item por fluxo do FlowDroid. Exemplo real (`app01-inteiros`, fluxo 2,
+resumido):
 
 ```json
 {
-  "apk": "app01-inteiros.apk",
-  "ferramentas": { "flowdroid": "2.x", "z3": "4.x" },
-  "fluxos": [
-    {
-      "id": 1,
-      "source": { "metodo": "<...MainActivity: void onCreate(android.os.Bundle)>",
-                  "stmt": "$r3 = virtualinvoke $r2.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()" },
-      "sink":   { "metodo": "<...MainActivity: void onCreate(android.os.Bundle)>",
-                  "stmt": "virtualinvoke $r5.<android.telephony.SmsManager: void sendTextMessage(...)>(...)" },
-      "caminho": ["stmt 1", "stmt 2", "..."],
-      "condicoes": [
-        { "jimple": "if $i0 > 10 goto label1", "ramo": "true", "smt": "(> nivel 10)",
-          "metodo": "<...MainActivity: void onCreate(android.os.Bundle)>" }
-      ],
-      "condicoes_nao_traduzidas": [],
-      "veredito": "SAT",
-      "modelo": { "nivel": "11" },
-      "condicoes_em_conflito": [],
-      "tempo_ms": { "z3": 4 }
-    }
+  "id": 2,
+  "source": { "metodo": "<...MainActivity: void onClick(android.view.View)>",
+              "stmt": "id = virtualinvoke tm#4.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()",
+              "linha": 43 },
+  "sink":   { "stmt": "virtualinvoke ...<android.telephony.SmsManager: void sendTextMessage(...)>(\"5554\", null, id, null, null)",
+              "linha": 49 },
+  "caminho": ["..."],
+  "condicoes": [
+    { "jimple": "if nivel <= 10", "ramo": "false", "smt": "(not (<= nivel 10))", "situacao": "EXATA", "linha": 45 },
+    { "jimple": "if nivel >= 5",  "ramo": "true",  "smt": "(>= nivel 5)",        "situacao": "EXATA", "linha": 46 }
   ],
-  "resumo": { "total": 1, "sat": 1, "unsat": 0, "unknown": 0 }
+  "variaveis": { "nivel": "Integer.parseInt(texto do campo campoNivel)" },
+  "veredito": "SAT",
+  "modelo": { "nivel": "11" },
+  "condicoes_em_conflito": [],
+  "tempo_ms": { "z3": 1 },
+  "caminhos_analisados": 2,
+  "analise_completa": true
 }
 ```
 
-O formato exato é definido em `FEATURES.md` (F1.6) e pode evoluir; o campo `veredito` e o
-campo `modelo` são o contrato com a etapa 2.
+O arquivo também traz `ferramentas` (versões), `configuracao` (*k*, timeout, lista de
+sources/sinks) e `resumo` (total de SAT, UNSAT e UNKNOWN). Todos os campos estão descritos em
+`docs/GUIA-DO-CODIGO.md` (seção 5). Os campos `veredito`, `modelo` e `variaveis` são o contrato
+com a etapa 2.
 
-## Como rodar (previsto)
+## Como rodar
+
+Requisitos: JDK 17, Maven e o Android SDK (para compilar os apps de teste e para a pasta
+`platforms`, exigida pelo FlowDroid).
 
 ```bash
-# 1. compilar os apps de teste (precisa do Android SDK)
+# 1. compilar os apps de teste
 (cd apps-teste && ./gradlew assembleDebug && ./copiar-apks.sh)
 
 # 2. compilar e rodar a ferramenta
 mvn -q package
 java -jar target/flowz3.jar \
   --apk apks/app01-inteiros.apk \
-  --platforms /caminho/android-platforms \
+  --platforms ~/Android/Sdk/platforms \
   --sources-sinks config/SourcesAndSinks.txt \
   --out saida/app01-inteiros.json
 ```
 
-`--platforms` aponta para a pasta `android-platforms` (os `android.jar` de cada API),
-exigida pelo FlowDroid. `--k` (padrão 1) limita quantas voltas cada laço dá na análise.
+`--k` (padrão 1) limita as voltas de cada laço; `--timeout` (padrão 5000 ms) limita cada consulta
+ao Z3.
 
-Atalho com parâmetros (resumo por app, `-d` para condições e modelo, `-g` para comparar com os
-gabaritos, `-c` para recompilar tudo antes):
+O script `flowz3.sh` reúne os usos comuns:
 
 ```bash
-./flowz3.sh -d 01 05     # app01 e app05 com detalhes
+./flowz3.sh -d 01 05              # app01 e app05, com condições e modelo
+./flowz3.sh -v                    # visualizador no navegador (http://localhost:8765/)
+./flowz3.sh -v -b ../DroidBench   # visualizador com os apps e a métrica do DroidBench
+./flowz3.sh -b ../DroidBench      # mede o DroidBench (continua de onde parou; --do-zero recomeça)
 ./flowz3.sh --ajuda
 ```
 
-Para ver os apps de teste rodando num emulador ou celular: `apps-teste/rodar-apps.sh --ajuda`; para
-provocar (ou não) cada vazamento à mão e vê-lo no monitor: `apps-teste/COMO-TESTAR.md`.
-
-Para ver tudo junto no navegador (tela do Android, código do app e fluxos do flowz3 lado a lado, com
-as condições em notação Java e a próxima ação que reproduz cada vazamento SAT):
-
-```bash
-apps-teste/rodar-apps.sh --emulador   # num terminal
-./flowz3.sh -v                        # noutro: abre http://localhost:8765/
-./flowz3.sh -v -b ../DroidBench       # também os apps e a métrica do DroidBench
-```
-
-Detalhes em `docs/VISUALIZADOR.md`.
-
-Para avaliar a ferramenta em todos os apps de teste de uma vez (F1.8):
-
-```bash
-python3 avaliacao/avaliar.py --platforms ~/Android/Sdk/platforms
-# gera saida/avaliacao/tabela.md e tabela.csv; código de saída 1 se algum alarme real for descartado
-```
-
-Para medir no DroidBench (F1.9), com precisão e cobertura por categoria, FlowDroid contra flowz3:
-
-```bash
-./flowz3.sh -b ../DroidBench        # continua de onde parou (reaproveita os JSONs mais novos que o JAR)
-./flowz3.sh -b ../DroidBench --do-zero   # apaga os resultados antigos e roda os 180 de novo
-# ou: python3 avaliacao/droidbench.py --droidbench ../DroidBench --platforms ... [--reaproveitar | --limpar]
-# leva ~10 min do zero; o Callbacks/Button2 sozinho leva ~4 min (explosão de caminhos)
-# gera saida/droidbench/tabela.md, tabela.csv e metricas.json (lido pelo visualizador);
-# código de saída 1 se algum vazamento real for descartado
-```
-
-A explicação detalhada de como o código funciona está em `docs/GUIA-DO-CODIGO.md` (e a do
-visualizador em `docs/VISUALIZADOR.md`).
+- **Apps de teste no emulador:** `apps-teste/rodar-apps.sh --ajuda`; roteiro para provocar cada
+  vazamento à mão em `apps-teste/COMO-TESTAR.md`.
+- **Visualizador** (tela do Android, código e fluxos lado a lado): `docs/VISUALIZADOR.md`.
+- **Avaliação nos apps de teste:** `python3 avaliacao/avaliar.py --platforms ~/Android/Sdk/platforms`
+  (gera `saida/avaliacao/tabela.md` e `tabela.csv`).
+- **Avaliação no DroidBench:** `python3 avaliacao/droidbench.py --droidbench ../DroidBench --platforms ...`
+  (gera `saida/droidbench/tabela.md`, `tabela.csv` e `metricas.json`; leva ~10 min do zero).
+  Os dois scripts saem com código 1 se algum vazamento real for descartado.
 
 ## Avaliação
 
-- **Alvo principal: apps de teste do próprio projeto** (`apps-teste/`). Cada app é pequeno, em Java, isola um
-  tipo de condição (inteiros, strings, booleanos, interprocedural, laço, condição não traduzível,
-  dois caminhos, sem vazamento) e traz um `gabarito.json` escrito à mão. Assim cada feature do
-  extrator tem um app que prova que ela funciona. Lista completa em `FEATURES.md`.
-- **Validação externa (opcional):** 2 ou 3 APKs do DroidBench e 1 app pequeno do F-Droid.
-- **Perguntas:** quantos alarmes falsos o Z3 descarta; quantos reais ele descarta por engano (meta: 0);
+- **Apps de teste próprios** (`apps-teste/`): 8 apps pequenos em Java, cada um isolando um tipo de
+  condição (inteiros, strings, booleanos, interprocedural, laço, condição não traduzível, dois
+  caminhos, sem vazamento), com `gabarito.json` escrito à mão. Lista em `FEATURES.md`.
+- **DroidBench** (180 apps): FlowDroid sozinho contra flowz3, com precisão, cobertura e F-measure
+  por categoria. Nas categorias ao alcance do FlowDroid (124 apps), o flowz3 descartou 4 alarmes
+  falsos (categoria UnreachableCode) e nenhum vazamento real: precisão 0,85 → 0,88, cobertura 0,86
+  (igual), F-measure 0,85 → 0,87. As categorias fora do alcance do FlowDroid (comunicação entre
+  componentes, reflexão, código nativo, carga dinâmica, fluxo implícito) aparecem à parte.
+- **Perguntas:** quantos alarmes falsos o Z3 descarta; quantos reais descarta por engano (meta: 0);
   tempo por etapa.
-- **Soundiness:** o FlowDroid é incompleto (reflexão, código nativo, fluxo implícito). O Z3 só marca
-  `UNSAT` se a fórmula do caminho for insatisfazível; laços são cortados em *k* iterações e qualquer
-  condição não traduzida vira variável livre (nunca vira `false`), para não descartar alarme real.
-- A ferramenta é genérica: nada nela depende dos apps de teste.
+- **Soundiness:** o FlowDroid é incompleto (reflexão, código nativo, fluxo implícito). O flowz3 só
+  marca `UNSAT` se a fórmula do caminho for insatisfazível e nada tiver sido cortado.
+- A ferramenta é genérica: nada no código depende dos apps de teste.
 
-## Estrutura (prevista)
+## Estrutura
 
 ```
 .
-├── REGRAS.md            regras de código (valem para pessoas e qualquer assistente de IA)
-├── FEATURES.md          roadmap por etapa
-├── .claude/settings.json  bloqueia comandos git no Claude Code
-├── README.md
-├── pom.xml
-├── config/              SourcesAndSinks.txt e configurações do FlowDroid
-├── apps-teste/          apps Android próprios (Gradle, Java) com gabarito.json cada
-├── apks/                APKs compilados (não versionados, ver apks/README.md)
-├── src/main/java/...    código (o visualizador fica no pacote visual; a página em src/main/resources/visual)
-├── docs/                GUIA-DO-CODIGO.md e VISUALIZADOR.md
-├── src/test/java/...    testes (JUnit 5)
-└── saida/               JSONs gerados (não versionados)
+├── README.md, REGRAS.md, FEATURES.md   objetivo, regras de código e roadmap
+├── pom.xml, flowz3.sh                  build e atalhos de uso
+├── config/                SourcesAndSinks.txt do FlowDroid
+├── src/main/java/...      cli, flowdroid, condicoes, z3, relatorio e visual (visualizador)
+├── src/main/resources/visual/   página do visualizador (HTML, CSS e módulos JS)
+├── src/test/java/...      testes (JUnit 5)
+├── apps-teste/            apps Android próprios (Gradle, Java), com gabarito.json cada
+├── apks/                  APKs compilados (não versionados, ver apks/README.md)
+├── avaliacao/             avaliar.py (apps de teste) e droidbench.py (DroidBench)
+├── docs/                  GUIA-DO-CODIGO.md, VISUALIZADOR.md, INTEGRACAO-ARTEMIS.md
+└── saida/                 JSONs e tabelas gerados (não versionados)
 ```
 
-## Como usar / contribuir
+## Como contribuir
 
-1. Leia `README.md` (este arquivo), `REGRAS.md` e `FEATURES.md`.
+1. Leia `README.md`, `REGRAS.md` e `FEATURES.md`; o funcionamento do código está em
+   `docs/GUIA-DO-CODIGO.md`.
 2. Escolha a próxima feature não marcada no `FEATURES.md` e trabalhe só nela.
 3. Rode `mvn -q test` antes de abrir o PR.
-4. Faça você mesmo o `git add`, `commit` e `push`, depois de revisar o diff.
+4. Revise o diff e faça você mesmo o `git add`, `commit` e `push`.
 
-### Usando um assistente de IA
+## Uso de IA no desenvolvimento
 
-As regras ficam num arquivo neutro, `REGRAS.md`, para não prender o projeto a nenhuma
-ferramenta. Cada pessoa cria **localmente** o arquivo que o seu assistente lê e faz ele apontar
-para `REGRAS.md`. Esses arquivos estão no `.gitignore` e não devem ser versionados.
+Parte do código, dos testes e da documentação foi escrita com apoio de assistentes de IA
+(Claude Code). Esta seção registra como esse apoio foi usado e controlado.
+
+**Papel do assistente.** Implementar features do `FEATURES.md` a partir de um plano aprovado por
+uma pessoa, escrever testes e documentação, e explicar as APIs do Soot, do FlowDroid e do Z3. As
+decisões de projeto (escopo, regras de soundiness, desenho da avaliação) são das pessoas do projeto.
+
+**Regras.** O assistente segue o mesmo `REGRAS.md` que qualquer pessoa: código didático em
+português, Javadoc e comentários nas chamadas do Soot, do FlowDroid e do Z3, dependências só da
+lista aprovada, e nenhum resultado inventado (o que não compilou ou não rodou é relatado como tal).
+
+**Controle de versão.** Só pessoas fazem `git add`, `commit`, `push`, branch, tag e merge, depois de
+revisar o diff. O `.claude/settings.json` (versionado de propósito) bloqueia esses comandos e o `gh`
+no Claude Code; ao fim de cada tarefa o assistente apenas sugere os comandos.
+
+**Verificação.** Toda mudança passa por `mvn -q test` (testes unitários, de integração com os APKs e
+snapshot do JSON), pela comparação com os gabaritos dos apps de teste e, nas mudanças de análise,
+pela medição no DroidBench com a meta de nenhum vazamento real descartado.
+
+**Configuração para quem contribui.** As regras ficam no arquivo neutro `REGRAS.md`. Cada pessoa
+cria localmente o arquivo que o seu assistente lê, apontando para ele; esses arquivos estão no
+`.gitignore` e não são versionados.
 
 | Assistente | Arquivo local | Conteúdo mínimo |
 |---|---|---|
-| Claude Code | `CLAUDE.md` | `@REGRAS.md` (o Claude Code importa o arquivo) |
+| Claude Code | `CLAUDE.md` | `@REGRAS.md` |
 | Codex e outros que leem `AGENTS.md` | `AGENTS.md` | `Siga as regras de REGRAS.md.` |
 | Cursor | `.cursor/rules/regras.mdc` ou `.cursorrules` | `Siga as regras de REGRAS.md.` |
 | Gemini CLI | `GEMINI.md` | `Siga as regras de REGRAS.md.` |
-
-Abaixo dessa linha, cada um põe as próprias preferências (idioma das respostas, nível de
-explicação etc.).
-
-Exemplo de `CLAUDE.md` local:
-
-```markdown
-@REGRAS.md
-
-## Minhas preferências
-- Respostas em português.
-- Explique as APIs do Soot e do Z3 comparando com Python.
-```
-
-O `.claude/settings.json` é versionado de propósito: ele bloqueia `git init/add/commit/push`,
-branch, tag, merge, rebase e `gh` no Claude Code, para que nenhum agente publique código sem
-revisão. Não remova essas linhas.

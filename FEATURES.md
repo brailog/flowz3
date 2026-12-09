@@ -163,6 +163,9 @@ lado a lado. Servidor em Java (JDK `httpserver`, sem dependência nova), página
 
 Os mesmos apps de `apps-teste/` servem aqui, porque têm UI simples e gabarito.
 
+Análise de como integrar (formato dos casos de teste, oráculo, lacunas e experimento):
+[`docs/INTEGRACAO-ARTEMIS.md`](docs/INTEGRACAO-ARTEMIS.md).
+
 ### F2.1 Gerador de metas (Python, pasta `artemis/`)
 - [ ] Lê `analise.json`, pega fluxos SAT e gera meta em linguagem natural com os valores do modelo
 - [ ] Mapeia variável do modelo → campo da UI (id do `EditText`)

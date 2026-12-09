@@ -71,7 +71,7 @@ então "0 quadros/s" com a tela parada é normal.
 | flowz3 | Um cartão por fluxo. O fluxo selecionado mostra as condições (em Java e, embaixo, Jimple, ramo e SMT), as variáveis do Z3 e de onde vêm, o modelo, a **próxima ação** e o caminho de dados do FlowDroid. |
 
 **Reproduzir um vazamento SAT, exemplo com o app01:** na página, clique no campo de texto do app;
-no cartão do fluxo SAT, clique em **Digitar 15**; clique em **Enviar** na tela do aparelho. Se o
+no cartão do fluxo SAT, clique em **Digitar 11**; clique em **Enviar** na tela do aparelho. Se o
 `--monitorar` estiver rodando noutro terminal, ele mostra o SMS com o IMEI marcado como VAZAMENTO.
 Esse caminho foi testado de ponta a ponta: a página leva o valor do modelo do Z3 até o app, e o
 SMS sai.

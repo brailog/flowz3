@@ -142,7 +142,7 @@ provavelmente falso.
 
 Para o fluxo B (linha 49) há 2 caminhos de execução: passando pela linha 47 (exige
 `nivel < 5`, **UNSAT**) ou pulando-a (exige `nivel >= 5`). O segundo dá **SAT** com o modelo
-`{nivel = 15}`, e a análise para ali: basta um caminho possível. No relatório,
+`{nivel = 11}`, e a análise para ali: basta um caminho possível. No relatório,
 `caminhos_analisados` é 2 e `condicoes` traz as condições do caminho SAT, inclusive a do `if` da
 linha 46 (`(>= nivel 5)`), que não importa para o sink mas faz parte desse caminho.
 
@@ -267,6 +267,83 @@ objetos do Soot (não só texto) porque a execução simbólica precisa deles.
 | Núcleo do conflito | As condições do caminho vão com `assertAndTrack` (cada uma com um "crachá" `rastro!i`) e as faixas de tipo vão fixas. No UNSAT, `getUnsatCore()` devolve os crachás das condições que se contradizem (com `core.minimize`), e o relatório grava as posições em `condicoes_em_conflito`. Em Python: `s.assert_and_track(c, 'rastro!0')` e `s.unsat_core()`. |
 | Decisões | `VerificadorZ3` é `AutoCloseable` (o `Context` usa memória nativa; o `try (...)` é o `with` do Python). Textos do modelo saem sem aspas (`getString()`). |
 | Testes | `Z3VivoTest` (Z3 carrega; UNSAT/SAT; timeout de 1 ms vira UNKNOWN; núcleo do conflito; crachás fora do modelo), `AvaliadorDeCaminhoTest` (as 4 regras, lacunas). |
+
+### 3.9b Dicionário: do Jimple para o Z3 (onde o código "ensina" o Z3)
+
+Cada linha diz o que aparece no Jimple, qual chamada da API Java do Z3 o flowz3 faz e o
+equivalente no pacote `z3-solver` do Python. A coluna "Onde" dá a classe e o método (as linhas
+mudam com o tempo; procure pelo nome). `ctx` é o `Context` do Z3, criado no `VerificadorZ3`.
+
+**Variáveis livres** (valores que vêm de fora: texto digitado, sorteio, retorno desconhecido)
+
+| Jimple / Java | API Java do Z3 | Python | Onde |
+|---|---|---|---|
+| `nivel = parseInt(...)` (inteiro) | `ctx.mkIntConst("nivel")` | `Int('nivel')` | `TabelaDeVariaveis` |
+| `campoCupom.getText().toString()` | `ctx.mkConst("campoCupom", ctx.getStringSort())` | `String('campoCupom')` | `TabelaDeVariaveis` |
+| `caixaVip.isChecked()`, condição não traduzida | `ctx.mkBoolConst("vip")` | `Bool('vip')` | `TabelaDeVariaveis` |
+| faixa do tipo `int` | `ctx.mkLe(ctx.mkInt(-2147483648), x)` ∧ `ctx.mkLe(x, ctx.mkInt(2147483647))` | `And(-2**31 <= x, x <= 2**31 - 1)` | `TabelaDeVariaveis` |
+| `r.nextInt(30)` | variável nova + fato `0 <= r < 30` (`restringir`) | `r = Int('sorteio'); s.add(0 <= r, r < 30)` | `ChamadasConhecidas.sorteio` |
+
+**Valores e operações** (`AvaliadorDeExpressoes`)
+
+| Jimple / Java | API Java do Z3 | Python |
+|---|---|---|
+| constante `10`, `"VIP"` | `ctx.mkInt(10)`, `ctx.mkString("VIP")` | `IntVal(10)`, `StringVal("VIP")` |
+| `a + b`, `a - b`, `a * b` | `ctx.mkAdd`, `ctx.mkSub`, `ctx.mkMul` | `a + b`, `a - b`, `a * b` |
+| overflow do `int` (método `ajustar`) | `mkSub(mkMod(mkAdd(v, 2^31), 2^32), 2^31)` | `(v + 2**31) % 2**32 - 2**31` |
+| `-a` | `ctx.mkUnaryMinus(a)` | `-a` |
+| `p & q`, `p \| q`, `p ^ q` (booleanos) | `ctx.mkAnd`, `ctx.mkOr`, `ctx.mkXor` | `And(p, q)`, `Or(p, q)`, `Xor(p, q)` |
+| `boolean` usado como `int` (0/1) | `ctx.mkITE(b, ctx.mkInt(1), ctx.mkInt(0))` | `If(b, 1, 0)` |
+| método do app (`foo()` com `if` dentro) | `ctx.mkITE(cond, ret1, ret2)` | `If(cond, ret1, ret2)` (`ResumidorDeMetodos`) |
+
+**Chamadas conhecidas de `String`** (`ChamadasConhecidas.metodoDeString`)
+
+| Java | API Java do Z3 | Python |
+|---|---|---|
+| `s.length()` | `ctx.mkLength(s)` | `Length(s)` |
+| `s.isEmpty()` | `ctx.mkEq(ctx.mkLength(s), ctx.mkInt(0))` | `Length(s) == 0` |
+| `s.equals(t)` | `ctx.mkEq(s, t)` | `s == t` |
+| `s.startsWith(t)` | `ctx.mkPrefixOf(t, s)` (t é prefixo de s) | `PrefixOf(t, s)` |
+| `s.endsWith(t)` | `ctx.mkSuffixOf(t, s)` | `SuffixOf(t, s)` |
+| `s.contains(t)` | `ctx.mkContains(s, t)` | `Contains(s, t)` |
+
+**Condições** (`ExecutorDeCaminho.condicaoDoIf` e `operador`)
+
+| Jimple | API Java do Z3 | Python |
+|---|---|---|
+| `if a == b` / `if a != b` | `ctx.mkEq(a, b)` / `ctx.mkNot(ctx.mkEq(a, b))` | `a == b` / `a != b` |
+| `if a < b`, `<=`, `>`, `>=` | `ctx.mkLt`, `ctx.mkLe`, `ctx.mkGt`, `ctx.mkGe` | `a < b`, `a <= b`, ... |
+| caminho segue o ramo **falso** do `if` | `ctx.mkNot(comparacao)` | `Not(c)` |
+| `switch(x)` no `case 1, 2` | `ctx.mkOr(mkEq(x, 1), mkEq(x, 2))` | `Or(x == 1, x == 2)` |
+| `switch(x)` no `default` | `ctx.mkAnd(mkNot(mkEq(x, 1)), ...)` | `And(x != 1, ...)` |
+| `cmpl`/`cmpg` (float/double), objetos | `ctx.mkBoolConst(...)` livre, situação `NAO_TRADUZIDA` | `Bool('nao_traduzida_linhaN')` |
+
+Lembre que o compilador inverte o `if`: `if (nivel > 10) {...}` vira `if nivel <= 10 goto fim`, e o
+bloco roda no ramo **falso**. Por isso o JSON do app01 mostra `(not (<= nivel 10))`.
+
+**A pergunta ao Z3** (`VerificadorZ3.verificar`)
+
+| Passo | API Java do Z3 | Python |
+|---|---|---|
+| criar o solver com timeout | `Solver s = ctx.mkSolver(); Params p = ctx.mkParams(); p.add("timeout", 5000); s.setParameters(p)` | `s = Solver(); s.set("timeout", 5000)` |
+| condição com "crachá" (para o núcleo) | `s.assertAndTrack(c, ctx.mkBoolConst("rastro!0"))` | `s.assert_and_track(c, 'rastro!0')` |
+| faixas de tipo (sem crachá) | `s.add(faixa)` | `s.add(faixa)` |
+| perguntar | `Status st = s.check()` → `SATISFIABLE` / `UNSATISFIABLE` / `UNKNOWN` | `s.check()` → `sat` / `unsat` / `unknown` |
+| exemplo de entrada (SAT) | `s.getModel().eval(x, true)` | `s.model()[x]` |
+| quais condições brigam (UNSAT) | `s.getUnsatCore()` | `s.unsat_core()` |
+| por que desistiu (UNKNOWN) | `s.getReasonUnknown()` (ex.: `"timeout"`) | `s.reason_unknown()` |
+
+Para ver a consulta do app01 em Python (mesmas fórmulas do JSON):
+
+```python
+from z3 import Int, Solver, Not, And
+nivel = Int('nivel')
+s = Solver()
+s.add(And(-2**31 <= nivel, nivel <= 2**31 - 1))        # faixa do int
+s.assert_and_track(Not(nivel <= 10), 'rastro!0')       # linha 45, ramo false
+s.assert_and_track(Not(nivel >= 5), 'rastro!1')        # linha 46, ramo false
+print(s.check(), s.unsat_core())                       # unsat [rastro!0, rastro!1]
+```
 
 ### 3.10 `relatorio/*`
 
